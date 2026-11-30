@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>章节学习 · 卓工协会</title>
-<link rel="stylesheet" href="/learning.css">
+<link rel="stylesheet" href="learning.css">
 </head>
 <body>
 <aside>
@@ -17,7 +17,7 @@
     <a href="#"><svg viewBox="0 0 24 24"><path d="M4 5h16v14H4z"/><path d="m8 12 3 3 5-6"/></svg>待办</a>
     <div class="grp">我的</div>
     <a href="#"><svg viewBox="0 0 24 24"><path d="M4 5h16v14H4z"/><path d="M8 9h8M8 13h5"/></svg>我的规划</a>
-    <a href="/learning-progress.html"><svg viewBox="0 0 24 24"><path d="M4 19V9M10 19V5M16 19v-7M22 19H2"/></svg>学习进度</a>
+    <a href="learning-progress.html"><svg viewBox="0 0 24 24"><path d="M4 19V9M10 19V5M16 19v-7M22 19H2"/></svg>学习进度</a>
     <a href="#"><svg viewBox="0 0 24 24"><path d="m12 3 2.6 5.6 6 .8-4.4 4.2 1.1 6L12 16.8 6.7 19.6l1.1-6L3.4 9.4l6-.8z"/></svg>我的等级</a>
     <a href="#"><svg viewBox="0 0 24 24"><circle cx="12" cy="9" r="5"/><path d="m8 14-1 7 5-3 5 3-1-7"/></svg>我的成就</a>
   </nav>
@@ -29,7 +29,7 @@
     <button class="tbtn" id="themeBtn" type="button"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2"/></svg>深色</button>
   </div>
   <div class="wrap">
-    <a class="back" href="/learning-progress.html">← 返回学习进度</a>
+    <a class="back" href="learning-progress.html">← 返回学习进度</a>
     <div class="chap-head">
       <h1 id="chapTitle">章节</h1><small id="chapMeta"></small><span class="spacer"></span>
       <div class="nav"><button id="prevBtn" type="button">上一章</button><button id="nextBtn" type="button">下一章</button></div>
@@ -53,7 +53,8 @@
 </main>
 <div class="toast" id="toast"></div>
 <script>
-const ENDPOINT = '/api/v1/me/learning-progress';
+const BASE = location.pathname.indexOf('/servicesys') === 0 ? '/servicesys' : '';
+const ENDPOINT = BASE + '/api/v1/me/learning-progress';
 const params = new URLSearchParams(location.search);
 const chapterId = params.get('chapter') || '';
 let snapshot = null, course = null, chapter = null;
@@ -64,11 +65,11 @@ function applyTheme(theme) { document.documentElement.dataset.theme = theme; loc
 function applyWide(on) { document.documentElement.style.setProperty('--col', on ? '1600px' : '1180px'); localStorage.setItem('zg-wide', on ? '1' : '0'); }
 async function api(path, options) {
   const response = await fetch(path, Object.assign({ credentials: 'same-origin', cache: 'no-store' }, options));
-  if (response.status === 401) { location.replace('/login'); throw new Error('UNAUTHORIZED'); }
+  if (response.status === 401) { location.replace(BASE + '/login'); throw new Error('UNAUTHORIZED'); }
   return response;
 }
 async function loadIdentity() {
-  const response = await api('/api/auth/me');
+  const response = await api(BASE + '/api/auth/me');
   if (!response.ok) return;
   const me = await response.json();
   $('userName').textContent = me.name || '同学';
@@ -91,7 +92,7 @@ async function load() {
 function render() {
   if (!chapter) {
     $('chapTitle').textContent = '章节不存在';
-    $('tasks').innerHTML = '<div class="empty">该章节不在你的课程里，可能链接已失效。<a href="/learning-progress.html">返回学习进度</a></div>';
+    $('tasks').innerHTML = '<div class="empty">该章节不在你的课程里，可能链接已失效。<a href="learning-progress.html">返回学习进度</a></div>';
     return;
   }
   const index = course.chapters.indexOf(chapter);
@@ -110,8 +111,8 @@ function render() {
     </div>`).join('') : '<div class="empty">本章暂无任务。</div>';
   $('prevBtn').disabled = index <= 0;
   $('nextBtn').disabled = index >= course.chapters.length - 1;
-  $('prevBtn').onclick = () => { location.href = '/chapter.html?chapter=' + encodeURIComponent(course.chapters[index - 1].id); };
-  $('nextBtn').onclick = () => { location.href = '/chapter.html?chapter=' + encodeURIComponent(course.chapters[index + 1].id); };
+  $('prevBtn').onclick = () => { location.href = BASE + '/chapter.html?chapter=' + encodeURIComponent(course.chapters[index - 1].id); };
+  $('nextBtn').onclick = () => { location.href = BASE + '/chapter.html?chapter=' + encodeURIComponent(course.chapters[index + 1].id); };
 }
 async function save(body) {
   const response = await api(`${ENDPOINT}/chapters/${chapter.id}/tasks/${body.taskId}/completion`,
@@ -131,8 +132,8 @@ $('themeBtn').addEventListener('click', () => applyTheme(document.documentElemen
 $('wideBtn').addEventListener('click', () => applyWide(localStorage.getItem('zg-wide') !== '1'));
 $('logout').addEventListener('click', async event => {
   event.preventDefault();
-  await fetch('/api/auth/logout', { method: 'POST', credentials: 'same-origin' });
-  location.replace('/login');
+  await fetch(BASE + '/api/auth/logout', { method: 'POST', credentials: 'same-origin' });
+  location.replace(BASE + '/login');
 });
 applyTheme(localStorage.getItem('zg-theme') || 'light');
 applyWide(localStorage.getItem('zg-wide') === '1');

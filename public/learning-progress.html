@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>学习进度 · 卓工协会</title>
-<link rel="stylesheet" href="/learning.css">
+<link rel="stylesheet" href="learning.css">
 </head>
 <body>
 <aside>
@@ -42,7 +42,8 @@
 </main>
 <div class="toast" id="toast"></div>
 <script>
-const ENDPOINT = '/api/v1/me/learning-progress';
+const BASE = location.pathname.indexOf('/servicesys') === 0 ? '/servicesys' : '';
+const ENDPOINT = BASE + '/api/v1/me/learning-progress';
 let snapshot = null, levelId = null, courseId = null;
 const $ = id => document.getElementById(id);
 const esc = value => String(value == null ? '' : value).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -51,11 +52,11 @@ function applyTheme(theme) { document.documentElement.dataset.theme = theme; loc
 function applyWide(on) { document.documentElement.style.setProperty('--col', on ? '1600px' : '1180px'); localStorage.setItem('zg-wide', on ? '1' : '0'); }
 async function api(path, options) {
   const response = await fetch(path, Object.assign({ credentials: 'same-origin', cache: 'no-store' }, options));
-  if (response.status === 401) { location.replace('/login'); throw new Error('UNAUTHORIZED'); }
+  if (response.status === 401) { location.replace(BASE + '/login'); throw new Error('UNAUTHORIZED'); }
   return response;
 }
 async function loadIdentity() {
-  const response = await api('/api/auth/me');
+  const response = await api(BASE + '/api/auth/me');
   if (!response.ok) return;
   const me = await response.json();
   $('userName').textContent = me.name || '同学';
@@ -74,7 +75,7 @@ async function loadProgress() {
 }
 function currentLevel() { return (snapshot.levels || []).find(l => l.id === levelId) || { courses: [] }; }
 function currentCourse() { return (currentLevel().courses || []).find(c => c.id === courseId); }
-function chapterUrl(chapterId) { return '/chapter.html?chapter=' + encodeURIComponent(chapterId); }
+function chapterUrl(chapterId) { return BASE + '/chapter.html?chapter=' + encodeURIComponent(chapterId); }
 function render() {
   const lv = currentLevel();
   $('summary').textContent = lv.name ? lv.name + ' ' + lv.progressPercent + '%' : '';
@@ -133,8 +134,8 @@ $('themeBtn').addEventListener('click', () => applyTheme(document.documentElemen
 $('wideBtn').addEventListener('click', () => applyWide(localStorage.getItem('zg-wide') !== '1'));
 $('logout').addEventListener('click', async event => {
   event.preventDefault();
-  await fetch('/api/auth/logout', { method: 'POST', credentials: 'same-origin' });
-  location.replace('/login');
+  await fetch(BASE + '/api/auth/logout', { method: 'POST', credentials: 'same-origin' });
+  location.replace(BASE + '/login');
 });
 applyTheme(localStorage.getItem('zg-theme') || 'light');
 applyWide(localStorage.getItem('zg-wide') === '1');
