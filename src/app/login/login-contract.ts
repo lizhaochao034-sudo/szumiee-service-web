@@ -1,7 +1,7 @@
-const destinations = {
+﻿const destinations = {
   student: '/learning-progress.html',
-  ta: '/ta/attention',
-  mgmt: '/mgmt/students',
+  ta: '/learning-progress.html',
+  mgmt: '/learning-progress.html',
 } as const
 
 /**

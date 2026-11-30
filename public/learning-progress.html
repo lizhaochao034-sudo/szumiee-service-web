@@ -21,6 +21,7 @@
     <a href="#"><svg viewBox="0 0 24 24"><path d="m12 3 2.6 5.6 6 .8-4.4 4.2 1.1 6L12 16.8 6.7 19.6l1.1-6L3.4 9.4l6-.8z"/></svg>我的等级</a>
     <a href="#"><svg viewBox="0 0 24 24"><circle cx="12" cy="9" r="5"/><path d="m8 14-1 7 5-3 5 3-1-7"/></svg>我的成就</a>
   </nav>
+  <nav id="roleNav"></nav>
   <div class="foot">
     <nav><a href="#" id="logout"><svg viewBox="0 0 24 24"><path d="M15 4h4v16h-4"/><path d="M10 8 6 12l4 4M6 12h9"/></svg>退出登录</a></nav>
   </div>
@@ -42,6 +43,27 @@
 </main>
 <div class="toast" id="toast"></div>
 <script>
+const ROLE_LABEL = { student: '学员', ta: '助教', mgmt: '管理员' };
+const ROLE_NAV = {
+  ta: { title: '助教', items: [
+    ['需要关注', 'M12 3 2 21h20z', ''], ['我负责的学员', 'M4 20v-2a6 6 0 0 1 12 0v2', 'M10 4a4 4 0 1 1 0 8 4 4 0 0 1 0-8'],
+    ['大作业审核', 'M4 5h16v14H4z', 'm8 12 3 3 5-6'], ['大作业汇报', 'M12 20V8M7 13l5-5 5 5', ''],
+  ] },
+  mgmt: { title: '管理', items: [
+    ['学生情况', 'M4 20v-2a6 6 0 0 1 12 0v2', 'M10 4a4 4 0 1 1 0 8 4 4 0 0 1 0-8'],
+    ['汇报发布', 'M4 5h16v14H4z', 'M4 7l8 6 8-6'], ['等级认定', 'm12 3 2.6 5.6 6 .8-4.4 4.2 1.1 6L12 16.8 6.7 19.6l1.1-6L3.4 9.4l6-.8z', ''],
+  ] },
+};
+function renderRoleNav(role) {
+  const box = document.getElementById('roleNav');
+  if (!box) return;
+  const conf = ROLE_NAV[role];
+  if (!conf) { box.innerHTML = ''; return; }
+  const icon = paths => `<svg viewBox="0 0 24 24">${paths.map(d => d ? `<path d="${d}"/>` : '').join('')}</svg>`;
+  box.innerHTML = `<div class="grp">${conf.title}</div>` + conf.items.map(([name, p1, p2]) =>
+    `<a href="#" data-todo="${name}">${icon([p1, p2])}${name}</a>`).join('');
+}
+
 const BASE = location.pathname.indexOf('/servicesys') === 0 ? '/servicesys' : '';
 const ENDPOINT = BASE + '/api/v1/me/learning-progress';
 let snapshot = null, levelId = null, courseId = null;
@@ -61,7 +83,8 @@ async function loadIdentity() {
   const me = await response.json();
   $('userName').textContent = me.name || '同学';
   $('avatar').textContent = (me.name || '同').slice(0, 1);
-  $('userMeta').textContent = (me.role === 'student' ? '学员' : me.role) + ' · 深圳大学 · 生物医学工程';
+  $('userMeta').textContent = (ROLE_LABEL[me.role] || me.role) + ' · 深圳大学 · 生物医学工程';
+  renderRoleNav(me.role);
 }
 async function loadProgress() {
   const response = await api(ENDPOINT);
@@ -111,6 +134,8 @@ async function save(path, body) {
   await loadProgress(); toast('已保存');
 }
 document.addEventListener('click', async event => {
+  const todo = event.target.closest('[data-todo]');
+  if (todo) { event.preventDefault(); toast(todo.dataset.todo + '：功能待接入'); return; }
   const row = event.target.closest('[data-go]');
   const lv = event.target.closest('[data-level]');
   const co = event.target.closest('[data-course]');
