@@ -1,5 +1,5 @@
 const destinations = {
-  student: '/today',
+  student: '/learning-progress.html',
   ta: '/ta/attention',
   mgmt: '/mgmt/students',
 } as const
