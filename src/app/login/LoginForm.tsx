@@ -1,4 +1,4 @@
-'use client'
+﻿'use client'
 
 import { useRef, useState, type FormEvent } from 'react'
 import { useRouter } from 'next/navigation'
@@ -17,14 +17,14 @@ export default function LoginForm() {
     if (validation.username || validation.password) { form.querySelector<HTMLInputElement>(validation.username ? '#username' : '#password')?.focus(); return }
     submitting.current = true; setPending(true); let navigating = false
     try {
-      const response = await fetch('/api/auth/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, credentials: 'same-origin', body: JSON.stringify({ username, password }) })
+      const response = await fetch('api/auth/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, credentials: 'same-origin', body: JSON.stringify({ username, password }) })
       if (!response.ok) { setErrors({ ...validation, form: response.status === 401 ? '账号或密码错误' : response.status === 503 ? '登录服务暂不可用，请稍后重试。' : '登录失败，请稍后重试。' }); return }
       const destination = getRoleDestination(await response.json().catch(() => null)); if (!destination) { setErrors({ ...validation, form: '暂时无法确认登录身份，请联系培训部管理员。' }); return }
       router.replace(destination); navigating = true
     } catch { setErrors({ ...validation, form: '登录请求失败，请检查网络后重试。' }) }
     finally { if (!navigating) { submitting.current = false; setPending(false) } }
   }
-  return <form method="post" action="/api/auth/login" noValidate onSubmit={handleSubmit} aria-busy={pending}>
+  return <form method="post" action="api/auth/login" noValidate onSubmit={handleSubmit} aria-busy={pending}>
     <div className={styles.field}><label htmlFor="username">用户名</label><input id="username" name="username" autoComplete="username" placeholder="请输入用户名" required readOnly={pending} aria-invalid={!!errors.username} aria-describedby={errors.username ? 'username-error' : undefined} onChange={() => setErrors((value) => ({ ...value, username: '', form: '' }))} />{errors.username && <p id="username-error" className={styles.error}>{errors.username}</p>}</div>
     <div className={styles.field}><label htmlFor="password">密码</label><div className={styles.password}><input id="password" name="password" type={passwordVisible ? 'text' : 'password'} autoComplete="current-password" placeholder="请输入密码" required readOnly={pending} aria-invalid={!!errors.password} aria-describedby={errors.password ? 'password-error' : undefined} onChange={() => setErrors((value) => ({ ...value, password: '', form: '' }))} /><button type="button" className={styles.toggle} aria-controls="password" aria-label={passwordVisible ? '隐藏密码' : '显示密码'} onClick={() => setPasswordVisible(!passwordVisible)}><span aria-hidden="true" className={passwordVisible ? styles.eye : [styles.eye, styles.eyeClosed].join(' ')} /></button></div>{errors.password && <p id="password-error" className={styles.error}>{errors.password}</p>}</div>
     <p className={styles.error} role="alert">{errors.form}</p><button type="submit" className={styles.submit} disabled={pending}>{pending ? '登录中…' : '登录'}</button>
