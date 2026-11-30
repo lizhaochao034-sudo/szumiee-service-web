@@ -4,93 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>学习进度 · 卓工协会</title>
-<style>
-:root{
-  --bg:#F7F8FA;--surface:#fff;--s2:#EFEFF6;--line:#E6E6EE;--line2:#F1F1F6;
-  --tx:#1C1B24;--tx2:#5C5A6B;--tx3:#7C7A8C;
-  --p:#735FE2;--p-dark:#5142A3;--p-soft:#F2F0FF;--track:#E7E7F1;
-  --col:1180px;
-}
-html[data-theme="dark"]{
-  --bg:#16151C;--surface:#1E1D26;--s2:#26252F;--line:#33323D;--line2:#2A2933;
-  --tx:#ECEBF2;--tx2:#B4B2C0;--tx3:#8F8D9E;--p-soft:#2C2840;--track:#332F45;
-}
-*{box-sizing:border-box;margin:0;padding:0}
-body{font-family:"Microsoft YaHei UI","Microsoft YaHei",system-ui,-apple-system,sans-serif;
-  background:var(--bg);color:var(--tx);display:flex;min-height:100vh;font-size:14px;line-height:1.5}
-/* ===== 侧边栏 ===== */
-aside{width:188px;flex:0 0 188px;background:var(--surface);border-right:1px solid var(--line);
-  padding:14px 12px;display:flex;flex-direction:column;gap:2px;position:sticky;top:0;height:100vh}
-.brand{display:flex;align-items:center;gap:8px;font-weight:700;font-size:13.5px;margin-bottom:12px}
-.brand i{background:var(--p);color:#fff;border-radius:7px;padding:2px 7px;font-style:normal;font-size:12px}
-.who{display:flex;align-items:center;gap:8px;padding:9px;border-radius:10px;background:var(--p-soft);margin-bottom:10px}
-.avatar{width:30px;height:30px;border-radius:50%;background:var(--p);color:#fff;display:grid;place-items:center;font-size:13px;flex:0 0 30px}
-.who b{display:block;font-size:13px;font-weight:600}
-.who small{color:var(--tx3);font-size:11.5px}
-nav{display:flex;flex-direction:column;gap:1px}
-nav .grp{color:var(--tx3);font-size:11.5px;padding:10px 10px 4px}
-nav a{display:flex;align-items:center;gap:9px;padding:8px 10px;border-radius:8px;color:var(--tx2);
-  text-decoration:none;font-size:13px}
-nav a:hover{background:var(--s2)}
-nav a.on{background:var(--p-soft);color:var(--p-dark);font-weight:600}
-nav a svg{width:15px;height:15px;flex:0 0 15px;stroke:currentColor;fill:none;stroke-width:1.6}
-aside .foot{margin-top:auto;border-top:1px solid var(--line2);padding-top:8px}
-/* ===== 主区 ===== */
-main{flex:1;min-width:0;display:flex;flex-direction:column}
-.topbar{display:flex;justify-content:flex-end;gap:6px;padding:10px 22px;border-bottom:1px solid var(--line);background:var(--surface)}
-.tbtn{display:flex;align-items:center;gap:6px;background:transparent;border:1px solid transparent;color:var(--tx2);
-  font:inherit;font-size:12px;padding:5px 9px;border-radius:7px;cursor:pointer}
-.tbtn:hover{background:var(--s2)}
-.tbtn svg{width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:1.6}
-.wrap{width:var(--col);max-width:calc(100% - 44px);margin:0 auto;padding:22px 0 40px}
-.title{display:flex;align-items:baseline;gap:12px;margin-bottom:16px}
-.title h1{font-size:22px;font-weight:700}
-.title b{color:var(--p);font-size:14px;font-weight:600}
-.title .spacer{flex:1}
-.title .go{background:var(--p-soft);color:var(--p-dark);border:1px solid #D9D3FB;border-radius:8px;
-  padding:7px 12px;font-size:12.5px;cursor:pointer;font:inherit}
-/* 三栏卡片 */
-.card{display:grid;grid-template-columns:150px 190px minmax(0,1fr);background:var(--surface);
-  border:1px solid var(--line);border-radius:12px;overflow:hidden}
-.card .col+.col{border-left:1px solid var(--line)}
-.ch{padding:12px 14px;background:var(--s2);border-bottom:1px solid var(--line);font-size:13px;font-weight:600}
-.pick{display:flex;justify-content:space-between;gap:8px;width:100%;text-align:left;padding:11px 14px;
-  background:none;border:0;border-bottom:1px solid var(--line2);font:inherit;font-size:13px;color:inherit;cursor:pointer}
-.pick:hover{background:var(--s2)}
-.pick.on{background:var(--p-soft);color:var(--p-dark);font-weight:700;box-shadow:inset 3px 0 var(--p)}
-.pick small{color:var(--tx3);font-weight:400}
-.detail-head{display:flex;align-items:center;gap:12px;padding:12px 16px;border-bottom:1px solid var(--line2)}
-.detail-head h2{font-size:14px}
-.detail-head small{color:var(--tx2);font-size:12px}
-.res{border:1px solid #F2C9C9;background:#FFF7F7;border-radius:8px;margin:12px 16px;padding:10px 12px;font-size:12.5px;color:var(--tx2)}
-html[data-theme="dark"] .res{background:#2A2129;border-color:#5A3A3F}
-.res .line{display:flex;gap:6px;padding:3px 0;align-items:baseline;flex-wrap:wrap}
-.res a{color:var(--p-dark);text-decoration:none;word-break:break-all}
-.res a:hover{text-decoration:underline}
-.res .code{color:var(--tx);font-weight:600}
-.row{display:flex;align-items:center;gap:12px;padding:10px 16px;border-bottom:1px solid var(--line2);font-size:13px}
-.row b{flex:1;font-weight:600;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.box{appearance:none;width:17px;height:17px;border:1.5px solid #C9C7D6;border-radius:4px;background:var(--surface);
-  cursor:pointer;flex:0 0 17px;position:relative}
-.box:checked{background:var(--p);border-color:var(--p)}
-.box:checked::after{content:"✓";position:absolute;inset:-2px 0 0 1px;color:#fff;font-size:12px;text-align:center}
-.track{width:32%;min-width:90px;height:9px;background:var(--track);border-radius:6px;overflow:hidden;flex:0 1 32%}
-.track i{display:block;height:100%;background:var(--p);border-radius:6px}
-.num{width:42px;text-align:right;color:var(--tx3);font-variant-numeric:tabular-nums}
-.tasks{padding:8px 16px 12px 46px;background:var(--s2);border-bottom:1px solid var(--line2)}
-.task{display:flex;align-items:center;gap:10px;padding:6px 0;font-size:12.5px;color:var(--tx2)}
-.task .box{width:15px;height:15px;flex:0 0 15px}
-.task .box:checked::after{font-size:11px}
-footer{display:flex;align-items:center;gap:10px;padding:14px 16px}
-footer b{font-size:13px}
-.pill{background:var(--p-soft);color:var(--p-dark);border-radius:20px;padding:2px 10px;font-size:12px}
-.pill.warn{background:#FFF0DB;color:#8D5800}
-footer .go{margin-left:auto;background:var(--p);color:#fff;border:0;border-radius:8px;padding:8px 18px;font:inherit;font-size:13px;cursor:pointer}
-.empty{padding:18px 16px;color:var(--tx3);font-size:13px}
-.toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);background:#1C1B24;color:#fff;
-  padding:9px 16px;border-radius:8px;font-size:13px;opacity:0;transition:.2s;pointer-events:none}
-.toast.show{opacity:1}
-</style>
+<link rel="stylesheet" href="/learning.css">
 </head>
 <body>
 <aside>
@@ -129,7 +43,7 @@ footer .go{margin-left:auto;background:var(--p);color:#fff;border:0;border-radiu
 <div class="toast" id="toast"></div>
 <script>
 const ENDPOINT = '/api/v1/me/learning-progress';
-let snapshot = null, levelId = null, courseId = null, busy = false;
+let snapshot = null, levelId = null, courseId = null;
 const $ = id => document.getElementById(id);
 const esc = value => String(value == null ? '' : value).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function toast(text) { const t = $('toast'); t.textContent = text; t.classList.add('show'); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove('show'), 2200); }
@@ -152,14 +66,15 @@ async function loadProgress() {
   const response = await api(ENDPOINT);
   if (!response.ok) throw new Error('读取失败 ' + response.status);
   snapshot = await response.json();
-  const firstWithCourses = (snapshot.levels || []).find(l => (l.courses || []).length);
-  levelId = (firstWithCourses || snapshot.levels[0]).id;
-  const firstCourse = currentLevel().courses[0];
-  courseId = firstCourse ? firstCourse.id : null;
+  const withCourses = (snapshot.levels || []).find(l => (l.courses || []).length);
+  levelId = (withCourses || snapshot.levels[0]).id;
+  const first = (currentLevel().courses || [])[0];
+  courseId = first ? first.id : null;
   render();
 }
 function currentLevel() { return (snapshot.levels || []).find(l => l.id === levelId) || { courses: [] }; }
 function currentCourse() { return (currentLevel().courses || []).find(c => c.id === courseId); }
+function chapterUrl(chapterId) { return '/chapter.html?chapter=' + encodeURIComponent(chapterId); }
 function render() {
   const lv = currentLevel();
   $('summary').textContent = lv.name ? lv.name + ' ' + lv.progressPercent + '%' : '';
@@ -174,46 +89,45 @@ function render() {
   const resources = (course.resources || []).length ? `<div class="res">${(course.resources || []).map((r, i) =>
     `<div class="line"><span>${i === 0 ? '课程资料网盘链接：' : ''}</span><a href="${esc(r.url)}" target="_blank" rel="noopener noreferrer">${esc(r.url)}</a>${r.code ? `<span>提取码 <span class="code">${esc(r.code)}</span></span>` : ''}</div>`).join('')}</div>` : '';
   const chapters = (course.chapters || []).map(ch => `
-    <div class="row"><input class="box" type="checkbox" data-chapter="${esc(ch.id)}" ${ch.completed ? 'checked' : ''}>
-      <b>${esc(ch.name)}</b><span class="track"><i style="width:${ch.progressPercent}%"></i></span><small class="num">${ch.progressPercent}%</small></div>
-    <div class="tasks">${(ch.sections || []).map(s => (s.tasks || []).map(t =>
-      `<label class="task"><input class="box" type="checkbox" data-task="${esc(t.id)}" data-chapter="${esc(ch.id)}" ${t.done ? 'checked' : ''}>${esc(t.name)}</label>`).join('')).join('')}</div>`).join('');
+    <div class="row" data-go="${esc(chapterUrl(ch.id))}" style="cursor:pointer" title="进入「${esc(ch.name)}」">
+      <input class="box" type="checkbox" data-chapter="${esc(ch.id)}" ${ch.completed ? 'checked' : ''} aria-label="整章完成">
+      <b>${esc(ch.name)}</b><span class="track"><i style="width:${ch.progressPercent}%"></i></span><small class="num">${ch.progressPercent}%</small><span class="open">›</span>
+    </div>`).join('');
   const hw = course.homework
     ? `<footer><b>大作业 · ${esc(course.homework.name)}</b><span class="pill warn">${esc(course.homework.status || '未提交')}</span><button class="go" type="button">我要汇报</button></footer>`
     : '<footer><b>大作业 · 暂无</b></footer>';
   panel.innerHTML = `<div class="detail-head"><h2>${esc(course.name)}</h2><small>${esc(meta) || '暂无讲师信息'}</small></div>${resources}${chapters}${hw}`;
   const next = (course.chapters || []).find(ch => !ch.completed);
   const btn = $('continueBtn');
-  if (next) { btn.hidden = false; btn.textContent = '继续「' + next.name + '」→'; btn.onclick = () => { const box = document.querySelector(`[data-chapter="${next.id}"]`); if (box) box.scrollIntoView({ block: 'center' }); }; }
+  if (next) { btn.hidden = false; btn.textContent = '继续「' + next.name + '」→'; btn.onclick = () => { location.href = chapterUrl(next.id); }; }
   else btn.hidden = true;
 }
 function chapterOf(id) { const c = currentCourse(); return c && (c.chapters || []).find(ch => ch.id === id); }
 async function save(path, body) {
-  if (busy) return; busy = true; toast('正在保存…');
-  try {
-    const response = await api(path, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
-    if (response.status === 409) { toast('进度已被更新，正在重新读取'); await loadProgress(); return; }
-    if (!response.ok) throw new Error('保存失败 ' + response.status);
-    await loadProgress(); toast('已保存');
-  } catch (error) { if (error.message !== 'UNAUTHORIZED') toast('保存未确认，请刷新核对'); }
-  finally { busy = false; }
+  const response = await api(path, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+  if (response.status === 409) { toast('进度已被更新，正在重新读取'); await loadProgress(); return; }
+  if (!response.ok) throw new Error('保存失败 ' + response.status);
+  await loadProgress(); toast('已保存');
 }
-document.addEventListener('click', event => {
+document.addEventListener('click', async event => {
+  const row = event.target.closest('[data-go]');
   const lv = event.target.closest('[data-level]');
-  if (lv) { levelId = lv.dataset.level; const c = (currentLevel().courses || [])[0]; courseId = c ? c.id : null; render(); return; }
   const co = event.target.closest('[data-course]');
-  if (co) { courseId = co.dataset.course; render(); }
+  if (lv) { levelId = lv.dataset.level; const c = (currentLevel().courses || [])[0]; courseId = c ? c.id : null; render(); return; }
+  if (co) { courseId = co.dataset.course; render(); return; }
+  if (row) {
+    const box = event.target.closest('[data-chapter]');
+    if (box) return; // 勾选框自己处理
+    location.href = row.dataset.go;
+  }
 });
 document.addEventListener('change', async event => {
   const box = event.target;
-  if (box.matches('[data-task]')) {
-    const ch = chapterOf(box.dataset.chapter); if (!ch) return;
-    await save(`${ENDPOINT}/chapters/${box.dataset.chapter}/tasks/${box.dataset.task}/completion`, { completed: box.checked, expectedVersion: ch.version });
-  } else if (box.matches('[data-chapter]')) {
-    const ch = chapterOf(box.dataset.chapter); if (!ch) return;
-    if (!box.checked && !confirm(`取消「${ch.name}」的完成状态？本章全部任务将变为未完成。`)) { render(); return; }
-    await save(`${ENDPOINT}/chapters/${box.dataset.chapter}/completion`, { completed: box.checked, expectedVersion: ch.version });
-  }
+  if (!box.matches('[data-chapter]')) return;
+  const ch = chapterOf(box.dataset.chapter); if (!ch) return;
+  if (!box.checked && !confirm(`取消「${ch.name}」的完成状态？本章全部任务将变为未完成。`)) { render(); return; }
+  try { await save(`${ENDPOINT}/chapters/${box.dataset.chapter}/completion`, { completed: box.checked, expectedVersion: ch.version }); }
+  catch (error) { if (error.message !== 'UNAUTHORIZED') toast('保存未确认，请刷新核对'); }
 });
 $('themeBtn').addEventListener('click', () => applyTheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'));
 $('wideBtn').addEventListener('click', () => applyWide(localStorage.getItem('zg-wide') !== '1'));
@@ -226,7 +140,7 @@ applyTheme(localStorage.getItem('zg-theme') || 'light');
 applyWide(localStorage.getItem('zg-wide') === '1');
 loadIdentity().catch(() => {});
 loadProgress().catch(error => {
-  if (error.message !== 'UNAUTHORIZED') { $('detail').innerHTML = '<div class="empty">无法读取数据库，请刷新重试</div>'; }
+  if (error.message !== 'UNAUTHORIZED') $('detail').innerHTML = '<div class="empty">无法读取数据库，请刷新重试</div>';
 });
 </script>
 </body>
