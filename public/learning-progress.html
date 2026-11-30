@@ -87,8 +87,8 @@ function render() {
   const course = currentCourse(); const panel = $('detail');
   if (!course) { panel.innerHTML = '<div class="empty">暂无可显示的课程</div>'; $('continueBtn').hidden = true; return; }
   const meta = [course.ta && '助教 ' + course.ta, course.teacher && '讲师 ' + course.teacher].filter(Boolean).join(' · ');
-  const resources = (course.resources || []).length ? `<div class="res">${(course.resources || []).map((r, i) =>
-    `<div class="line"><span>${i === 0 ? '课程资料网盘链接：' : ''}</span><a href="${esc(r.url)}" target="_blank" rel="noopener noreferrer">${esc(r.url)}</a>${r.code ? `<span>提取码 <span class="code">${esc(r.code)}</span></span>` : ''}</div>`).join('')}</div>` : '';
+  const resources = (course.resources || []).length ? `<div class="res">${(course.resources || []).map((r) =>
+    `<div class="line"><span class="k">${esc(r.name || '课程资料')}：</span><a href="${esc(r.url)}" target="_blank" rel="noopener noreferrer">${esc(r.url)}</a>${r.code ? `<span>提取码 <span class="code">${esc(r.code)}</span></span>` : ''}</div>`).join('')}</div>` : '';
   const chapters = (course.chapters || []).map(ch => `
     <div class="row" data-go="${esc(chapterUrl(ch.id))}" style="cursor:pointer" title="进入「${esc(ch.name)}」">
       <input class="box" type="checkbox" data-chapter="${esc(ch.id)}" ${ch.completed ? 'checked' : ''} aria-label="整章完成">

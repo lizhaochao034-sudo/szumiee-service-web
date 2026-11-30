@@ -1,4 +1,4 @@
-:root{
+﻿:root{
   --bg:#F7F8FA;--surface:#fff;--s2:#EFEFF6;--line:#E6E6EE;--line2:#F1F1F6;
   --tx:#1C1B24;--tx2:#5C5A6B;--tx3:#7C7A8C;
   --p:#735FE2;--p-dark:#5142A3;--p-soft:#F2F0FF;--track:#E7E7F1;
@@ -58,6 +58,7 @@ html[data-theme="dark"] .res{background:#2A2129;border-color:#5A3A3F}
 .res a{color:var(--p-dark);text-decoration:none;word-break:break-all}
 .res a:hover{text-decoration:underline}
 .res .code{color:var(--tx);font-weight:600}
+.res .k{color:var(--tx);font-weight:600;white-space:nowrap}
 .row{display:flex;align-items:center;gap:12px;padding:11px 16px;border-bottom:1px solid var(--line2);font-size:13px}
 .row b{flex:1;font-weight:600;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .row .open{color:var(--tx3);font-size:12px}
