@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>章节学习 · 卓工协会</title>
+<link rel="stylesheet" href="learning.css">
+</head>
+<body>
+<aside>
+  <div class="brand"><i>卓</i>卓工协会</div>
+  <div class="who"><span class="avatar" id="avatar">·</span><div><b id="userName">加载中</b><small id="userMeta"></small></div></div>
+  <nav>
+    <a href="#"><svg viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5V21H3z"/></svg>首页</a>
+    <a href="#"><svg viewBox="0 0 24 24"><path d="M3 6h18v12H3z"/><path d="m3 7 9 6 9-6"/></svg>消息</a>
+    <a href="#"><svg viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-8 8H7l-4 3v-7a8 8 0 0 1 8-8h2a8 8 0 0 1 8 4z"/></svg>论坛</a>
+    <a href="#"><svg viewBox="0 0 24 24"><path d="M4 5h16v14H4z"/><path d="m8 12 3 3 5-6"/></svg>待办</a>
+    <div class="grp">我的</div>
+    <a href="#"><svg viewBox="0 0 24 24"><path d="M4 5h16v14H4z"/><path d="M8 9h8M8 13h5"/></svg>我的规划</a>
+    <a href="learning-progress.html"><svg viewBox="0 0 24 24"><path d="M4 19V9M10 19V5M16 19v-7M22 19H2"/></svg>学习进度</a>
+    <a href="#"><svg viewBox="0 0 24 24"><path d="m12 3 2.6 5.6 6 .8-4.4 4.2 1.1 6L12 16.8 6.7 19.6l1.1-6L3.4 9.4l6-.8z"/></svg>我的等级</a>
+    <a href="#"><svg viewBox="0 0 24 24"><circle cx="12" cy="9" r="5"/><path d="m8 14-1 7 5-3 5 3-1-7"/></svg>我的成就</a>
+  </nav>
+  <nav id="roleNav"></nav>
+  <div class="foot"><nav><a href="#" id="logout"><svg viewBox="0 0 24 24"><path d="M15 4h4v16h-4"/><path d="M10 8 6 12l4 4M6 12h9"/></svg>退出登录</a></nav></div>
+</aside>
+<main>
+  <div class="topbar">
+    <button class="tbtn" id="wideBtn" type="button"><svg viewBox="0 0 24 24"><path d="M4 5h16v14H4z"/><path d="M9 5v14M15 5v14"/></svg>宽屏</button>
+    <button class="tbtn" id="themeBtn" type="button"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2"/></svg>深色</button>
+  </div>
+  <div class="wrap">
+    <a class="back" href="learning-progress.html">← 返回学习进度</a>
+    <div class="chap-head">
+      <h1 id="chapTitle">章节</h1><small id="chapMeta"></small><span class="spacer"></span>
+      <div class="nav"><button id="prevBtn" type="button">上一章</button><button id="nextBtn" type="button">下一章</button></div>
+    </div>
+    <div class="panel">
+      <h2>本章进度</h2>
+      <div class="line"><span id="progressText">0 / 0 项任务</span><span class="big" id="percent">0<span>%</span></span></div>
+      <span class="track"><i id="bar" style="width:0%"></i></span>
+    </div>
+    <div class="panel">
+      <h2>本章任务</h2>
+      <div id="tasks"><div class="empty">正在读取…</div></div>
+    </div>
+    <div class="panel qa">
+      <span>这一节有问题？</span>
+      <button class="go" type="button" id="askBtn">本节提问 · 跳转飞书</button>
+      <span class="spacer" style="flex:1"></span>
+      <small id="taText" style="color:#7C7A8C"></small>
+    </div>
+  </div>
+</main>
+<div class="toast" id="toast"></div>
+<script>
+const ROLE_LABEL = { student: '学员', ta: '助教', mgmt: '管理员' };
+const ROLE_NAV = {
+  ta: { title: '助教', items: [
+    ['需要关注', 'M12 3 2 21h20z', ''], ['我负责的学员', 'M4 20v-2a6 6 0 0 1 12 0v2', 'M10 4a4 4 0 1 1 0 8 4 4 0 0 1 0-8'],
+    ['大作业审核', 'M4 5h16v14H4z', 'm8 12 3 3 5-6'], ['大作业汇报', 'M12 20V8M7 13l5-5 5 5', ''],
+  ] },
+  mgmt: { title: '管理', items: [
+    ['学生情况', 'M4 20v-2a6 6 0 0 1 12 0v2', 'M10 4a4 4 0 1 1 0 8 4 4 0 0 1 0-8'],
+    ['汇报发布', 'M4 5h16v14H4z', 'M4 7l8 6 8-6'], ['等级认定', 'm12 3 2.6 5.6 6 .8-4.4 4.2 1.1 6L12 16.8 6.7 19.6l1.1-6L3.4 9.4l6-.8z', ''],
+  ] },
+};
+function renderRoleNav(role) {
+  const box = document.getElementById('roleNav');
+  if (!box) return;
+  const conf = ROLE_NAV[role];
+  if (!conf) { box.innerHTML = ''; return; }
+  const icon = paths => `<svg viewBox="0 0 24 24">${paths.map(d => d ? `<path d="${d}"/>` : '').join('')}</svg>`;
+  box.innerHTML = `<div class="grp">${conf.title}</div>` + conf.items.map(([name, p1, p2]) =>
+    `<a href="#" data-todo="${name}">${icon([p1, p2])}${name}</a>`).join('');
+}
+
+const BASE = location.pathname.indexOf('/servicesys') === 0 ? '/servicesys' : '';
+const ENDPOINT = BASE + '/api/v1/me/learning-progress';
+const params = new URLSearchParams(location.search);
+const chapterId = params.get('chapter') || '';
+let snapshot = null, course = null, chapter = null;
+const $ = id => document.getElementById(id);
+const esc = value => String(value == null ? '' : value).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function toast(text) { const t = $('toast'); t.textContent = text; t.classList.add('show'); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove('show'), 2200); }
+function applyTheme(theme) { document.documentElement.dataset.theme = theme; localStorage.setItem('zg-theme', theme); $('themeBtn').lastChild.textContent = theme === 'dark' ? '浅色' : '深色'; }
+function applyWide(on) { document.documentElement.style.setProperty('--col', on ? '1600px' : '1180px'); localStorage.setItem('zg-wide', on ? '1' : '0'); }
+async function api(path, options) {
+  const response = await fetch(path, Object.assign({ credentials: 'same-origin', cache: 'no-store' }, options));
+  if (response.status === 401) { location.replace(BASE + '/login'); throw new Error('UNAUTHORIZED'); }
+  return response;
+}
+async function loadIdentity() {
+  const response = await api(BASE + '/api/auth/me');
+  if (!response.ok) return;
+  const me = await response.json();
+  $('userName').textContent = me.name || '同学';
+  $('avatar').textContent = (me.name || '同').slice(0, 1);
+  $('userMeta').textContent = (ROLE_LABEL[me.role] || me.role) + ' · 深圳大学 · 生物医学工程';
+  renderRoleNav(me.role);
+}
+async function load() {
+  const response = await api(ENDPOINT);
+  if (!response.ok) throw new Error('读取失败');
+  snapshot = await response.json();
+  for (const level of snapshot.levels || []) {
+    for (const item of level.courses || []) {
+      const found = (item.chapters || []).find(ch => ch.id === chapterId);
+      if (found) { course = item; chapter = found; break; }
+    }
+    if (chapter) break;
+  }
+  render();
+}
+function render() {
+  if (!chapter) {
+    $('chapTitle').textContent = '章节不存在';
+    $('tasks').innerHTML = '<div class="empty">该章节不在你的课程里，可能链接已失效。<a href="learning-progress.html">返回学习进度</a></div>';
+    return;
+  }
+  const index = course.chapters.indexOf(chapter);
+  $('chapTitle').textContent = chapter.name;
+  $('chapMeta').textContent = `${course.name} · 第 ${index + 1} 章 / 共 ${course.chapters.length} 章 · ${chapter.totalTasks} 项任务`;
+  $('progressText').textContent = `${chapter.completedTasks} / ${chapter.totalTasks} 项任务`;
+  $('percent').innerHTML = `${chapter.progressPercent}<span>%</span>`;
+  $('bar').style.width = chapter.progressPercent + '%';
+  $('taText').textContent = course.ta ? '本节助教 ' + course.ta : '';
+  const tasks = (chapter.sections || []).flatMap(s => s.tasks || []);
+  $('tasks').innerHTML = tasks.length ? tasks.map(t => `
+    <div class="task-item">
+      <input class="box" type="checkbox" data-task="${esc(t.id)}" ${t.done ? 'checked' : ''} aria-label="${esc(t.name)}">
+      <div class="body"><div class="name">${esc(t.name)}</div>${t.description ? `<div class="desc">${esc(t.description)}</div>` : ''}</div>
+      <span class="state${t.done ? ' done' : ''}">${t.done ? '已完成' : '未完成'}</span>
+    </div>`).join('') : '<div class="empty">本章暂无任务。</div>';
+  $('prevBtn').disabled = index <= 0;
+  $('nextBtn').disabled = index >= course.chapters.length - 1;
+  $('prevBtn').onclick = () => { location.href = BASE + '/chapter.html?chapter=' + encodeURIComponent(course.chapters[index - 1].id); };
+  $('nextBtn').onclick = () => { location.href = BASE + '/chapter.html?chapter=' + encodeURIComponent(course.chapters[index + 1].id); };
+}
+async function save(body) {
+  const response = await api(`${ENDPOINT}/chapters/${chapter.id}/tasks/${body.taskId}/completion`,
+    { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ completed: body.completed, expectedVersion: chapter.version }) });
+  if (response.status === 409) { toast('进度已被更新，正在重新读取'); await load(); return; }
+  if (!response.ok) throw new Error('保存失败');
+  await load(); toast('已保存');
+}
+document.addEventListener('change', async event => {
+  const box = event.target;
+  if (!box.matches('[data-task]')) return;
+  try { await save({ taskId: box.dataset.task, completed: box.checked }); }
+  catch (error) { if (error.message !== 'UNAUTHORIZED') { toast('保存未确认，请刷新核对'); await load(); } }
+});
+document.addEventListener('click', event => {
+  const todo = event.target.closest('[data-todo]');
+  if (todo) { event.preventDefault(); toast(todo.dataset.todo + '：功能待接入'); return; }
+});
+$('askBtn').addEventListener('click', () => toast('提问入口待接入飞书'));
+$('themeBtn').addEventListener('click', () => applyTheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'));
+$('wideBtn').addEventListener('click', () => applyWide(localStorage.getItem('zg-wide') !== '1'));
+$('logout').addEventListener('click', async event => {
+  event.preventDefault();
+  await fetch(BASE + '/api/auth/logout', { method: 'POST', credentials: 'same-origin' });
+  location.replace(BASE + '/login');
+});
+applyTheme(localStorage.getItem('zg-theme') || 'light');
+applyWide(localStorage.getItem('zg-wide') === '1');
+loadIdentity().catch(() => {});
+load().catch(error => { if (error.message !== 'UNAUTHORIZED') $('tasks').innerHTML = '<div class="empty">无法读取数据库，请刷新重试</div>'; });
+</script>
+</body>
+</html>
