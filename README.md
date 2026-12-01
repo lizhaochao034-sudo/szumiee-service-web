@@ -36,7 +36,7 @@ SERVICE_API_URL=http://127.0.0.1:8002 npm run dev
 | --- | --- | --- | --- |
 | `xueyuan` | `xueyuan` | student | 无额外分组 |
 | `zhujiao` | `zhujiao` | ta | 助教：需要关注 / 我负责的学员 / 大作业审核 / 大作业汇报 |
-| `guanliyuan` | `guanliyuan` | mgmt | 管理：学生情况 / 汇报发布 / 等级认定 |
+| `buzhang` | `buzhang` | mgmt | 管理：学生情况 / 汇报发布 / 等级认定 |
 
 助教与管理的菜单项为占位，点击提示「功能待接入」。
 
