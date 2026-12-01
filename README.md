@@ -1,104 +1,94 @@
-# 卓工协会服务平台前端
+﻿# 卓工协会服务平台前端
 
-本仓库是卓工协会服务平台的独立前端工程，采用 React、Next.js App Router 和 TypeScript。
+React 19 + Next.js 16（App Router）+ TypeScript。
 
-## 页面与路由
+## 现状
 
-| 路由 | 说明 |
+| 项 | 值 |
 | --- | --- |
-| `/login` | 用户名密码登录；成功后按角色进入学习进度页 |
-| `/learning-progress.html` | 学习进度：等级 / 课程 / 章节三栏 |
-| `/chapter.html?chapter=<章节ID>` | 章节详情：本章进度、任务与说明、单任务勾选 |
-| `/today`、`/ta/attention`、`/mgmt/students` | 早期占位页，未接入业务 |
+| 本地运行 | Node 24，`npm ci && npm run dev`，`http://localhost:3000` |
+| 线上运行 | `/opt/szumiee-service-web`，127.0.0.1:18767，systemd `szumiee-service-web`，子路径 `/servicesys` |
+| 后端 | `szumiee-service-api`，本地 127.0.0.1:8002，线上 127.0.0.1:8011 |
+| 已实现 | 登录页、学习进度页、章节详情页、按角色显示侧边栏 |
+| 未实现 | 大作业、助教端页面、管理端页面、消息、论坛、待办、规划、等级、成就、设置、搜索、Agent 入口 |
 
-静态页放在 `public/`，其余页面路由在 `src/app/`；接口同源代理在 `src/app/api/`。
+## 页面
 
-## 本地开发
+| 路由 | 类型 | 内容 |
+| --- | --- | --- |
+| `/login` | Next 页面 | 用户名密码登录，成功后进入学习进度页 |
+| `/learning-progress.html` | 静态页 | 等级 / 课程 / 章节三栏；整章勾选；课程资料 |
+| `/chapter.html?chapter=<id>` | 静态页 | 本章进度、任务名称与说明、单任务勾选、上一/下一章 |
+| `/today`、`/ta/attention`、`/mgmt/students` | Next 页面 | 占位，未接入业务 |
 
-在 Ubuntu（WSL）中使用 Node.js 24 和 npm。使用 nvm 时，可运行 `nvm install` 和 `nvm use` 切换到项目记录的版本。
+## 本地复现
 
 ```bash
 npm ci
-npm run dev
+SERVICE_API_URL=http://127.0.0.1:8002 npm run dev
 ```
 
-打开 [http://localhost:3000](http://localhost:3000)。若端口占用，以终端显示的地址为准。
+后端先启动，并在数据库执行过 `0002` 迁移、创建过联调账号（见后端 README）。
 
-本地默认把 `/api/*` 代理到 `http://127.0.0.1:8002`（后端默认端口）。需要指向其他地址时设置：
+登录账号：
 
-```bash
-SERVICE_API_URL=http://127.0.0.1:8011 npm run dev
-```
+| 用户名 | 密码 | 角色 | 侧边栏 |
+| --- | --- | --- | --- |
+| `xueyuan` | `xueyuan` | student | 无额外分组 |
+| `zhujiao` | `zhujiao` | ta | 助教：需要关注 / 我负责的学员 / 大作业审核 / 大作业汇报 |
+| `guanliyuan` | `guanliyuan` | mgmt | 管理：学生情况 / 汇报发布 / 等级认定 |
 
-## 与后端的约定
+助教与管理的菜单项为占位，点击提示「功能待接入」。
 
-浏览器只访问本服务的同源接口，由 Next 的 Route Handler 转发到 `SERVICE_API_URL`，会话 Cookie 因此可以同源携带。
+## 接口
+
+浏览器只访问同源地址，由 Route Handler 转发到 `SERVICE_API_URL`。
 
 | 方法 | 路径 | 说明 |
 | --- | --- | --- |
-| `POST` | `/api/auth/login` | `{username,password}` → `{id,name,role}`，下发 `service_session` Cookie |
-| `GET` | `/api/auth/me` | 当前登录身份；未登录 401 |
-| `POST` | `/api/auth/logout` | 撤销会话，204 |
-| `GET` | `/api/v1/me/learning-progress` | 学习进度快照 |
-| `PUT` | `/api/v1/me/learning-progress/chapters/{id}/completion` | 整章勾选 |
-| `PUT` | `/api/v1/me/learning-progress/chapters/{id}/tasks/{taskId}/completion` | 单任务勾选 |
+| POST | `/api/auth/login` | `{username,password}` → `{id,name,role}`，下发 `service_session` |
+| GET | `/api/auth/me` | 当前身份；未登录 401 |
+| POST | `/api/auth/logout` | 204 |
+| GET | `/api/v1/me/learning-progress` | 进度快照 |
+| PUT | `/api/v1/me/learning-progress/chapters/{id}/completion` | 整章，`{completed,expectedVersion}` |
+| PUT | `/api/v1/me/learning-progress/chapters/{id}/tasks/{taskId}/completion` | 单任务 |
 
-- 写接口需要带 `{completed, expectedVersion}`；版本不一致返回 **409**，页面应重新读取。
-- 未登录（401）时页面跳回 `/login`。
-- Cookie 路径由后端 `COOKIE_PATH` 决定；子路径部署时必须与之匹配。
+409 表示版本冲突，页面重读；401 表示未登录，跳 `/login`。
 
-## 角色与入口
+## 代码组织
 
-登录成功后统一进入 `/learning-progress.html`，左侧栏按 `role` 补充分组：
-
-| 角色 | 侧边栏追加 |
+| 路径 | 内容 |
 | --- | --- |
-| `student`（学员） | 无 |
-| `ta`（助教） | 需要关注 / 我负责的学员 / 大作业审核 / 大作业汇报 |
-| `mgmt`（服务平台管理员） | 学生情况 / 汇报发布 / 等级认定 |
+| `public/learning-progress.html` | 学习进度页（原生 JS，数据来自接口） |
+| `public/chapter.html` | 章节页 |
+| `public/learning.css` | 两页共用样式与深色主题变量 |
+| `src/app/login/` | 登录页、表单、角色跳转 |
+| `src/app/api/auth/` | 认证代理 |
+| `src/app/api/v1/[...path]/route.ts` | 进度接口代理 |
+| `next.config.ts` | `output: 'standalone'`，`NEXT_BASE_PATH` 控制子路径 |
 
-这些条目目前是占位，点击提示「功能待接入」。
+## 子路径约束
 
-## 子路径部署
+`basePath` 是编译期常量，构建时注入：`NEXT_BASE_PATH=/servicesys npm run build`。
 
-线上部署在 `/servicesys` 子路径下，构建时通过环境变量注入：
+页面内所有地址跟随当前路径：
 
-```bash
-NEXT_BASE_PATH=/servicesys npm run build
+```js
+const BASE = location.pathname.indexOf('/servicesys') === 0 ? '/servicesys' : '';
+fetch(BASE + '/api/v1/me/learning-progress');
 ```
 
-`next.config.ts` 会启用 `output: 'standalone'` 与 `basePath`。构建产物需要把 `.next/static` 与 `public` 复制进 `.next/standalone` 后再上传。
+页面中不得出现写死的 `/api/...`、`/login`、绝对路径样式表；静态资源用相对路径。写死会在子路径部署时返回 404 或 405。
 
-页面内的接口、样式与跳转都按 `location.pathname` 前缀自动拼接，**不要在页面里写死 `/api/...` 或 `/login`**，否则子路径部署会 404/405。
+## 部署
 
-nginx 侧只需一段反代（与 `/adminsys` 共用 18765 端口时，追加而非整份改写）：
+见 [DEPLOY.md](DEPLOY.md)。设计取舍见 [DESIGN.md](DESIGN.md)。
 
-```nginx
-location /servicesys/ {
-    proxy_cache off;
-    proxy_pass http://127.0.0.1:18767;
-    proxy_http_version 1.1;
-    proxy_set_header Host $http_host;
-    proxy_set_header X-Forwarded-Proto https;
-}
-```
+## 常见错误
 
-## 检查与构建
-
-```bash
-npm run lint
-npm run build
-npm run start
-```
-
-`npm run start` 用于在本地运行构建后的版本。
-
-## 尚未接入
-
-- 大作业提交、审核、排期、评分与等级认定
-- 消息、论坛、待办、我的规划、我的等级、我的成就、设置
-- 全局搜索与 Agent 对话入口
-
-## 注释规范
-
-本项目采用 **Google 风格中文注释**。主要页面组件、导出的业务函数和自定义 Hook 使用中文 JSDoc，并按需说明参数、返回值和异常。规则和示例见 [AGENTS.md](./AGENTS.md#google-风格中文注释)。
+| 现象 | 原因 |
+| --- | --- |
+| 页面 404 | 前端服务未启动，或产物缺 `public` |
+| 样式丢失 | 产物缺 `.next/static` |
+| 登录失败、接口返回 405 | 请求落到同机器的管理后台，nginx location 缺失 |
+| 登录成功但刷新 401 | 后端 `COOKIE_PATH` 与部署路径不一致 |

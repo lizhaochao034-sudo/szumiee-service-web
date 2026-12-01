@@ -1,0 +1,19 @@
+[Unit]
+Description=Zhuogong service platform web (Next.js standalone, /servicesys)
+After=network-online.target szumiee-service-api.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=nobody
+WorkingDirectory=/opt/szumiee-service-web
+Environment=HOSTNAME=127.0.0.1
+Environment=PORT=18767
+Environment=NODE_ENV=production
+Environment=SERVICE_API_URL=http://127.0.0.1:8011
+ExecStart=/www/server/nodejs/v26.13.1/bin/node server.js
+Restart=always
+RestartSec=3
+
+[Install]
+WantedBy=multi-user.target
