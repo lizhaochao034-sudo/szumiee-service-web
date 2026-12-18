@@ -228,7 +228,7 @@ export const setTask = <ThrowOnError extends boolean = false>(options: Options<S
 /**
  * Roster
  *
- * 核对当前职责后读取名单，助教只匹配本人分配的同一门课。
+ * 按登录人的当前助教或部长职责读取有选课的学员名单。
  */
 export const readStaffRoster = <ThrowOnError extends boolean = false>(options: Options<ReadStaffRosterData, ThrowOnError>): RequestResult<ReadStaffRosterResponses, ReadStaffRosterErrors, ThrowOnError> => (options.client ?? client).get<ReadStaffRosterResponses, ReadStaffRosterErrors, ThrowOnError>({ url: '/api/v1/me/learning-progress/staff/{scope}/roster', ...options });
 
