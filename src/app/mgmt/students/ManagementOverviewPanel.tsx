@@ -281,7 +281,9 @@ export default function ManagementOverviewPanel({ managerId }: { managerId: stri
                             {attention.unknownCount} 名学员尚无关注状态记录。
                         </p>}
                         {!attention.items.length
-                            ? <p className={styles.attentionEmpty}>数据库中暂无标记为停滞或偏慢的学员。</p>
+                            ? <p className={styles.attentionEmpty}>{attention.unknownCount > 0
+                                ? '关注状态来源待接入，当前无法判断是否有需要关注的学员。'
+                                : '数据库中暂无标记为停滞或偏慢的学员。'}</p>
                             : <ul className={styles.attentionList}>
                                 {attention.items.map(item => {
                                     const learningHref = `/mgmt/students/${encodeURIComponent(item.studentId)}/learning`;
