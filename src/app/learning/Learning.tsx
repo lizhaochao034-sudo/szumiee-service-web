@@ -98,9 +98,7 @@ export default function Learning({ accountId, dark, courseId, chapterId, levelId
         }
     };
 
-    if (failed) return <div role="alert">暂时无法读取学习进度。请核对网络后重试。
-        <button onClick={() => void reload()}>重新读取</button></div>;
-    if (!snapshot) return <div role="status">正在读取学习进度…</div>;
+    if (failed || !snapshot) return <LearningPlaceholder dark={dark} retry={failed ? reload : undefined} />;
 
     const levels = snapshot.levels;
     const courses = levels.filter((level) => !level.locked).flatMap((level) => level.courses);
@@ -142,6 +140,21 @@ export default function Learning({ accountId, dark, courseId, chapterId, levelId
                     {course ? <CourseList {...{ course, saving, save, notice }} draftScope={snapshot.draftScope} />
                         : <p>该等级暂无课程。</p>}
                 </div>}
+        </div>
+    </div>;
+}
+
+/** 保留学习页结构，等待本人课程或重试时不展示上个账号的内容。 */
+export function LearningPlaceholder({ dark, retry }: { dark: boolean; retry?: () => void }) {
+    return <div className={styles.shell} data-dark={dark}>
+        <div className={styles.content} role="region" aria-label="本人学习进度" aria-busy={!retry}>
+            <div className={styles.heading}><h1>学习进度</h1></div>
+            {retry && <p role="alert">暂时无法读取学习进度。<button onClick={() => retry()}>重新读取</button></p>}
+            <div className={styles.columns}>
+                {['等级', '课程', '章节与大作业'].map(title => <section key={title}>
+                    <h2>{title}</h2><p>{retry ? '暂不可用' : '加载中…'}</p>
+                </section>)}
+            </div>
         </div>
     </div>;
 }

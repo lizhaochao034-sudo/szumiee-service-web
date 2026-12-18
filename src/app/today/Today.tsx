@@ -11,7 +11,7 @@ import AchievementPanel from '../achievements/AchievementPanel';
 import ChatSheet from '../history/ChatSheet';
 import HistoryPanel from '../history/HistoryPanel';
 import LevelPanel from '../level/LevelPanel';
-import Learning, { type LearningSelection } from '../learning/Learning';
+import Learning, { LearningPlaceholder, type LearningSelection } from '../learning/Learning';
 import MessagePanel from '../messages/MessagePanel';
 import PlanPanel from '../plan/PlanPanel';
 import ProfilePanel from '../profile/ProfilePanel';
@@ -110,6 +110,7 @@ export default function Today({ section = 'today', managementStudentId, learning
     const router = useRouter();
     const [identity, setIdentity] = useState<Identity>();
     const [progress, setProgress] = useState<Progress>();
+    const [loadingProgress, setLoadingProgress] = useState(true);
     const [eligibility, setEligibility] = useState<Eligibility>();
     const [applications, setApplications] = useState<MyApplications>();
     const [certificates, setCertificates] = useState<MyCertificates>();
@@ -153,6 +154,11 @@ export default function Today({ section = 'today', managementStudentId, learning
         setChat(undefined);
         setRoster(undefined);
         setReviewCount(undefined);
+        setProgress(undefined);
+        setEligibility(undefined);
+        setApplications(undefined);
+        setCertificates(undefined);
+        setLoadingProgress(true);
         setMenu(false);
         setError('');
         setNotice(message);
@@ -176,29 +182,34 @@ export default function Today({ section = 'today', managementStudentId, learning
                 setIdentity(user);
                 return;
             }
-            const [snapshot, conditions, records, issued] = await Promise.all([
-                readProgress({ baseUrl: base, cache: 'no-store' }),
-                grading ? readEligibility({ baseUrl: base, cache: 'no-store' }) : undefined,
-                readApplications({ baseUrl: base, cache: 'no-store' }),
-                grading ? readCertificates({ baseUrl: base, cache: 'no-store' }) : undefined,
-            ]);
-            if (version !== request.current) return;
-            if ([snapshot, conditions, records, issued].some(result => result?.response?.status === 401)) {
-                setIdentity(undefined);
-                router.replace('/login');
-                return;
-            }
-            if (snapshot.data && snapshot.data.draftScope !== user.id) throw new Error();
-            setEligibility(conditions?.data?.accountId === user.id ? conditions.data : undefined);
-            setApplications(records?.data?.accountId === user.id ? records.data : undefined);
-            setCertificates(issued?.data?.accountId === user.id ? issued.data : undefined);
             setIdentity(user);
-            setProgress(snapshot.data);
-            if (user.menu_scopes?.includes('ta')) {
-                const queue = await readReviewQueue({ baseUrl: base, cache: 'no-store', query: { pageSize: 1 } });
-                if (version === request.current && queue.data?.reviewerId === user.id) {
-                    setReviewCount(queue.data.allStudentCount);
+            // 各区独立返回；换号或重新读取后，旧请求不得覆盖当前页面。
+            async function load<Data>(pending: Promise<{ data?: Data; response?: Response }>,
+                apply: (data?: Data) => void) {
+                const result = await pending.catch(() => undefined);
+                if (version !== request.current) return;
+                if (result?.response?.status === 401) {
+                    request.current++;
+                    setIdentity(undefined);
+                    router.replace('/login');
+                    return;
                 }
+                apply(result?.data);
+            }
+            const options = { baseUrl: base, cache: 'no-store' } as const;
+            void load(readProgress(options), data => {
+                setProgress(data?.draftScope === user.id ? data : undefined);
+                setLoadingProgress(false);
+            });
+            void load(readApplications(options), data => setApplications(data?.accountId === user.id ? data : undefined));
+            if (grading) {
+                void load(readEligibility(options), data => setEligibility(data?.accountId === user.id ? data : undefined));
+                void load(readCertificates(options), data => setCertificates(data?.accountId === user.id ? data : undefined));
+            }
+            if (user.menu_scopes?.includes('ta')) {
+                void load(readReviewQueue({ ...options, query: { pageSize: 1 } }), data => {
+                    if (data?.reviewerId === user.id) setReviewCount(data.allStudentCount);
+                });
             }
         } catch {
             if (version !== request.current) return;
@@ -283,17 +294,14 @@ export default function Today({ section = 'today', managementStudentId, learning
         dialog.current?.showModal();
     }
 
-    if (!identity) return <main role="status">{error || '正在读取首页…'}
-        {error && <button onClick={() => void home()}>重新读取</button>}</main>;
-
-    const ta = identity.menu_scopes?.includes('ta');
-    const head = identity.menu_scopes?.includes('department_head');
+    const ta = identity?.menu_scopes?.includes('ta');
+    const head = identity?.menu_scopes?.includes('department_head');
     const roles = ['学员', ta && '助教', head && '部长'].filter(Boolean).join(' · ');
     const granted = grantedLevels(applications);
     const reviewing = review && !roster;
     const reviewWorkspace = !roster && (review || onsite);
     const publishing = section === 'publish' && !roster;
-    const counts = inbox?.accountId === identity.id ? inbox : undefined;
+    const counts = identity && inbox?.accountId === identity.id ? inbox : undefined;
     const badge = counts?.count ? <b className={styles.unread}>{counts.count}</b> : null;
     const title = roster ? titles[roster.scope] : settings ? '设置' : achievements ? '我的成就'
         : profile ? '我的档案' : history ? '历史聊天记录' : managementDetail ? '学员学习进度'
@@ -322,7 +330,8 @@ export default function Today({ section = 'today', managementStudentId, learning
         <aside id="sidebar" className={styles.sidebar} data-open={menu}>
             <Link href="/profile" className={styles.person} onClick={openProfile}
                 aria-current={profile && !roster ? 'page' : undefined}>
-                <span>{identity.name.slice(0, 1)}</span><span><b>{identity.name}</b><small>{roles}</small></span>›
+                <span>{identity?.name.slice(0, 1)}</span><span><b>{identity?.name ?? '个人资料'}</b>
+                    <small>{identity ? roles : error ? '读取失败' : '加载中…'}</small></span>›
             </Link>
             <nav aria-label="功能导航">
                 <Link href="/today" aria-current={!roster && section === 'today' ? 'page' : undefined}
@@ -401,7 +410,7 @@ export default function Today({ section = 'today', managementStudentId, learning
                 <Link href="/settings" aria-current={settings && !roster ? 'page' : undefined}
                     onClick={() => { setMenu(false); if (settings && roster) void home(); }}>
                     <NavIcon name="settings" />设置</Link>
-                {(!settings || roster) && <button onClick={logout}>退出登录</button>}
+                {identity && (!settings || roster) && <button onClick={logout}>退出登录</button>}
             </div>
         </aside>
         <main className={styles.body} data-learning={learning && !roster || undefined} inert={!!chat}>
@@ -416,7 +425,11 @@ export default function Today({ section = 'today', managementStudentId, learning
             </div>}
             {notice && <p role="status" className={styles.notice}>{notice}</p>}
             {warning && <p role="status" className={styles.notice}>{warning}</p>}
-            {roster ? <section className={styles.roster}>
+            {!identity && error ? <p role="alert">{error}<button onClick={() => void home()}>重新读取</button></p>
+            : !identity && section === 'today' ? <Dashboard loading granted="" retry={() => home()} show={showPreview} />
+            : !identity && learning ? <LearningPlaceholder dark={dark} />
+            : !identity ? <p role="status">正在读取账户信息…</p>
+            : roster ? <section className={styles.roster}>
                 {roster.failed ? <p role="alert">读取失败，请刷新名单。</p>
                     : !roster.members ? <p role="status">正在读取名单…</p>
                     : !roster.members.length ? <p>暂无学员</p>
@@ -448,15 +461,16 @@ export default function Today({ section = 'today', managementStudentId, learning
                 : todos ? <TodoPanel key={identity.id} accountId={identity.id} />
                 : publishing ? <CandidatePanel key={identity.id} managerId={identity.id}
                     onCancel={() => router.push('/mgmt/students')} />
+                : grading && loadingProgress ? <p role="status">正在读取等级信息…</p>
                 : grading ? <LevelPanel key={identity.id} eligibility={eligibility} applications={applications} progress={progress}
                     certificates={certificates} retry={() => home()} />
-                : <Dashboard accountId={identity.id} progress={progress} granted={granted}
+                : <Dashboard loading={loadingProgress} accountId={identity.id} progress={progress} granted={granted}
                     retry={() => home()} show={showPreview} />}
-            {(!personal || history || roster) && <button className={styles.dock} onClick={() => openChat()}>
+            {identity && (!personal || history || roster) && <button className={styles.dock} onClick={() => openChat()}>
                 <span>✦</span>跟 Agent 说点什么…<small>本机预览</small>
             </button>}
         </main>
-        {chat && <ChatSheet key={`${identity.id}:${chat.key}`} id={chat.id} accountId={identity.id}
+        {identity && chat && <ChatSheet key={`${identity.id}:${chat.key}`} id={chat.id} accountId={identity.id}
             close={closeChat} expire={expireChat} />}
         <dialog ref={dialog} className={styles.dialog} aria-labelledby="panel-title">
             <h2 id="panel-title">{preview}</h2>
@@ -467,14 +481,14 @@ export default function Today({ section = 'today', managementStudentId, learning
 }
 
 type DashboardProps = {
-    accountId: string; progress?: Progress; granted: string; retry: () => void; show: (title: string) => void;
+    loading: boolean; accountId?: string; progress?: Progress; granted: string; retry: () => void; show: (title: string) => void;
 };
 
 /** 分开展示本人学习进度与后台确认的等级，不从完成率推测认定结果。 */
-function Dashboard({ accountId, progress, granted, retry, show }: DashboardProps) {
+function Dashboard({ accountId, loading, progress, granted, retry, show }: DashboardProps) {
     const levels = progress?.levels.filter((level) => !level.locked && level.courses.length) ?? [];
     const courses = levels.flatMap((level) => level.courses);
-    const caption = !progress ? '暂时无法读取学习进度' : !courses.length ? '暂未分配课程'
+    const caption = loading ? '正在读取课程…' : !progress ? '暂时无法读取学习进度' : !courses.length ? '暂未分配课程'
         : courses.length === 1 ? courses[0].name : '选择要学习的课程';
 
     return <>
@@ -483,7 +497,7 @@ function Dashboard({ accountId, progress, granted, retry, show }: DashboardProps
             <Link href="/learning" aria-label="更新我的进度">更新我的进度 →</Link>
         </section>
         <section className={styles.progress}>
-            {!progress ? <button onClick={retry}>重新读取</button> : !levels.length
+            {loading ? <p role="status">正在读取学习进度…</p> : !progress ? <button onClick={retry}>重新读取</button> : !levels.length
                 ? <p>分配课程后，这里会显示你的阶段进度。</p>
                 : levels.map((level) => <div key={level.id} className={styles.level}>
                     <div><strong>{level.name}进度</strong><b>{level.progressPercent}<small>%</small></b></div>
@@ -500,7 +514,8 @@ function Dashboard({ accountId, progress, granted, retry, show }: DashboardProps
             </div>
         </section>
         <div className={styles.columns}>
-            <HomeTodos key={accountId} accountId={accountId} refreshProgress={retry} />
+            {accountId ? <HomeTodos key={accountId} accountId={accountId} refreshProgress={retry} />
+                : <section className={styles.homeTodos}><h2>我的待办</h2><p role="status">正在读取待办…</p></section>}
             <section><h2>论坛<button onClick={() => show('论坛')}>全部 ›</button></h2>
                 <p>交流区暂未开放。</p>
                 <button onClick={() => show('论坛')}>查看交流区预览</button></section>
