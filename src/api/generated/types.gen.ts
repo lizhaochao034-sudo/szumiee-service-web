@@ -717,7 +717,7 @@ export type CurrentApplication = {
     /**
      * Level
      */
-    level: 'basic' | 'mid' | 'high' | 'top';
+    level: 'basic' | 'mid' | 'high' | 'top' | null;
     /**
      * Status
      */
@@ -725,7 +725,7 @@ export type CurrentApplication = {
     /**
      * Submittedat
      */
-    submittedAt: string;
+    submittedAt: string | null;
 };
 
 /**
