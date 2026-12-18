@@ -424,9 +424,9 @@ export const issueHomeworkUpload = <ThrowOnError extends boolean = false>(option
 /**
  * Read Management Attention
  *
- * 读取当前部长名册中显式标记为停滞或偏慢的学员。
+ * 读取当前部长名册和可核实的显式关注状态。
  *
- * 正式阈值尚未确认，因此只呈现适配器提供的虚拟状态，并将正式人数保留为未知。
+ * 正式阈值尚未确认时不推断风险状态，并将正式关注人数保留为未知。
  */
 export const readManagementAttention = <ThrowOnError extends boolean = false>(options?: Options<ReadManagementAttentionData, ThrowOnError>): RequestResult<ReadManagementAttentionResponses, ReadManagementAttentionErrors, ThrowOnError> => (options?.client ?? client).get<ReadManagementAttentionResponses, ReadManagementAttentionErrors, ThrowOnError>({ url: '/api/v1/mgmt/attention', ...options });
 

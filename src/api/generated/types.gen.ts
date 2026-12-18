@@ -1450,7 +1450,7 @@ export type ManagementAttentionItem = {
 /**
  * ManagementAttentionList
  *
- * 显式标明虚拟状态和未知正式人数的部长关注列表。
+ * 标明部长关注列表的数据来源及尚未确认的关注规则。
  */
 export type ManagementAttentionList = {
     /**
@@ -1469,8 +1469,10 @@ export type ManagementAttentionList = {
     managerId: string;
     /**
      * Source
+     *
+     * 名册来源；数据库来源不代表已具备正式关注风险状态
      */
-    source?: 'virtual';
+    source: 'database' | 'virtual';
     /**
      * Thresholdstatus
      */
