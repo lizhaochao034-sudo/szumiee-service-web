@@ -8,6 +8,7 @@ import {
     type ReviewDetail, type ReviewItem, type ReviewQueue, type ScoreConfirmation,
 } from '../../../api/generated';
 import ReportSteps from '../../learning/ReportSteps';
+import { downloadMaterial } from '../../learning/download-material';
 import ScorePreview from './ScorePreview';
 import styles from './review.module.css';
 
@@ -197,16 +198,8 @@ function Application({ item, reviewerId, onRefresh, setWriting }: ApplicationPro
                 opened = true;
                 return;
             }
-            const file = await fetch(result.data.url, { signal, cache: 'no-store', credentials: 'omit',
-                redirect: 'error' });
-            if (!file.ok) throw new Error();
-            const content = await file.blob();
-            if (signal.aborted) return;
-            const link = document.createElement('a');
-            link.href = URL.createObjectURL(content);
-            link.download = (kind === 'ppt' ? detail?.pptName : detail?.videoName) || '材料';
-            link.click();
-            window.setTimeout(() => URL.revokeObjectURL(link.href), 30000);
+            await downloadMaterial(result.data.url,
+                (kind === 'ppt' ? detail?.pptName : detail?.videoName) || '材料', signal);
         } catch {
             if (!signal.aborted) setError('材料暂不可用，请重试或刷新队列。');
         } finally {

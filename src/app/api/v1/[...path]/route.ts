@@ -2,7 +2,7 @@ import { type NextRequest } from 'next/server'
 
 const backendUrl = process.env.SERVICE_API_URL ?? 'http://127.0.0.1:8002'
 
-/** 转发学习、个人安排、消息、大作业与等级办理的请求，附件由浏览器直传。 */
+/** 转发培养业务请求；大作业文件沿用请求和响应流，避免代理整包缓冲。 */
 async function forward(request: NextRequest, path: string[], method: 'GET' | 'PUT' | 'POST' | 'DELETE') {
   const target = `${backendUrl}/api/v1/${path.map(encodeURIComponent).join('/')}${request.nextUrl.search}`
   const headers = new Headers()
@@ -11,17 +11,35 @@ async function forward(request: NextRequest, path: string[], method: 'GET' | 'PU
   if (cookie) headers.set('cookie', cookie)
   if (origin) headers.set('origin', origin)
   const hasBody = method === 'PUT' || method === 'POST'
+  const materialUpload = method === 'PUT' && path.length === 3 && path[0] === 'me' && path[1] === 'uploads'
   if (hasBody) headers.set('content-type', request.headers.get('content-type') ?? 'application/json')
-  const response = await fetch(target, {
+  if (materialUpload) {
+    const length = request.headers.get('content-length')
+    if (length) headers.set('content-length', length)
+  }
+  const options: RequestInit & { duplex?: 'half' } = {
     method,
     headers,
-    body: hasBody ? await request.text() : undefined,
+    body: !hasBody ? undefined : materialUpload ? request.body : await request.text(),
     cache: 'no-store',
     redirect: 'error',
-  })
+  }
+  if (materialUpload) options.duplex = 'half'
+  const response = await fetch(target, options)
   const resultHeaders = new Headers({ 'Cache-Control': 'no-store' })
   const contentType = response.headers.get('content-type')
   if (contentType) resultHeaders.set('content-type', contentType)
+  const materialDownload = method === 'GET' && response.ok && (
+    path.length === 3 && path[0] === 'me' && path[1] === 'homework-materials' ||
+    path.length === 6 && path[0] === 'ta' && path[1] === 'homework-submissions' &&
+      path[3] === 'materials' && path[5] === 'content'
+  )
+  if (materialDownload) {
+    for (const name of ['content-disposition', 'content-length', 'x-content-type-options']) {
+      const value = response.headers.get(name)
+      if (value) resultHeaders.set(name, value)
+    }
+  }
   if (method === 'GET' && response.ok && path.join('/') === 'ta/students/export') {
     const owner = response.headers.get('x-roster-owner')
     if (owner) resultHeaders.set('X-Roster-Owner', owner)
@@ -117,6 +135,12 @@ export async function GET(request: NextRequest, context: Context) {
 /** 更新个人安排和进度、保存草稿或为已发布的批次改期、安排评审。 */
 export async function PUT(request: NextRequest, context: Context) {
   const { path } = await context.params
+  const materialUpload = path.length === 3 && path[0] === 'me' && path[1] === 'uploads' &&
+    !!path[2] && !/[\\/]/.test(path[2]) && !['.', '..'].includes(path[2])
+  if (path[0] === 'me' && path[1] === 'uploads' && !materialUpload) return new Response(null, { status: 405 })
+  if (materialUpload && !request.headers.get('content-type')) {
+    return Response.json({ detail: '缺少文件媒体类型' }, { status: 415 })
+  }
   if (path[0] === 'me' && ['plans', 'todos'].includes(path[1])) {
     if (!isPersonalItem(path)) return new Response(null, { status: 405 })
     if (request.headers.get('content-type')?.split(';')[0].trim() !== 'application/json') {

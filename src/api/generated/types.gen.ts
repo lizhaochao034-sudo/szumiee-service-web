@@ -3362,7 +3362,7 @@ export type UpdatedProgress = {
 /**
  * UploadRequest
  *
- * 申请单个文件的直传地址；正式视频格式和大小策略待 N52 确认。
+ * 申请上传单个本人作业材料，不限制演示视频类型或大小。
  */
 export type UploadRequest = {
     /**
@@ -3372,7 +3372,7 @@ export type UploadRequest = {
     /**
      * Contenttype
      */
-    contentType: string;
+    contentType?: string | null;
     /**
      * Courseid
      */
@@ -3401,6 +3401,8 @@ export type UploadRequest = {
     purpose: 'homework-material';
     /**
      * Size
+     *
+     * 文件字节数，仅用于上传完整性校验，不设业务大小上限
      */
     size: number;
 };
@@ -3409,10 +3411,6 @@ export type UploadRequest = {
  * UploadTicket
  */
 export type UploadTicket = {
-    /**
-     * Expiresat
-     */
-    expiresAt: string;
     /**
      * Headers
      */
@@ -3900,6 +3898,52 @@ export type SaveHomeworkDraftResponses = {
 };
 
 export type SaveHomeworkDraftResponse = SaveHomeworkDraftResponses[keyof SaveHomeworkDraftResponses];
+
+export type DownloadHomeworkMaterialData = {
+    body?: never;
+    path: {
+        /**
+         * Objectkey
+         */
+        objectKey: string;
+    };
+    query?: never;
+    url: '/api/v1/me/homework-materials/{objectKey}';
+};
+
+export type DownloadHomeworkMaterialErrors = {
+    /**
+     * Unauthorized
+     */
+    401: ProgressError;
+    /**
+     * Not Found
+     */
+    404: ProgressError;
+    /**
+     * Conflict
+     */
+    409: ProgressError;
+    /**
+     * Unprocessable Content
+     */
+    422: InvalidProgress;
+    /**
+     * Service Unavailable
+     */
+    503: ProgressError;
+};
+
+export type DownloadHomeworkMaterialError = DownloadHomeworkMaterialErrors[keyof DownloadHomeworkMaterialErrors];
+
+export type DownloadHomeworkMaterialResponses = {
+    /**
+     * 按当前登录账号授权的数据库原件流
+     */
+    200: Blob | File;
+};
+
+export type DownloadHomeworkMaterialResponse = DownloadHomeworkMaterialResponses[keyof DownloadHomeworkMaterialResponses];
 
 export type ReadMyHomeworkHistoryData = {
     body?: never;
@@ -5224,6 +5268,56 @@ export type IssueHomeworkUploadResponses = {
 
 export type IssueHomeworkUploadResponse = IssueHomeworkUploadResponses[keyof IssueHomeworkUploadResponses];
 
+export type UploadHomeworkMaterialData = {
+    body: Blob | File;
+    path: {
+        /**
+         * Objectkey
+         */
+        objectKey: string;
+    };
+    query?: never;
+    url: '/api/v1/me/uploads/{objectKey}';
+};
+
+export type UploadHomeworkMaterialErrors = {
+    /**
+     * Bad Request
+     */
+    400: ProgressError;
+    /**
+     * Unauthorized
+     */
+    401: ProgressError;
+    /**
+     * Not Found
+     */
+    404: ProgressError;
+    /**
+     * Conflict
+     */
+    409: ProgressError;
+    /**
+     * Unprocessable Content
+     */
+    422: InvalidProgress;
+    /**
+     * Service Unavailable
+     */
+    503: ProgressError;
+};
+
+export type UploadHomeworkMaterialError = UploadHomeworkMaterialErrors[keyof UploadHomeworkMaterialErrors];
+
+export type UploadHomeworkMaterialResponses = {
+    /**
+     * 原件已完整写入数据库
+     */
+    204: void;
+};
+
+export type UploadHomeworkMaterialResponse = UploadHomeworkMaterialResponses[keyof UploadHomeworkMaterialResponses];
+
 export type ReadManagementAttentionData = {
     body?: never;
     path?: never;
@@ -6129,6 +6223,69 @@ export type AccessReviewMaterialResponses = {
 };
 
 export type AccessReviewMaterialResponse = AccessReviewMaterialResponses[keyof AccessReviewMaterialResponses];
+
+export type DownloadReviewMaterialData = {
+    body?: never;
+    path: {
+        /**
+         * Id
+         */
+        id: string;
+        /**
+         * Kind
+         */
+        kind: 'ppt' | 'video';
+    };
+    query: {
+        /**
+         * Reviewerid
+         */
+        reviewerId: string;
+        /**
+         * Status
+         */
+        status?: 'review' | 'scheduled';
+    };
+    url: '/api/v1/ta/homework-submissions/{id}/materials/{kind}/content';
+};
+
+export type DownloadReviewMaterialErrors = {
+    /**
+     * Unauthorized
+     */
+    401: ProgressError;
+    /**
+     * Forbidden
+     */
+    403: ProgressError;
+    /**
+     * Not Found
+     */
+    404: ProgressError;
+    /**
+     * Conflict
+     */
+    409: ProgressError;
+    /**
+     * Unprocessable Content
+     */
+    422: ProgressError;
+    /**
+     * Service Unavailable
+     */
+    503: ProgressError;
+};
+
+export type DownloadReviewMaterialError = DownloadReviewMaterialErrors[keyof DownloadReviewMaterialErrors];
+
+export type DownloadReviewMaterialResponses = {
+    /**
+     * 经当前评审职责与业务状态核验后的数据库原件流
+     */
+    200: Blob | File;
+};
+
+export type DownloadReviewMaterialResponse = DownloadReviewMaterialResponses[keyof DownloadReviewMaterialResponses];
 
 export type ReviewHomeworkData = {
     body: ReviewDecision;

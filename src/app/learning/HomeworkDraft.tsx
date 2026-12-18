@@ -22,7 +22,7 @@ type MaterialProps = {
     onChange: (file?: File, invalid?: boolean) => void;
 };
 
-/** 优先下载本次选择的文件；未替换时用重开草稿取得的临时地址。 */
+/** 选择汇报文件或不受类型限制的演示视频，并显示下载反馈。 */
 function MaterialPicker({ kind, disabled, stored, file, invalid, onChange }: MaterialProps) {
     const slides = kind === 'ppt';
     const label = slides ? '汇报 PPT' : '演示视频';
@@ -35,11 +35,11 @@ function MaterialPicker({ kind, disabled, stored, file, invalid, onChange }: Mat
 
     function select(next?: File) {
         if (!next) return;
-        const matches = slides ? /\.(pptx?|pdf)$/i.test(next.name) : next.type.startsWith('video/');
+        const matches = slides ? /\.(pptx?|pdf)$/i.test(next.name) : true;
 
         if (!matches || !next.size) {
             onChange(undefined, true);
-            setError(!next.size ? '文件为空，请重新选择。' : slides ? '请选择 PPT、PPTX 或 PDF。' : '请选择视频文件。');
+            setError(!next.size ? '文件为空，请重新选择。' : '请选择 PPT、PPTX 或 PDF。');
             return;
         }
         onChange(next);
@@ -64,7 +64,7 @@ function MaterialPicker({ kind, disabled, stored, file, invalid, onChange }: Mat
     return <div className={styles.material}>
         <strong>{slides ? '①' : '③'} {label}</strong>
         <div className={styles.fileRow}>
-            <input hidden ref={picker} type="file" accept={slides ? '.ppt,.pptx,.pdf' : 'video/*'}
+            <input hidden ref={picker} type="file" accept={slides ? '.ppt,.pptx,.pdf' : undefined}
                 disabled={disabled} aria-label={label} onChange={event => {
                     select(event.currentTarget.files?.[0]);
                     event.currentTarget.value = '';
@@ -84,7 +84,11 @@ function MaterialPicker({ kind, disabled, stored, file, invalid, onChange }: Mat
     </div>;
 }
 
-/** 每次打开读取本人草稿。重提沿用原件并独立保存，送审后从学习进度核实当前申请。 */
+/** 每次打开读取本人草稿，上传原件后保存材料版本并按该版本送审。
+ *
+ * @param props 当前课程、作业分区和本次页面对应的登录账号。
+ * @returns 本人可操作的大作业草稿对话框。
+ */
 export default function HomeworkDraft({ course, assignment, draftScope }: Props) {
     const router = useRouter();
     const previous = assignment.resubmitFrom;
@@ -214,7 +218,8 @@ export default function HomeworkDraft({ course, assignment, draftScope }: Props)
             body: {
                 purpose: 'homework-material', courseId: course.id, assignmentId: assignment.assignmentId, draftScope,
                 ...(previous && { previousId: previous }),
-                fileType: kind, fileName: file.name, size: file.size, contentType: file.type,
+                fileType: kind, fileName: file.name, ...(file.type ? { contentType: file.type } : {}),
+                size: file.size,
             },
         });
         if (signal.aborted) return;
@@ -228,9 +233,10 @@ export default function HomeworkDraft({ course, assignment, draftScope }: Props)
             return;
         }
         try {
-            const transfer = await fetch(ticket.uploadUrl, {
+            const uploadUrl = `${options.baseUrl}${ticket.uploadUrl}`;
+            const transfer = await fetch(uploadUrl, {
                 method: ticket.method, body: file, headers: ticket.headers, signal,
-                credentials: 'omit', redirect: 'error',
+                credentials: 'same-origin', redirect: 'error',
             });
             if (!transfer.ok) throw new Error();
             if (signal.aborted) return;
