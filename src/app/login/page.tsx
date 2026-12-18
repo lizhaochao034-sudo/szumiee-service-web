@@ -10,8 +10,8 @@ export default function LoginPage() {
     <main className={styles.page}>
       <section className={styles.card} aria-labelledby="login-title">
         <header>
-          <p className={styles.brand}>卓工协会 · 学习管理系统</p>
           <h1 id="login-title">登录</h1>
+          <p className={styles.brand}>卓工协会 · 学习管理系统</p>
           <p className={styles.intro}>账号由协会统一发放</p>
         </header>
         <LoginForm />
