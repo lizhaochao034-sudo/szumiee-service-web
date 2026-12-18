@@ -146,12 +146,12 @@ function matrixCell(student: ManagementStudentMatrix['students'][number], course
 }
 
 /**
- * 读取并呈现当前部长的学生情况概览及独立虚拟关注名单。
- * 阶段数据切换时取消旧请求；Q8 未确认前不显示推算的正式关注人数。
+ * 读取并呈现当前部长的学生概览、阶段矩阵和正式关注数据。
+ * 拒绝只有 virtual 来源的关注样本；阶段切换时取消旧请求。
  * 矩阵行支持鼠标导航，姓名链接保留键盘导航并阻止重复跳转。
  *
  * @param managerId 当前登录部长的账号标识，用于校验回包归属。
- * @returns 学生概览、虚拟关注名单及阶段课程矩阵。
+ * @returns 数据库支持的学生概览、关注名单及阶段课程矩阵。
  */
 export default function ManagementOverviewPanel({ managerId }: { managerId: string }) {
     const router = useRouter();
