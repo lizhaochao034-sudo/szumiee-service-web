@@ -1,0 +1,67 @@
+/* 待办的清单与完成度复用首页的亮暗主题。 */
+.panel { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; color: var(--text); font-size: 13px; }
+.panel button, .panel input { font: inherit; color: inherit; }
+.filters, .completion, .list { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; }
+.filters { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 12px; }
+.filters button { border: 1px solid var(--line); border-radius: 8px; background: var(--surface); padding: 7px 12px; }
+.filters button.selected { background: var(--tint); color: var(--accent); border-color: var(--edge); font-weight: 600; }
+.filters :focus-visible, .item a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.panel input:not([type='checkbox']), .editor select, .candidate select, .candidates textarea {
+    max-width: 100%; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); padding: 6px 8px;
+}
+.completion { display: grid; grid-template-columns: 1fr auto; gap: 10px; align-items: center; padding: 16px 18px; }
+.completion strong { color: var(--accent); font-size: 20px; }
+.completion progress, .completion small { grid-column: 1 / -1; width: 100%; }
+.completion progress { height: 9px; accent-color: var(--accent); }
+.completion small, .list h2 span, .item small { color: var(--subtle); }
+.list { overflow: hidden; }
+.list h2 {
+    display: flex; justify-content: space-between; gap: 8px; margin: 0;
+    padding: 15px 18px; border-bottom: 1px solid var(--line); font-size: 13px;
+}
+.list h2 { align-items: center; flex-wrap: wrap; }
+.list h2 span { margin-right: auto; font-weight: 400; }
+.list button { padding: 5px 10px; }
+.candidates { display: grid; gap: 10px; padding: 16px 18px; border-bottom: 1px solid var(--line); }
+.candidates p { margin: 0; color: var(--muted); }
+.candidates textarea, .candidate select { font: inherit; color: inherit; min-width: 0; }
+.candidates textarea { resize: vertical; width: 100%; box-sizing: border-box; }
+.candidates > button { justify-self: start; }
+.candidate {
+    display: grid; align-items: center; gap: 10px; padding: 10px; border-radius: 8px;
+    grid-template-columns: 18px minmax(0, 1.4fr) minmax(0, 1fr) auto; background: var(--bg);
+}
+.candidate input { min-width: 0; }
+.candidate input[type='checkbox'] { width: 18px; height: 18px; accent-color: var(--accent); }
+@media (max-width: 850px) {
+    .candidate { grid-template-columns: 18px minmax(0, 1fr); }
+    .candidate input:not([type='checkbox']) { grid-column: 2; }
+}
+.editor {
+    display: flex; align-items: center; flex-wrap: wrap; gap: 10px;
+    padding: 14px 18px; background: var(--tint); border-bottom: 1px solid var(--line);
+}
+.editor select, .editor input:first-of-type { min-width: 0; flex: 1 1 185px; font: inherit; color: var(--text); }
+.editor p { flex-basis: 100%; }
+.notice { padding: 12px 16px; border-radius: 8px; background: var(--tint); color: var(--accent); }
+.item {
+    display: flex; flex-wrap: wrap; gap: 12px; align-items: center;
+    padding: 14px 18px; border-bottom: 1px solid var(--line);
+}
+.item:last-child { border-bottom: 0; }
+.item > input { width: 18px; height: 18px; flex: 0 0 18px; accent-color: var(--accent); cursor: pointer; }
+.item > input:disabled { cursor: not-allowed; }
+.item > div { flex: 1 1 190px; min-width: 0; overflow-wrap: anywhere; }
+.item small { display: block; margin-top: 4px; }
+.item a { border-radius: 6px; color: var(--accent); text-decoration: none; font-weight: 600; }
+.done { color: var(--subtle); text-decoration: line-through; }
+.item label { color: var(--muted); font-size: 12px; }
+@media (max-width: 500px) {
+    .filters { gap: 6px; }
+    .filters button { padding: 7px 9px; }
+    .item { padding-inline: 12px; }
+    .item > div { flex-basis: calc(100% - 30px); }
+    .item { gap: 8px; }
+    .editor { padding-inline: 12px; }
+    .editor select, .editor input:first-of-type { flex-basis: 100%; }
+}

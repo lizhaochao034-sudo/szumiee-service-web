@@ -1,4 +1,6 @@
-import ProtectedPage from '../../ProtectedPage'
+import Today from '../../today/Today';
 
-/** 管理员登录后的学员管理占位。 */
-export default function StudentsPage() { return <ProtectedPage title="学员管理" /> }
+export const metadata = { title: '学生情况 · 卓工协会' };
+
+/** 复用职责导航并加载部长学生情况页面。 */
+export default function StudentsPage() { return <Today section="mgmtStudents" />; }

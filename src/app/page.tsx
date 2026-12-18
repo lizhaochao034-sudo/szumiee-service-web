@@ -1,9 +1,4 @@
-/** 渲染用于验证服务平台前端启动的首页。 */
-export default function HomePage() {
-  return (
-    <main>
-      <h1>卓工协会服务平台</h1>
-      <p>服务平台前端已启动。</p>
-    </main>
-  )
-}
+import { redirect } from 'next/navigation';
+
+/** 由本人首页统一确认登录状态。 */
+export default function HomePage() { redirect('/today'); }

@@ -3,6 +3,7 @@
 import { useRef, useState, type FormEvent } from 'react'
 import { useRouter } from 'next/navigation'
 import { getRoleDestination } from './login-contract'
+import { notifySessionChange } from '../session-change'
 import styles from './login.module.css'
 
 /** 渲染账号密码表单，并按服务端返回的当前身份导航。 */
@@ -13,12 +14,13 @@ export default function LoginForm() {
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault(); if (submitting.current) return
     const form = event.currentTarget; const data = new FormData(form); const username = String(data.get('username') ?? '').trim(); const password = String(data.get('password') ?? '')
-    const validation = { username: username ? '' : '请输入用户名', password: password ? '' : '请输入密码', form: '' }; setErrors(validation)
+    const validation = { username: username ? '' : '请输入用户名', password: password ? '' : '请输入密码', form: username && password ? '' : '请填写用户名和密码' }; setErrors(validation)
     if (validation.username || validation.password) { form.querySelector<HTMLInputElement>(validation.username ? '#username' : '#password')?.focus(); return }
     submitting.current = true; setPending(true); let navigating = false
     try {
       const response = await fetch('api/auth/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, credentials: 'same-origin', body: JSON.stringify({ username, password }) })
-      if (!response.ok) { setErrors({ ...validation, form: response.status === 401 ? '账号或密码错误' : response.status === 503 ? '登录服务暂不可用，请稍后重试。' : '登录失败，请稍后重试。' }); return }
+      if (!response.ok) { setErrors({ ...validation, form: response.status === 401 ? '用户名或密码不正确' : response.status === 503 ? '登录服务暂不可用，请稍后重试。' : '登录失败，请稍后重试。' }); return }
+      notifySessionChange()
       const destination = getRoleDestination(await response.json().catch(() => null)); if (!destination) { setErrors({ ...validation, form: '暂时无法确认登录身份，请联系培训部管理员。' }); return }
       router.replace(destination); navigating = true
     } catch { setErrors({ ...validation, form: '登录请求失败，请检查网络后重试。' }) }

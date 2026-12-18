@@ -1,0 +1,36 @@
+/* 收件列表与内联详情复用侧栏的明暗主题。 */
+.panel { display: grid; gap: 14px; grid-template-columns: minmax(0, 1fr); color: var(--text); }
+.panel header, .tools { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; }
+.panel h1 { font-size: 20px; }
+.panel header button { margin-left: auto; }
+.panel header span, .panel time, .open span { color: var(--muted); font-size: 12px; }
+.panel button:not(.open), .panel input {
+    background: var(--surface); color: inherit; font: inherit; padding: 6px 10px;
+    border: 1px solid var(--line); border-radius: 8px;
+}
+.panel .tools button[aria-pressed='true'] {
+    color: var(--accent); background: var(--tint); border-color: var(--edge); font-weight: 600;
+}
+.panel button:disabled { cursor: default; opacity: .65; }
+.panel :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.list, .detail { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; }
+.list > p, .detail { padding: 16px 18px; }
+.list article {
+    display: grid; align-items: center; gap: 12px; grid-template-columns: 9px minmax(0, 1fr) auto auto;
+    padding: 14px 18px;
+}
+.list article + article { border-top: 1px solid var(--line); }
+.dot { width: 8px; height: 8px; border-radius: 50%; background: var(--line); }
+.open { display: grid; gap: 3px; text-align: left; font: inherit; color: inherit; min-width: 0; }
+.open strong, .open span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.open strong { font-weight: 400; font-size: 14px; }
+.list [data-unread='true'] strong { font-weight: 700; }
+.list [data-unread='true'] .dot { background: #df365b; }
+.detail h2 { font-size: 16px; }
+.detail p { margin-top: 12px; white-space: pre-wrap; }
+@media (max-width: 680px) {
+    .list article { grid-template-columns: 8px minmax(0, 1fr) auto; gap: 6px 9px; padding: 12px; }
+    .list time { grid-column: 2; grid-row: 2; }
+    .list article > button:last-child { grid-column: 3; grid-row: 1 / 3; }
+    .tools { gap: 7px; }
+}

@@ -1,0 +1,35 @@
+/* 四层规划复用首页主题，输入行按可用宽度换行。 */
+.card {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    font-size: 13px;
+    line-height: 1.65;
+}
+.card h2, .row, .card form { display: flex; gap: 10px; align-items: center; padding: 10px 18px 12px; }
+.card h2 { font-size: 13px; padding-top: 14px; }
+.card h2 span, .card small { color: var(--subtle); font-size: inherit; font-weight: 400; }
+.card small { display: block; }
+.row { border-top: 1px solid var(--line); }
+.row > div { flex: 1; min-width: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.card form { flex-wrap: wrap; gap: 8px; }
+.card input {
+    min-width: 0;
+    max-width: 100%;
+    background: var(--surface);
+    color: var(--text);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 8px 10px;
+    font: inherit;
+}
+.card input:first-child { flex: 1 1 180px; }
+.card input:focus-visible { outline: 2px solid var(--accent); }
+.card form p { flex-basis: 100%; color: var(--accent); }
+.card button { flex-shrink: 0; padding: 7px 12px; }
+@media (max-width: 500px) {
+    .card h2, .row, .card form { padding-inline: 12px; }
+    .card input:first-child { flex-basis: 100%; }
+    .row { flex-wrap: wrap; }
+    .row > div { flex-basis: 100%; }
+}

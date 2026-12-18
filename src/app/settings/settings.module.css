@@ -1,0 +1,30 @@
+.settings { display: grid; gap: 14px; grid-template-columns: minmax(0, 1fr); }
+.settings :is(section, details) {
+    padding: 18px;
+    border-radius: 12px;
+    border: 1px solid var(--line);
+    background: var(--surface);
+}
+.settings :is(h2, summary) { font-size: 13.5px; font-weight: 700; }
+.settings summary { cursor: pointer; }
+.settings p { color: var(--muted); line-height: 1.7; }
+.settings :is(section, details) > :not(:first-child) { margin-top: 10px; }
+.row { display: flex; align-items: center; gap: 6px; font-size: 12.5px; }
+.row > span { margin-right: auto; }
+.row[data-muted='true'] { color: var(--subtle); }
+.settings .row button, .settings section a { font-size: 12px; padding: 5px 12px; }
+.settings section a { display: inline-block; border-radius: 8px; border: 1px solid var(--line); }
+.settings .row button:is([aria-pressed='true'], [aria-checked='true']), .settings section a:hover {
+    background: var(--tint);
+    color: var(--accent);
+    border-color: var(--edge);
+    font-weight: 600;
+}
+.settings button.exit, .settings button.exit:enabled:hover {
+    background: #b42330;
+    color: white;
+    border: 0;
+    justify-self: start;
+    margin-bottom: 12px;
+}
+.settings button.exit:enabled:hover { background: #971e27; }

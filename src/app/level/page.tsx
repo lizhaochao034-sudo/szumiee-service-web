@@ -1,0 +1,6 @@
+import Today from '../today/Today';
+
+export const metadata = { title: '我的等级 · 卓工协会' };
+
+/** 使用当前登录学员的身份展示四档课程条件。 */
+export default function LevelPage() { return <Today section="level" />; }
