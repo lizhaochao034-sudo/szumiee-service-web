@@ -1,4 +1,4 @@
-/** 展示部长可见的阶段人数和状态分布，并明确标注尚未确定的关注规则。 */
+/** 展示部长可见的阶段人数和状态分布，不把虚拟关注样本当作业务数据。 */
 'use client';
 
 import { useRouter } from 'next/navigation';
@@ -65,7 +65,7 @@ function validAttention(data: unknown, managerId: string): data is ManagementAtt
     if (!isRecord(data) || !Array.isArray(data.items)) return false;
     const result = data as ManagementAttentionList;
     if (result.managerId !== managerId
-        || result.source !== 'virtual' || result.thresholdStatus !== 'thresholdPending'
+        || String(result.source) !== 'database' || result.thresholdStatus !== 'thresholdPending'
         || result.count !== null || !Number.isSafeInteger(result.unknownCount) || result.unknownCount < 0
         || typeof result.truncated !== 'boolean' || result.items.length > 6) return false;
 
@@ -271,17 +271,17 @@ export default function ManagementOverviewPanel({ managerId }: { managerId: stri
                     重读关注名单
                 </button>
             </header>
-            <p className={styles.attentionNote}>判定阈值待定，当前标签为虚拟值，不代表正式统计。</p>
+            <p className={styles.attentionNote}>关注名单仅显示数据库已记录的状态；未知状态不会推断。</p>
             {attentionFailed
-                ? <p className={styles.error} role="alert">关注名单暂时无法读取；请重读关注名单。</p>
+                ? <p className={styles.error} role="alert">正式关注数据尚未接入或暂不可用，未显示虚拟样本。请重读关注名单。</p>
                 : attentionLoading || !attention
                     ? <p className={styles.loading} role="status">正在读取关注名单…</p>
                     : <>
                         {attention.unknownCount > 0 && <p className={styles.note}>
-                            {attention.unknownCount} 名合成学员未设置虚拟状态，当前状态未知。
+                            {attention.unknownCount} 名学员尚无关注状态记录。
                         </p>}
                         {!attention.items.length
-                            ? <p className={styles.attentionEmpty}>暂无标记为停滞或偏慢的合成样本。</p>
+                            ? <p className={styles.attentionEmpty}>数据库中暂无标记为停滞或偏慢的学员。</p>
                             : <ul className={styles.attentionList}>
                                 {attention.items.map(item => {
                                     const learningHref = `/mgmt/students/${encodeURIComponent(item.studentId)}/learning`;
