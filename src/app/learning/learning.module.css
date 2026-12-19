@@ -1,9 +1,7 @@
 .shell {
     --title: #23203a;
-    --done: #24644d;
     --control: #39334a;
     --hint: #413584;
-    --caption: #645e77;
     --step: #706e80;
     --disabled: #8c8998;
     --optional: #8d5800;
@@ -38,7 +36,6 @@
 .shell[data-dark='true'] {
     --title: var(--text);
     --control: var(--text);
-    --caption: var(--muted);
     --step: var(--muted);
     --disabled: var(--subtle);
     --divider: var(--line);
@@ -46,7 +43,6 @@
     --highlight: var(--tint);
     --hint: var(--accent);
     --ring: var(--edge);
-    --done: #91dfbc;
     --danger: #ffa9af;
     --rejected: #46292f;
     --warning: var(--rejected);
@@ -155,8 +151,6 @@
 .historyPages button:disabled { cursor: default; }
 .draftBody :is(h3, p) { overflow-wrap: anywhere; }
 .feedback { margin: 8px 0 0; white-space: pre-wrap; overflow-wrap: anywhere; color: var(--accent); font-size: 13px; }
-.completion { margin: 0 0 10px; color: var(--caption); font-size: 12px; line-height: 1.6; }
-.completion[data-complete='true'] { color: var(--done); font-weight: 600; }
 .reportTitle { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; min-width: 0; }
 .reportTitle strong { min-width: 0; font-size: 12.5px; font-weight: 700; overflow-wrap: anywhere; }
 .status {

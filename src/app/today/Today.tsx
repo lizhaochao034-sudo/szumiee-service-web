@@ -421,8 +421,8 @@ export default function Today({ section = 'today', managementStudentId, learning
                     <h1>{title}</h1>{(!(planning || todos || personal) || roster) && <span>{date}</span>}
                 </>}
                 {roster ? <button onClick={() => loadRoster(roster.scope)}>刷新名单</button>
-                    : !staffScope && !planning && !todos && !personal &&
-                        <Link href="/messages">消息{badge}</Link>}
+                    : section === 'today' &&
+                        <Link href="/messages" className={styles.messageButton}>消息{badge}</Link>}
             </div>}
             {notice && <p role="status" className={styles.notice}>{notice}</p>}
             {warning && <p role="status" className={styles.notice}>{warning}</p>}

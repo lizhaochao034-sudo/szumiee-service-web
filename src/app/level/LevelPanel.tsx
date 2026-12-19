@@ -57,11 +57,13 @@ function applicationStatus(applications: MyApplications | undefined, level: Elig
     return records.length > 1 ? 'unknown' : records[0]?.status;
 }
 
-function conclusion(level: EligibilityLevel, applications?: MyApplications) {
-    const status = applicationStatus(applications, level);
-    if (status) return statusLabels[status];
-    if (level.qualified === null) return '待核对';
-    return level.qualified ? '课程已达标' : '课程未达标';
+/** 四阶卡片沿用原型口径：已认证或待认定优先，其余显示阶段进度，零进度显示未开始。 */
+function levelBadge(level: EligibilityLevel, applications: MyApplications | undefined, progress: Progress | undefined) {
+    if (applicationStatus(applications, level) === 'granted') return '已认证';
+    if (level.qualified === true) return '待认定';
+    const percent = progress?.levels.find(item => item.id === level.id)?.progressPercent;
+    if (percent === undefined) return '待核对';
+    return percent > 0 ? `${percent}%` : '未开始';
 }
 
 /** 用同一份办理记录标记当前步骤，申请后的课程变化保留在逐课明细中。 */
@@ -182,12 +184,12 @@ export default function LevelPanel({ eligibility, applications, certificates, pr
 
     return <div className={styles.panel}>
         <section className={styles.card}>
-            <h2>四阶阶梯 <small aria-live="polite">{current.name} · {conclusion(current, applications)}</small></h2>
+            <h2>四阶阶梯</h2>
             <div role="group" aria-label="查看等级条件" className={styles.switches}>
                 {eligibility.levels.map(level => <button key={level.id} aria-label={level.name}
                     aria-pressed={level.id === current.id} disabled={sending}
                     onClick={() => { setNotice(''); saveLevelSelection(applicant, level.id); }}>
-                    {level.name}<span>{conclusion(level, applications)}</span>
+                    {level.name}<span>{levelBadge(level, applications, progress)}</span>
                 </button>)}
             </div>
             <CertificationSteps level={current} applications={applications} />

@@ -173,32 +173,12 @@ function ProgressNotice({ message }: { message: string }) {
     </div>;
 }
 
-const completionTime = new Intl.DateTimeFormat('zh-CN', {
-    timeZone: 'Asia/Shanghai', year: 'numeric', month: '2-digit', day: '2-digit',
-    hour: '2-digit', minute: '2-digit', hourCycle: 'h23',
-});
-
-/** 课程和章节均照录账号中的逐课完成状态，不用进度、汇报或时间推断结论。 */
-function CourseCompletion({ course }: { course: Course }) {
-    const completed = course.courseCompleted === true;
-    const finished = completed && course.courseFinishedAt;
-    const text = completed ? '课程已完成' : course.courseCompleted === false ? '课程未完成' : '课程完成状态待核对';
-
-    return <p className={styles.completion} data-complete={completed}>
-        <span>{text}</span>
-        {finished && <time dateTime={finished}> · 完成时间 {completionTime.format(new Date(finished))}（上海时间）</time>}
-        {course.requiredTasksLocked !== false && <span>{course.requiredTasksLocked
-            ? ' · 等级申请已提交，必做已锁定，选做仍可修改。' : ' · 等级申请范围待核对，必做暂不可修改。'}</span>}
-    </p>;
-}
-
 /** 展示服务端必做进度，独立呈现材料状态，避免把任务达标写成汇报通过。 */
 function CourseList({ course, saving, save, notice, draftScope }: Controls & { draftScope: string }) {
     return <section>
         <h2>{course.name}{(course.ta || course.teacher) && <small>
             {[course.ta && `助教 ${course.ta}`, course.teacher && `讲师 ${course.teacher}`].filter(Boolean).join(' · ')}
         </small>}</h2>
-        <CourseCompletion course={course} />
         {course.resources.map((item, index) => <p key={index}>
             {/^https?:\/\//i.test(item.url) ? <a href={item.url} target="_blank" rel="noopener noreferrer">
                 {item.name}</a> : item.name} {item.code && `提取码 ${item.code}`}</p>)}
@@ -270,7 +250,6 @@ function ChapterDetail({ course, chapter, saving, save, notice }: Controls & { c
         <div className={styles.row}><b>{course.name} · 第 {index + 1} 章 / 共 {course.chapters.length} 章</b>
             <ProgressBar chapter={chapter} /></div>
         {course.ta && <p>助教　{course.ta}</p>}
-        <CourseCompletion course={course} />
         <h2>本章任务</h2>
         {!chapter.totalTasks && <p>本章暂无任务。</p>}
         {chapter.sections.map((section) => <div key={section.id}>

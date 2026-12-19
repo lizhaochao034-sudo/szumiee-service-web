@@ -31,7 +31,7 @@
 .gaps button { width: 100%; margin-top: 16px; }
 .switches { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
 .panel .switches button { padding: 12px 2px; font-weight: 600; }
-.switches span { font-weight: 400; font-size: 11px; margin-left: 6px; }
+.switches span { font-weight: 400; font-size: 11px; margin-left: 6px; opacity: .75; }
 .panel { --selected: #efefff; --selected-line: #e6e6ff; }
 [data-dark='true'] .panel { --selected: #242240; --selected-line: #332e5c; }
 .panel .switches button[aria-pressed='true'], .panel .switches button[aria-pressed='true']:hover,
