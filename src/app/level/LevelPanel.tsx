@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { useRef, useState } from 'react';
+import { useRef, useState, useSyncExternalStore } from 'react';
 import { applyCertification, type Eligibility, type EligibilityLevel, type MyApplications, type MyCertificates,
     type Progress } from '../../api/generated';
 import { reportStage } from '../learning/report-stage';
@@ -17,6 +17,37 @@ type PanelProps = {
 const statusLabels = {
     pendingMinister: '待部长初审', pendingAdmin: '待后台终审', granted: '已认证', unknown: '申请状态待核对',
 };
+const levelSelectionListeners = new Map<string, Set<() => void>>();
+const levelSelectionFallback = new Map<string, EligibilityLevel['id']>();
+
+function readLevelSelection(accountId: string): EligibilityLevel['id'] {
+    try {
+        const stored = sessionStorage.getItem(`training.selected-level:${accountId}`);
+        if (stored === 'basic' || stored === 'mid' || stored === 'high' || stored === 'top') return stored;
+    } catch {
+        return levelSelectionFallback.get(accountId) ?? 'basic';
+    }
+    return levelSelectionFallback.get(accountId) ?? 'basic';
+}
+
+function subscribeLevelSelection(accountId: string, listener: () => void) {
+    const listeners = levelSelectionListeners.get(accountId) ?? new Set();
+    listeners.add(listener);
+    levelSelectionListeners.set(accountId, listeners);
+    return () => {
+        listeners.delete(listener);
+        if (!listeners.size) levelSelectionListeners.delete(accountId);
+    };
+}
+
+function saveLevelSelection(accountId: string, level: EligibilityLevel['id']) {
+    levelSelectionFallback.set(accountId, level);
+    try {
+        sessionStorage.setItem(`training.selected-level:${accountId}`, level);
+    } catch {
+    }
+    levelSelectionListeners.get(accountId)?.forEach(listener => listener());
+}
 
 /** 申请状态独立于当前课程完成情况，未知或重复记录保留待核对。 */
 function applicationStatus(applications: MyApplications | undefined, level: EligibilityLevel) {
@@ -97,7 +128,12 @@ function CertificatePanel({ level, applications, certificates, retry }: Pick<Pan
  * @param props 同一账号的等级与学习快照，读取失败时可重试。
  */
 export default function LevelPanel({ eligibility, applications, certificates, progress, retry }: PanelProps) {
-    const [selected, select] = useState<EligibilityLevel['id']>('basic');
+    const applicantId = eligibility?.accountId ?? '';
+    const selected = useSyncExternalStore(
+        listener => subscribeLevelSelection(applicantId, listener),
+        (): EligibilityLevel['id'] => applicantId ? readLevelSelection(applicantId) : 'basic',
+        (): EligibilityLevel['id'] => 'basic',
+    );
     const [sending, setSending] = useState(false);
     const [notice, setNotice] = useState('');
     const busy = useRef(false);
@@ -143,7 +179,7 @@ export default function LevelPanel({ eligibility, applications, certificates, pr
             <div role="group" aria-label="查看等级条件" className={styles.switches}>
                 {eligibility.levels.map(level => <button key={level.id} aria-label={level.name}
                     aria-pressed={level.id === current.id} disabled={sending}
-                    onClick={() => { setNotice(''); select(level.id); }}>
+                    onClick={() => { setNotice(''); saveLevelSelection(applicant, level.id); }}>
                     {level.name}<span>{conclusion(level, applications)}</span>
                 </button>)}
             </div>

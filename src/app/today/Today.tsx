@@ -303,14 +303,15 @@ export default function Today({ section = 'today', managementStudentId, learning
     const publishing = section === 'publish' && !roster;
     const counts = identity && inbox?.accountId === identity.id ? inbox : undefined;
     const badge = counts?.count ? <b className={styles.unread}>{counts.count}</b> : null;
+    const date = identity ? new Date().toLocaleDateString('zh-CN', {
+        month: 'long', day: 'numeric', weekday: 'long',
+    }) : '';
     const title = roster ? titles[roster.scope] : settings ? '设置' : achievements ? '我的成就'
         : profile ? '我的档案' : history ? '历史聊天记录' : managementDetail ? '学员学习进度'
         : managementStudents ? '学生情况'
         : students ? titles.ta : messages ? '消息'
         : learning ? '学习进度' : planning ? '我的规划' : todos ? '待办' : reviewing ? '大作业审核'
         : onsite ? '大作业汇报' : publishing ? '汇报发布' : minister ? '等级认定' : grading ? '我的等级' : '首页';
-    const date = new Date().toLocaleDateString('zh-CN', { month: 'long', day: 'numeric', weekday: 'long' });
-
     function openProfile() {
         dialog.current?.close();
         setMenu(false);

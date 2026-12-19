@@ -3284,6 +3284,10 @@ export type TutorAttention = {
      */
     publishedAssignments: Array<PublishedAssignmentCount>;
     /**
+     * Source
+     */
+    source: 'database' | 'virtual';
+    /**
      * Studentcount
      */
     studentCount: number;

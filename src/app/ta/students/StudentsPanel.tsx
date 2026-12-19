@@ -37,6 +37,7 @@ function validList(data: TutorStudents | TutorAttention, attention: boolean) {
         || new Set(data.items.map(item => item?.id)).size !== data.total) return false;
     if (!('studentCount' in data)) return !attention && data.items.every(validRow);
     if (!attention || !Number.isSafeInteger(data.studentCount) || !Number.isSafeInteger(data.unknownCount)
+        || (data.source !== 'database' && data.source !== 'virtual')
         || !Array.isArray(data.publishedAssignments)) return false;
     const averageValid = data.courseId === null || data.studentCount === 0
         ? data.averageProgressPercent === null : Number.isSafeInteger(data.averageProgressPercent)
@@ -175,9 +176,13 @@ function StudentDrawer({ id, tutorId, courseId, close, removed, denied, remind }
 function AttentionList({ result, open, remind }: {
     result: TutorAttention; open: (id: string) => void; remind: Remind;
 }) {
+    const onlyUnknown = result.source === 'database' && result.studentCount > 0
+        && result.unknownCount === result.studentCount;
     return <section className={styles.attention} aria-label="关注学员">
-        <h2>需要关注 <small>{result.total} 人</small></h2>
-        {!!result.unknownCount && <p role="status">另有 {result.unknownCount} 名学员的学习状态待核对。</p>}
+        <h2>{onlyUnknown ? '关注情况待核对' : '需要关注'} {!onlyUnknown && <small>{result.total} 人</small>}</h2>
+        {!!result.unknownCount && <p role="status">{onlyUnknown
+            ? `${result.unknownCount} 名学员的关注状态待核对，暂不判定风险。`
+            : `另有 ${result.unknownCount} 名学员的学习状态待核对。`}</p>}
         {!result.total && !result.unknownCount && <p role="status">本组暂时没有需要关注的学员</p>}
         {result.items.map(item => <div key={item.id} className={styles.row}>
             <button type="button" className={styles.summaryButton} aria-haspopup="dialog" onClick={() => open(item.id)}>
@@ -479,7 +484,9 @@ export default function StudentsPanel({ tutorId, attention }: { tutorId: string;
         <header>
             <h1>{attention ? '需要关注' : '我负责的学员'}</h1>
             {result && !attention && !('studentCount' in result) && <small>共 {result.total} 人</small>}
-            {attention && result && 'studentCount' in result && <small>{result.studentCount} 名学员 · 判定阈值待定，当前为虚拟值</small>}
+            {attention && result && 'studentCount' in result && <small>{result.source === 'virtual'
+                ? `${result.studentCount} 名学员 · 判定阈值待定，当前为虚拟值`
+                : `${result.studentCount} 名学员${result.unknownCount ? ` · ${result.unknownCount} 名状态待核对` : ''} · 判定阈值待定`}</small>}
             <div className={styles.actions}>
                 {attention && result && 'studentCount' in result && <>
                     <a className={styles.shortcut} href="#workbench-todo-title">待我处理</a>
