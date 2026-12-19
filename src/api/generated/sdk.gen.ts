@@ -168,7 +168,7 @@ export const resubmitHomework = <ThrowOnError extends boolean = false>(options: 
 /**
  * Save Resubmission
  *
- * 保存新一轮材料，不改变当前申请和原轮材料。
+ * 将材料保存到本人当前退回的同一条申请，不新增提交记录。
  */
 export const saveResubmission = <ThrowOnError extends boolean = false>(options: Options<SaveResubmissionData, ThrowOnError>): RequestResult<SaveResubmissionResponses, SaveResubmissionErrors, ThrowOnError> => (options.client ?? client).put<SaveResubmissionResponses, SaveResubmissionErrors, ThrowOnError>({
     url: '/api/v1/me/homework-submissions/{id}/resubmit',

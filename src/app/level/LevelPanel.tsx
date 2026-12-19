@@ -15,7 +15,8 @@ type PanelProps = {
     retry: () => Promise<void>;
 };
 const statusLabels = {
-    pendingMinister: '待部长初审', pendingAdmin: '待后台终审', granted: '已认证', unknown: '申请状态待核对',
+    pendingMinister: '待部长初审', pendingAdmin: '待后台终审', granted: '已认证', rejected: '未通过',
+    unknown: '申请状态待核对',
 };
 const levelSelectionListeners = new Map<string, Set<() => void>>();
 const levelSelectionFallback = new Map<string, EligibilityLevel['id']>();
@@ -67,7 +68,7 @@ function conclusion(level: EligibilityLevel, applications?: MyApplications) {
 function CertificationSteps({ level, applications }: { level: EligibilityLevel; applications?: MyApplications }) {
     const status = applicationStatus(applications, level);
     const uncertain = !applications?.available || status === 'unknown' || (!status && level.qualified === null);
-    const step = uncertain ? 0 : status === 'granted' ? 3 : status || level.qualified ? 2 : 1;
+    const step = uncertain ? 0 : status === 'granted' ? 3 : status === 'rejected' ? 1 : status || level.qualified ? 2 : 1;
     return <ol className={styles.steps} aria-label="认定流程">
         <li aria-current={step === 1 ? 'step' : undefined} data-done={step > 1}>学习进度推进</li>
         <li aria-current={step === 2 ? 'step' : undefined} data-done={step > 2}>达到资格</li>
@@ -101,6 +102,11 @@ function CertificatePanel({ level, applications, certificates, retry }: Pick<Pan
     const records = applications?.items.filter(item => item.level === level.id) ?? [];
     const active = records[0];
     if (!applications?.available || records.length > 1 || active?.status === 'unknown') return <>认定状态待核对</>;
+    if (active?.status === 'rejected') {
+        return <>本次申请未通过{active.rejectionReason
+            ? <small>原因：{active.rejectionReason}</small>
+            : <small>可按最新条件重新提交</small>}</>;
+    }
     if (active?.status !== 'granted') {
         if (active) return <>等待认定后发证<small>{statusLabels[active.status]}</small></>;
         if (level.qualified === null) return <>课程条件待核对</>;
@@ -151,7 +157,8 @@ export default function LevelPanel({ eligibility, applications, certificates, pr
     const applicant = eligibility.accountId;
 
     async function submit() {
-        if (busy.current || !applications?.available || applications.accountId !== applicant || records.length) return;
+        if (busy.current || !applications?.available || applications.accountId !== applicant
+            || (records.length && existing !== 'rejected')) return;
         if (current?.qualified !== true) return gaps.current?.showModal();
         busy.current = true;
         setSending(true);
@@ -199,9 +206,13 @@ export default function LevelPanel({ eligibility, applications, certificates, pr
                 {!current.applicationScope ? <p>该等级本期仅供查看。</p>
                     : !applications ? <p role="alert">申请状态读取失败。 <button onClick={retry}>重新读取</button></p>
                     : !applications.available ? <p>申请服务尚未接入。</p>
-                    : <button className={styles.apply} data-pending={pending} disabled={sending || !!existing} onClick={submit}>
-                        {sending ? '正在核对申请…' : buttonLabel}
+                    : <button className={styles.apply} data-pending={pending}
+                        disabled={sending || !!(existing && existing !== 'rejected')} onClick={submit}>
+                        {sending ? '正在核对申请…' : existing === 'rejected' ? '重新提交认定申请' : buttonLabel}
                     </button>}
+                {existing === 'rejected' && <p role="status">{current.qualified === true
+                    ? '申请未通过，可按当前条件重新提交。'
+                    : '申请未通过；请先重新满足课程条件后再提交。'}</p>}
                 {notice && <p role="status">{notice}</p>}
                 <Guide level={current} />
             </section>

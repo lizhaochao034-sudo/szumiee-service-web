@@ -719,9 +719,15 @@ export type CurrentApplication = {
      */
     level: 'basic' | 'mid' | 'high' | 'top' | null;
     /**
+     * Rejectionreason
+     *
+     * 真实驳回原因，未驳回或来源未提供时为空
+     */
+    rejectionReason?: string | null;
+    /**
      * Status
      */
-    status: 'pendingMinister' | 'pendingAdmin' | 'granted' | 'unknown';
+    status: 'pendingMinister' | 'pendingAdmin' | 'granted' | 'rejected' | 'unknown';
     /**
      * Submittedat
      */
@@ -2859,7 +2865,7 @@ export type RoundDraft = {
 /**
  * RoundReceipt
  *
- * 新轮次送审时的原始回执，当前状态须由学习进度回读。
+ * 同记录重新送审的原始回执，编号与原申请相同，当前状态另行回读。
  */
 export type RoundReceipt = {
     /**
