@@ -226,27 +226,29 @@ function CourseList({ course, saving, save, notice, draftScope }: Controls & { d
 function HomeworkProgress({ course, homework, draftScope }: {
     course: Course; homework: NonNullable<Course['homework']>; draftScope: string;
 }) {
-    if (course.courseCompleted && ['未提交', 'none'].includes(homework.status.trim())) return null;
     const rejection = homework.reportRejection;
-    const { step, label, rejected } = reportStage(homework);
+    const { step, label, badge, rejected } = reportStage(homework);
+    const tone = rejected ? 'rejected' : homework.reportPassed ? 'passed' : step === 4 ? 'scheduled' : 'pending';
 
     return <section className={styles.homework} aria-label="大作业汇报进度">
         <div className={styles.reportTitle}>
             <strong>大作业 · {homework.name}</strong>
-            <span data-rejected={rejected}>{label}</span>
-            {step === 1 && (!rejected || homework.resubmitFrom) && <HomeworkDraft
-                key={JSON.stringify([draftScope, course.id, homework.assignmentId, homework.resubmitFrom])}
-                course={course} assignment={homework} draftScope={draftScope} />}
+            <span className={styles.status} data-tone={tone} data-rejected={rejected} title={label}>{badge}</span>
+            <div className={styles.reportActions}>
+                {step === 1 && (!rejected || homework.resubmitFrom) && <HomeworkDraft
+                    key={JSON.stringify([draftScope, course.id, homework.assignmentId, homework.resubmitFrom])}
+                    course={course} assignment={homework} draftScope={draftScope} />}
+                {homework.accountId === draftScope && !['未提交', 'none', 'draft', '草稿'].includes(homework.status.trim()) &&
+                    <HomeworkHistory key={JSON.stringify([draftScope, course.id, homework.assignmentId, homework.submissionId])}
+                        courseId={course.id} homework={homework} />}
+            </div>
         </div>
         {rejection && <p className={styles.feedback}>现场未通过原因：{rejection.reason ?? '原记录未填写，待核对'}</p>}
         {homework.reviewComment && <p className={styles.feedback}>审核意见：{homework.reviewComment}</p>}
         {homework.schedule && <p className={styles.feedback}>
             {homework.schedule.batchName} · {homework.schedule.date} · 评审助教{homework.schedule.assistantName ?? '未安排'}
         </p>}
-        {homework.accountId === draftScope && !['未提交', 'none', 'draft', '草稿'].includes(homework.status.trim()) &&
-            <HomeworkHistory key={JSON.stringify([draftScope, course.id, homework.assignmentId, homework.submissionId])}
-                courseId={course.id} homework={homework} />}
-        <ReportSteps step={step} />
+        <ReportSteps step={step} rejected={rejected} />
     </section>;
 }
 

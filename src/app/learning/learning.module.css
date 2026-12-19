@@ -18,6 +18,22 @@
     --rejected: #ffedeb;
     --optional-bg: #fff0db;
     --warning: #fff4f2;
+    --flow-primary: #735fe2;
+    --flow-on-primary: #ffffff;
+    --flow-active-text: #5142a3;
+    --flow-tint: #f6f6ff;
+    --flow-line: #e6e6ee;
+    --flow-text: #1c1b24;
+    --flow-muted: #7c7a8c;
+    --flow-surface: #ffffff;
+    --status-neutral-bg: #efeff6;
+    --status-neutral-text: #5c5a6b;
+    --status-scheduled-bg: #fff0db;
+    --status-scheduled-text: #8d5800;
+    --status-passed-bg: #e6f8eb;
+    --status-passed-text: #277348;
+    --status-rejected-bg: #ffedeb;
+    --status-rejected-text: #b22121;
 }
 .shell[data-dark='true'] {
     --title: var(--text);
@@ -39,6 +55,22 @@
     --optional: #ffce8b;
     --optional-bg: #473423;
     --untyped: var(--line);
+    --flow-primary: #afacf5;
+    --flow-on-primary: #14101f;
+    --flow-active-text: #cfceff;
+    --flow-tint: #221f3c;
+    --flow-line: #3a3860;
+    --flow-text: #e9e8f5;
+    --flow-muted: #8e8ca8;
+    --flow-surface: #1b1a30;
+    --status-neutral-bg: #242240;
+    --status-neutral-text: #c4c2da;
+    --status-scheduled-bg: #351e00;
+    --status-scheduled-text: #ffc979;
+    --status-passed-bg: #082c18;
+    --status-passed-text: #91e3ae;
+    --status-rejected-bg: #41110f;
+    --status-rejected-text: #ffc4b6;
 }
 .shell { color: var(--text); font: 13px/1.5 system-ui, 'Microsoft YaHei', sans-serif; }
 .content { width: 100%; margin: 0; padding: 0; max-width: none; }
@@ -102,8 +134,19 @@
 .progress { display: flex; align-items: center; gap: 8px; min-width: 180px; color: var(--muted); font-size: 11px; }
 .progress progress { width: clamp(60px, 12vw, 180px); height: 9px; accent-color: #735fe2; }
 .progress span { min-width: 34px; color: var(--muted); text-align: right; font-variant-numeric: tabular-nums; }
-.homework { border-top: 1px solid var(--line); padding: 16px 0 6px; }
-.historyButton { border: 0; padding: 5px 0; color: var(--accent); background: transparent; cursor: pointer; font: inherit; font-size: 13px; }
+.homework { border-top: 1px solid var(--line); margin-inline: -14px; padding: 12px 14px 0; }
+.historyButton {
+    border: 1px solid var(--flow-line);
+    border-radius: 7px;
+    padding: 5px 13px;
+    color: var(--flow-text);
+    background: var(--flow-surface);
+    cursor: pointer;
+    font: inherit;
+    font-size: 12px;
+    white-space: nowrap;
+}
+.historyButton:hover { border-color: var(--flow-primary); background: var(--flow-tint); }
 .historyRow, .historyPages { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 9px 0; border-bottom: 1px solid var(--divider); }
 .historyRow span { min-width: 0; overflow-wrap: anywhere; }
 .historyRow button, .historyPages button, .draftBody > button { flex-shrink: 0; border: 1px solid var(--outline); border-radius: 7px; padding: 7px 10px; color: var(--accent); background: var(--surface); cursor: pointer; }
@@ -111,19 +154,27 @@
 .historyPages button[aria-current='true'] { background: #5142a3; color: white; border-color: #5142a3; }
 .historyPages button:disabled { cursor: default; }
 .draftBody :is(h3, p) { overflow-wrap: anywhere; }
-.feedback { white-space: pre-wrap; overflow-wrap: anywhere; color: var(--accent); font-size: 14px; }
+.feedback { margin: 8px 0 0; white-space: pre-wrap; overflow-wrap: anywhere; color: var(--accent); font-size: 13px; }
 .completion { margin: 0 0 10px; color: var(--caption); font-size: 12px; line-height: 1.6; }
 .completion[data-complete='true'] { color: var(--done); font-weight: 600; }
-.reportTitle { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; font-size: 14px; }
-.reportTitle > span {
-    background: var(--highlight);
-    color: var(--accent);
-    border-radius: 6px;
-    padding: 5px 10px;
-    font-size: 14px;
+.reportTitle { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; min-width: 0; }
+.reportTitle strong { min-width: 0; font-size: 12.5px; font-weight: 700; overflow-wrap: anywhere; }
+.status {
+    display: inline-block;
+    margin-left: 2px;
+    padding: 2px 9px;
+    border-radius: 999px;
+    background: var(--status-neutral-bg);
+    color: var(--status-neutral-text);
+    font-size: 11px;
     font-weight: 700;
+    white-space: nowrap;
 }
-.reportTitle > span[data-rejected='true'] { color: var(--danger); background: var(--rejected); }
+.status[data-tone='scheduled'] { background: var(--status-scheduled-bg); color: var(--status-scheduled-text); }
+.status[data-tone='passed'] { background: var(--status-passed-bg); color: var(--status-passed-text); }
+.status[data-tone='rejected'] { background: var(--status-rejected-bg); color: var(--status-rejected-text); }
+.reportActions { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; margin-left: auto; }
+.reportActions small { color: var(--muted); font-size: 11px; }
 .draft {
     width: min(620px, calc(100% - 32px));
     max-height: 84vh;
@@ -180,53 +231,66 @@
     cursor: pointer;
     font-size: 13px;
 }
-.reportTitle .reportButton { background: #6249ca; color: white; border-color: #6249ca; }
+.reportTitle .reportButton {
+    padding: 5px 13px;
+    border: 1px solid var(--flow-primary);
+    border-radius: 7px;
+    background: var(--flow-primary);
+    color: var(--flow-on-primary);
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+.reportTitle .reportButton:hover { filter: brightness(.95); }
 .draft button:disabled { opacity: .55; cursor: not-allowed; }
 .flow {
-    display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    display: flex;
+    align-items: flex-start;
+    gap: 0;
+    width: 100%;
     max-width: 560px;
-    padding: 0;
-    margin: 20px 0 4px;
+    padding: 14px 16px 12px;
+    margin: 0;
     list-style: none;
 }
-.flow li {
-    position: relative;
+.flowStep {
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 8px;
-    color: var(--step);
-    font-size: 13px;
+    flex: 0 0 auto;
+    gap: 6px;
+    width: 74px;
+    color: var(--flow-muted);
+    font-size: 11px;
+    line-height: 1.4;
     text-align: center;
 }
-.flow li:not(:last-child)::after {
-    content: '';
-    position: absolute;
-    top: 13px;
-    left: calc(50% + 19px);
-    width: calc(100% - 38px);
-    height: 2px;
-    background: var(--line);
-}
-.flow li > span:first-child {
+.flowDot {
     display: grid;
     place-items: center;
-    width: 28px;
-    height: 28px;
-    border: 2px solid var(--line);
+    flex: 0 0 24px;
+    width: 24px;
+    height: 24px;
+    border: 1.5px solid var(--flow-line);
     border-radius: 50%;
+    background: var(--flow-surface);
+    color: var(--flow-muted);
+    font-size: 11.5px;
     font-weight: 700;
 }
-.flow li[data-done='true'] { color: var(--text); font-weight: 600; }
-.flow li[data-done='true']::after { background: #735fe2; }
-.flow li[data-done='true'] > span:first-child { color: #fff; background: #735fe2; border-color: #735fe2; }
-.flow li[aria-current='step'] { color: var(--accent); font-weight: 700; }
-.flow li[aria-current='step'] > span:first-child {
-    background: var(--tint);
-    border-color: #735fe2;
-    box-shadow: 0 0 0 4px var(--highlight);
+.flowLabel { color: var(--flow-muted); }
+.flowStep[data-state='done'] .flowDot { color: var(--flow-on-primary); background: var(--flow-primary); border-color: var(--flow-primary); }
+.flowStep[data-state='done'] .flowLabel,
+.flowStep[data-state='active'] .flowLabel { color: var(--flow-text); font-weight: 600; }
+.flowStep[data-state='active'] .flowDot {
+    color: var(--flow-active-text);
+    background: var(--flow-tint);
+    border-color: var(--flow-primary);
 }
+.flowStep[data-state='error'] .flowDot { color: #fff; background: var(--danger); border-color: var(--danger); }
+.flowStep[data-state='error'] .flowLabel { color: var(--status-rejected-text); font-weight: 600; }
+.flowLine { flex: 1; min-width: 14px; height: 1.5px; margin-top: 11px; background: var(--flow-line); }
+.flowLine[data-done='true'] { background: var(--flow-primary); }
 .srOnly { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 .detail { max-width: 900px; padding: 0 14px 24px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); }
 .detail > .row { border-top: 0; }
@@ -253,6 +317,9 @@
     .progress span { flex: 0 0 42px; }
 }
 @media (max-width: 420px) {
-    .flow li { font-size: 12px; text-wrap: balance; }
+    .flow { padding-inline: 4px; }
+    .flowStep { width: 60px; }
+    .flowLabel { text-wrap: balance; }
+    .reportActions { margin-left: 0; flex-basis: 100%; justify-content: flex-end; }
     .notice { padding: 14px 12px; gap: 10px; }
 }
