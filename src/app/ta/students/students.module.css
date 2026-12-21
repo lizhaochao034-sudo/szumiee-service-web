@@ -153,16 +153,19 @@
 .metric label { display: grid; gap: 5px; }
 .metricColumns { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; align-items: stretch; }
 .metricColumn {
-    display: flex; min-width: 0; min-height: 360px; flex-direction: column; overflow: visible;
-    border: 1px solid var(--line); border-radius: 12px; background: var(--surface); box-shadow: 0 1px 3px #1c1b240f;
+    display: flex; min-width: 0; min-height: 360px; flex-direction: column; gap: 8px; overflow: visible;
 }
 .metricHeading {
-    display: flex; flex-direction: column; align-items: center; gap: 5px; padding: 16px 12px 14px;
-    border-bottom: 1px solid var(--line); text-align: center;
+    display: flex; min-height: 102px; flex-direction: column; align-items: center; justify-content: center;
+    gap: 5px; padding: 13px 16px; border: 1px solid var(--line); border-radius: 12px; text-align: center;
+    background: var(--surface); box-shadow: 0 1px 3px #1c1b240f;
 }
 .metricHeading h3 { margin: 0; color: var(--muted); font-size: 11.5px; font-weight: 400; line-height: 1.4; }
 .metricHeading strong { color: var(--text); font-size: 22px; line-height: 1.25; overflow-wrap: anywhere; }
-.metricBody { min-width: 0; flex: 1; padding: 10px 0 12px; }
+.metricBody {
+    min-width: 0; min-height: 250px; flex: 1; padding: 10px 0 12px; overflow: visible;
+    border: 1px solid var(--line); border-radius: 12px; background: var(--surface); box-shadow: 0 1px 3px #1c1b240f;
+}
 .columnTools { display: flex; justify-content: flex-end; padding: 0 10px 8px; }
 .metricColumn .rosterList { padding: 0 10px; }
 .metricColumn .rosterItem { gap: 6px; padding: 8px 6px; }

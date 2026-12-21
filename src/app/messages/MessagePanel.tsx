@@ -3,8 +3,8 @@
 /** 本人消息中心。筛选不改变已读，写入后以本人收件列表和全局计数为准。 */
 import { useRouter } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
-import { deleteMyMessage, markAllMyMessagesRead, markMyMessageRead, readMyMessage, readMyMessages,
-    type InboxCount, type InboxDetail, type InboxItem, type InboxPage } from '../../api/generated';
+import { deleteMyMessage, markAllMyMessagesRead, markMyMessageRead, readMyMessages,
+    type InboxCount, type InboxItem, type InboxPage } from '../../api/generated';
 import styles from './messages.module.css';
 
 type Scope = 'all' | 'today' | 'week' | 'custom';
@@ -28,14 +28,14 @@ function timeRange(scope: Scope, from: string, until: string): Range {
     return { startMs: start.getTime(), endMs: end.getTime() };
 }
 
-/** 已读详情只使用 GET，未读详情由显式的已读写入返回。 */
+/** 点击未读消息只写已读回执；列表本身已展示标题、正文和时间。 */
 function perform(action: Action, accountId: string, signal: AbortSignal) {
     const request = { ...options, signal };
     const body = { accountId };
     if (action.kind === 'all') return markAllMyMessagesRead({ ...request, body });
     const path = { id: action.item.id };
     if (action.kind === 'delete') return deleteMyMessage({ ...request, path, query: body });
-    return action.item.unread ? markMyMessageRead({ ...request, path, body }) : readMyMessage({ ...request, path });
+    return markMyMessageRead({ ...request, path, body });
 }
 
 /**
@@ -49,7 +49,6 @@ export default function MessagePanel({ accountId, counts, report }: Props) {
     const [until, setUntil] = useState('');
     const [revision, setRevision] = useState(0);
     const [loaded, setLoaded] = useState<{ key: string; page?: InboxPage }>();
-    const [detail, setDetail] = useState<InboxDetail>();
     const [busy, setBusy] = useState(false);
     const [notice, setNotice] = useState('');
     const active = useRef<AbortController | null>(null);
@@ -72,7 +71,6 @@ export default function MessagePanel({ accountId, counts, report }: Props) {
         }).catch(() => {
             if (controller.signal.aborted) return;
             setLoaded({ key });
-            setDetail(undefined);
             report(undefined);
         });
         return () => controller.abort();
@@ -80,13 +78,12 @@ export default function MessagePanel({ accountId, counts, report }: Props) {
 
     function changeFilter(value: Scope) {
         setScope(value);
-        setDetail(undefined);
         setNotice('');
         setRevision(previous => previous + 1);
     }
 
     async function act(action: Action) {
-        if (active.current || !page) return;
+        if (active.current || !page || (action.kind === 'open' && !action.item.unread)) return;
         const controller = new AbortController();
         active.current = controller;
         setBusy(true);
@@ -99,13 +96,9 @@ export default function MessagePanel({ accountId, counts, report }: Props) {
             if (!result || result.accountId !== accountId) throw new Error();
             if (action.kind === 'open') {
                 if (!('item' in result) || result.item.id !== action.item.id || result.item.unread) throw new Error();
-                setDetail(result);
-            } else if (action.kind === 'delete' && detail?.item.id === action.item.id) {
-                setDetail(undefined);
             }
         } catch {
             if (controller.signal.aborted) return;
-            setDetail(undefined);
             setNotice('操作结果未确认，请核对最新收件。');
         } finally {
             if (!controller.signal.aborted) {
@@ -138,25 +131,20 @@ export default function MessagePanel({ accountId, counts, report }: Props) {
                 : !page ? <p role="alert">暂时无法读取消息。<button onClick={() => changeFilter(scope)}>重新读取</button></p>
                     : <div className={styles.list}>
                         {!page.items.length && <p role="status">此时间范围暂无消息</p>}
-                        {page.items.map(item => <article key={item.id} data-unread={item.unread}>
-                            <span className={styles.dot} role="img" aria-label={item.unread ? '未读' : '已读'} />
-                            <button className={styles.open} disabled={busy} aria-expanded={detail?.item.id === item.id}
-                                onClick={() => void act({ kind: 'open', item })}>
-                                <strong>{item.title}</strong><span>{item.summary}</span>
-                            </button>
-                            <time dateTime={new Date(item.sentAtMs).toISOString()}>
-                                {new Date(item.sentAtMs).toLocaleString('zh-CN')}
-                            </time>
-                            <button aria-label={`删除消息：${item.title}`} disabled={busy}
-                                onClick={() => void act({ kind: 'delete', item })}>删除</button>
-                        </article>)}
+                        {page.items.map(item => {
+                            const content = <><strong>{item.title}</strong><span>{item.summary}</span></>;
+                            return <article key={item.id} data-unread={item.unread}>
+                                <span className={styles.dot} role="img" aria-label={item.unread ? '未读' : '已读'} />
+                                {item.unread ? <button className={styles.open} disabled={busy}
+                                    onClick={() => void act({ kind: 'open', item })}>{content}</button>
+                                    : <div className={styles.open}>{content}</div>}
+                                <time dateTime={new Date(item.sentAtMs).toISOString()}>
+                                    {new Date(item.sentAtMs).toLocaleString('zh-CN')}
+                                </time>
+                                <button aria-label={`删除消息：${item.title}`} disabled={busy}
+                                    onClick={() => void act({ kind: 'delete', item })}>删除</button>
+                            </article>;
+                        })}
                     </div>}
-        {page && detail && page.items.some(item => item.id === detail.item.id) &&
-            <section className={styles.detail} aria-label="消息详情">
-                <header><h2>{detail.item.title}</h2><button onClick={() => setDetail(undefined)}>关闭详情</button></header>
-                <time>{new Date(detail.item.sentAtMs).toLocaleString('zh-CN')}</time>
-                {detail.content && detail.content !== detail.item.summary && <p>{detail.item.summary}</p>}
-                <p>{detail.content || detail.item.summary}</p>
-            </section>}
     </section>;
 }

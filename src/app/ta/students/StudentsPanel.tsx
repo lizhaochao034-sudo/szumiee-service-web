@@ -284,31 +284,27 @@ function Workbench(props: WorkbenchProps) {
                         </div>
                         {!!roster?.items.length && <ul className={styles.rosterList}>{roster.items.map(item => {
                             const courses = courseProgress[item.id] ?? [];
-                            const visibleCourses = courses.filter(course =>
-                                ['在学', '已完成', '未开始', '待核对'].includes(course.state));
-                            const selectedCourse = courses.find(course => course.id === courseId);
+                            const activeCourses = courses.filter(course => course.state === '在学');
 
                             return <li key={item.id}>
                                 <button type="button" className={styles.rosterItem} onClick={() => open(item.id)}>
                                     <span className={styles.rosterIdentity}>
                                         <strong>{item.name}</strong>
                                         <span className={styles.courseTags}>
-                                            {visibleCourses.length ? visibleCourses.map(course => <span key={course.id}
+                                            {activeCourses.length ? activeCourses.map(course => <span key={course.id}
                                                 className={styles.courseTag} data-state={course.state}>
-                                                {course.state === '已完成' ? '✓ ' : ''}{course.name}
-                                                {course.state !== '已完成' ? ` · ${course.state}` : ''}
+                                                {course.name} · {course.state}
                                             </span>) : <small className={styles.noCourses}>暂无在学课程</small>}
                                         </span>
                                     </span>
-                                    <Status value={item.status} />
-                                    {courseId && selectedCourse && selectedCourse.state !== '待核对'
-                                        && <span className={styles.studentProgress}>
+                                    {activeCourses.map(course => <span className={styles.studentProgress} key={course.id}>
                                             <span className={styles.progressTrack} role="img"
-                                                aria-label={`${item.name}课程进度 ${selectedCourse.progressPercent}%`}>
-                                                <span style={{ width: `${selectedCourse.progressPercent}%` }} />
+                                                aria-label={`${item.name}${course.name}进度 ${course.progressPercent}%`}>
+                                                <span style={{ width: `${course.progressPercent}%` }} />
                                             </span>
-                                            <small>{selectedCourse.progressPercent}%</small>
-                                        </span>}
+                                            <small>{course.progressPercent}%</small>
+                                        </span>)}
+                                    <Status value={item.status} />
                                 </button>
                             </li>;
                         })}</ul>}

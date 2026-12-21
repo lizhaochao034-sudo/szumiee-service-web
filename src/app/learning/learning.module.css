@@ -300,6 +300,10 @@
 .row > a, .row span, .columns > section, .heading h1 { overflow-wrap: anywhere; }
 .row input, .row em { flex-shrink: 0; }
 .progress small, .progress span { white-space: nowrap; }
+@media (max-width: 1200px) {
+    .columns { grid-template-columns: 96px 136px minmax(0, 1fr); }
+    .progress { min-width: 140px; }
+}
 @media (max-width: 900px) {
     .columns { grid-template-columns: 1fr; }
     .columns > section { border-left: 0; border-top: 1px solid var(--divider); }

@@ -119,23 +119,29 @@ export default function HomeworkHistory({ courseId, homework }: { courseId: stri
                 </>}
                 {detail && <>
                     <h3>{detail.assignmentName} · {statusLabels[detail.status] ?? '状态待核对'}</h3>
-                    <p>{detail.id === homework.submissionId ? '当前申请' : '历史申请'} · 轮次：{detail.round ?? '待核对'}</p>
-                    {detail.history.length > 1 && <nav className={styles.historyPages} aria-label="切换申请轮次">
+                    <p>{detail.id === homework.submissionId ? '当前申请' : '历史申请'}</p>
+                    {detail.history.length > 1 && <nav className={styles.historyPages} aria-label="切换申请历史">
                         {detail.history.map(item => <button type="button" key={item.id}
                             aria-current={item.id === detail.id ? 'true' : undefined} disabled={item.id === detail.id}
-                            onClick={() => load({ page, submission: item })}>第 {item.round} 轮</button>)}
+                            onClick={() => load({ page, submission: item })}>{dateTime.format(new Date(item.submittedAt))}</button>)}
                     </nav>}
                     <p>提交时间：{dateTime.format(new Date(detail.submittedAt))}（上海时间）</p>
-                    {detail.repoUrl && <p>代码仓库：<a href={detail.repoUrl} target="_blank" rel="noreferrer">打开仓库</a></p>}
-                    {(['ppt', 'video'] as const).map(kind => {
-                        const file = detail[kind];
-                        const label = kind === 'ppt' ? '汇报文件' : '演示视频';
-                        return file && <div className={styles.historyRow} key={kind}>
-                            <span>{label}：{file.fileName}</span>
-                            <button type="button" disabled={downloading || !file.downloadUrl}
-                                onClick={() => download(kind)}>{file.downloadUrl ? `下载${label}` : '暂不可下载'}</button>
-                        </div>;
-                    })}
+                    {detail.ppt && <div className={styles.historyRow}>
+                        <span>汇报文件：{detail.ppt.fileName}</span>
+                        <button type="button" disabled={downloading || !detail.ppt.downloadUrl}
+                            onClick={() => void download('ppt')}>{detail.ppt.downloadUrl ? '下载汇报文件' : '暂不可下载'}</button>
+                    </div>}
+                    {detail.repoUrl && <div className={styles.historyRow}>
+                        <span>代码仓库：{detail.repoUrl}</span>
+                        <button type="button" onClick={() => window.open(detail.repoUrl!, '_blank', 'noopener,noreferrer')}>
+                            打开仓库
+                        </button>
+                    </div>}
+                    {detail.video && <div className={styles.historyRow}>
+                        <span>演示视频：{detail.video.fileName}</span>
+                        <button type="button" disabled={downloading || !detail.video.downloadUrl}
+                            onClick={() => void download('video')}>{detail.video.downloadUrl ? '下载演示视频' : '暂不可下载'}</button>
+                    </div>}
                     {downloadFailed && <>
                         <p role="alert">文件暂不可下载，请刷新本轮材料后重试。</p>
                         <button type="button" onClick={() => load(target)}>刷新本轮材料</button>
@@ -158,10 +164,9 @@ export default function HomeworkHistory({ courseId, homework }: { courseId: stri
                 {list && <>
                     {!list.items.length && <p>暂无已提交的申请。</p>}
                     {list.items.map(item => <div className={styles.historyRow} key={item.id}>
-                        <span>{item.assignmentName} · {statusLabels[item.status] ?? '状态待核对'} ·
-                            {item.round ? `第 ${item.round} 轮` : '轮次待核对'}
+                        <span>{item.assignmentName} · {statusLabels[item.status] ?? '状态待核对'}
                             <br />{dateTime.format(new Date(item.submittedAt))}（上海时间）</span>
-                        <button type="button" onClick={() => load({ page, submission: item })}>查看本轮</button>
+                        <button type="button" onClick={() => load({ page, submission: item })}>查看详情</button>
                     </div>)}
                     <nav className={styles.historyPages} aria-label="申请历史分页">
                         <button type="button" disabled={page <= 1} onClick={() => load({ page: page - 1 })}>上一页</button>
