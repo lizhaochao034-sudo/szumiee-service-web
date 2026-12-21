@@ -4,7 +4,7 @@
 import { useRouter } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 import {
-    accessReviewMaterial, readReviewDetail, readReviewQueue, reviewHomework, scoreHomework,
+    accessReviewMaterial, evaluatePresentation, readReviewDetail, readReviewQueue, reviewHomework, scoreHomework,
     type ReviewDetail, type ReviewItem, type ReviewQueue, type ScoreConfirmation,
 } from '../../../api/generated';
 import ReportSteps from '../../learning/ReportSteps';
@@ -110,11 +110,11 @@ export default function ReviewPanel({ reviewerId, onsite, onCount }: PanelProps)
                             <b>{item.studentName}</b>
                             <time>{onsite ? item.date : date.format(new Date(item.submittedAt))}</time>
                             <span>{item.courseName}</span>
+                            <em className={styles.personStatus}>{onsite ? '待评价' : '待审核'}</em>
                         </button>)}
                         {!queue.total ? <p className={styles.queueDash}
                             aria-label={onsite ? '暂无待汇报的学员' : '暂无待审核材料'}>—</p>
-                            : <p>{onsite ? `共 ${queue.studentCount} 人待现场汇报 · 材料已通过`
-                                : `共 ${queue.studentCount} 人待审核材料`}</p>}
+                            : !onsite && <p>{`共 ${queue.studentCount} 人待审核材料`}</p>}
                         {queue.total > pageSize && <div className={styles.line}>
                             <button disabled={writing || filter.page === 1}
                                 onClick={() => refresh('', filter.courseId, filter.page - 1)}>上一页</button>
@@ -265,6 +265,49 @@ function Application({ item, reviewerId, onRefresh, setWriting }: ApplicationPro
         setWriting(false);
     }
 
+    /** 无评分细则时保存汇报评价和通过结论；不通过必须先留下原因。 */
+    async function decidePresentation(result: 'pass' | 'reject') {
+        const signal = request.current?.signal;
+        if (busy || !signal || signal.aborted || onsite === false) return;
+        const trimmedComment = comment.trim();
+        setError('');
+        if (result === 'reject' && !trimmedComment) {
+            setCommentMissing(true);
+            commentInput.current?.focus();
+            return;
+        }
+        setCommentMissing(false);
+        setWriting(true);
+        setBusy(true);
+        const response = await evaluatePresentation({ ...options, signal, path: { id },
+            body: { reviewerId, result, comment: trimmedComment || null } });
+        if (signal.aborted || handleStatus(response.response?.status)) return;
+        const expected = result === 'pass' ? 'passed' : 'rejected';
+        if (response.data?.submissionId === id && response.data.notified && response.data.status === expected) {
+            return onRefresh(`${item.studentName} · ${item.courseName}，汇报评价已保存：${result === 'pass' ? '通过' : '不通过'}。`);
+        }
+        const status = response.response?.status;
+        if (status === 422) {
+            setError(response.error?.detail ?? '请检查汇报评价。');
+        } else if (!status || status >= 500 || status === 409) {
+            const current = await readReviewDetail({ ...options, signal, path: { id },
+                query: { reviewerId, status: 'scheduled' } });
+            if (signal.aborted || handleStatus(current.response?.status)) return;
+            if (current.response?.status === 409) {
+                return onRefresh(`${item.studentName} · ${item.courseName} 已评价，队列已更新。`);
+            }
+            if (current.data?.submissionId !== id || current.data.reviewerId !== reviewerId) {
+                return onRefresh('暂时无法确认评价结果，请核对待汇报队列。');
+            }
+            setDetail(current.data);
+            setError('此申请仍待评价，已保留本次评价，请核对后重试。');
+        } else {
+            setError(response.error?.detail ?? '未保存，请检查汇报评价。');
+        }
+        setBusy(false);
+        setWriting(false);
+    }
+
     /** 通过可留空；退回必须先写明原因，校验失败不发送办理请求。 */
     async function decide(result: 'pass' | 'reject') {
         const signal = request.current?.signal;
@@ -308,11 +351,10 @@ function Application({ item, reviewerId, onRefresh, setWriting }: ApplicationPro
     return <section className={styles.detail} aria-label="当次申请">
         <header className={styles.head}>
             <div className={styles.line}>
-                <h2>{item.studentName} · {item.courseName}大作业</h2>
+                <h2>{item.studentName} · {item.courseName}</h2>
                 <span className={styles.tag}>{onsite ? '待评价' : '待审核'}</span>
             </div>
-            <p>{item.assignmentName} · {onsite ? `${item.batchName} · 汇报日期 ${item.date}`
-                : `提交材料于 ${date.format(new Date(item.submittedAt))}`}</p>
+            <p>{onsite ? `汇报时间 ${item.date}` : `${item.assignmentName} · 提交材料于 ${date.format(new Date(item.submittedAt))}`}</p>
         </header>
         {error && <p role="alert">{error}</p>}
         {!detail ? !error && <p role="status">正在读取材料…</p> : <>
@@ -330,8 +372,34 @@ function Application({ item, reviewerId, onRefresh, setWriting }: ApplicationPro
                     </div>;
                 })}
             </article>
-            {onsite ? <ScorePreview key={detail.rubricVersion} criteria={detail.criteria ?? []} busy={busy}
-                canConfirm={detail.canConfirmScore && !!detail.rubricVersion} onConfirm={confirmScore} /> : <>
+            {onsite ? <>
+                <ScorePreview key={detail.rubricVersion} criteria={detail.criteria ?? []} busy={busy}
+                    canConfirm={detail.canConfirmScore && !!detail.rubricVersion} onConfirm={confirmScore} />
+                {(detail.criteria?.length ?? 0) === 0 && <>
+                    <article>
+                        <div className={styles.opinionTitle}>
+                            <h3><label htmlFor="presentation-comment">汇报评价</label></h3>
+                            <span id="presentation-comment-hint">通过时选填，不通过时必填</span>
+                        </div>
+                        <textarea ref={commentInput} id="presentation-comment" rows={3} maxLength={1000}
+                            placeholder="记录现场答辩情况，或填写不通过的原因" value={comment}
+                            disabled={busy} aria-invalid={commentMissing || undefined}
+                            aria-describedby={commentMissing
+                                ? 'presentation-comment-hint presentation-comment-error' : 'presentation-comment-hint'}
+                            onChange={event => {
+                                const value = event.target.value;
+                                setComment(value);
+                                if (value.trim()) setCommentMissing(false);
+                                setError('');
+                            }} />
+                        {commentMissing && <p id="presentation-comment-error" role="alert">请填写不通过的原因</p>}
+                    </article>
+                    <div className={styles.actions}>
+                        <button disabled={busy} onClick={() => void decidePresentation('reject')}>不通过</button>
+                        <button disabled={busy} onClick={() => void decidePresentation('pass')}>通过</button>
+                    </div>
+                </>}
+            </> : <>
             <article>
                 <div className={styles.opinionTitle}>
                     <h3><label htmlFor="review-comment">审核意见</label></h3>

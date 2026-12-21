@@ -126,21 +126,23 @@ export default function HomeworkHistory({ courseId, homework }: { courseId: stri
                             onClick={() => load({ page, submission: item })}>{dateTime.format(new Date(item.submittedAt))}</button>)}
                     </nav>}
                     <p>提交时间：{dateTime.format(new Date(detail.submittedAt))}（上海时间）</p>
-                    {detail.ppt && <div className={styles.historyRow}>
-                        <span>汇报文件：{detail.ppt.fileName}</span>
-                        <button type="button" disabled={downloading || !detail.ppt.downloadUrl}
-                            onClick={() => void download('ppt')}>{detail.ppt.downloadUrl ? '下载汇报文件' : '暂不可下载'}</button>
-                    </div>}
-                    {detail.repoUrl && <div className={styles.historyRow}>
-                        <span>代码仓库：{detail.repoUrl}</span>
-                        <button type="button" onClick={() => window.open(detail.repoUrl!, '_blank', 'noopener,noreferrer')}>
-                            打开仓库
-                        </button>
-                    </div>}
-                    {detail.video && <div className={styles.historyRow}>
-                        <span>演示视频：{detail.video.fileName}</span>
-                        <button type="button" disabled={downloading || !detail.video.downloadUrl}
-                            onClick={() => void download('video')}>{detail.video.downloadUrl ? '下载演示视频' : '暂不可下载'}</button>
+                    {(detail.ppt || detail.repoUrl || detail.video) && <div className={styles.historyMaterials}>
+                        {detail.ppt && <div className={styles.historyRow}>
+                            <span>汇报文件：{detail.ppt.fileName}</span>
+                            <button type="button" disabled={downloading || !detail.ppt.downloadUrl}
+                                onClick={() => void download('ppt')}>{detail.ppt.downloadUrl ? '下载汇报文件' : '暂不可下载'}</button>
+                        </div>}
+                        {detail.repoUrl && <div className={styles.historyRow}>
+                            <span>代码仓库：{detail.repoUrl}</span>
+                            <button type="button" onClick={() => window.open(detail.repoUrl!, '_blank', 'noopener,noreferrer')}>
+                                打开仓库
+                            </button>
+                        </div>}
+                        {detail.video && <div className={styles.historyRow}>
+                            <span>演示视频：{detail.video.fileName}</span>
+                            <button type="button" disabled={downloading || !detail.video.downloadUrl}
+                                onClick={() => void download('video')}>{detail.video.downloadUrl ? '下载演示视频' : '暂不可下载'}</button>
+                        </div>}
                     </div>}
                     {downloadFailed && <>
                         <p role="alert">文件暂不可下载，请刷新本轮材料后重试。</p>

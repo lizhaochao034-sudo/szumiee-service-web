@@ -145,6 +145,15 @@
 .historyButton:hover { border-color: var(--flow-primary); background: var(--flow-tint); }
 .historyRow, .historyPages { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 9px 0; border-bottom: 1px solid var(--divider); }
 .historyRow span { min-width: 0; overflow-wrap: anywhere; }
+.historyMaterials {
+    margin: 10px 0;
+    padding: 2px 12px;
+    border: 1px solid var(--flow-line);
+    border-radius: 10px;
+    background: var(--flow-tint);
+}
+.historyMaterials .historyRow { border-bottom-color: var(--flow-line); }
+.historyMaterials .historyRow:last-child { border-bottom: 0; }
 .historyRow button, .historyPages button, .draftBody > button { flex-shrink: 0; border: 1px solid var(--outline); border-radius: 7px; padding: 7px 10px; color: var(--accent); background: var(--surface); cursor: pointer; }
 .historyPages { justify-content: center; flex-wrap: wrap; border: 0; }
 .historyPages button[aria-current='true'] { background: #5142a3; color: white; border-color: #5142a3; }

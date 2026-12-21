@@ -229,6 +229,10 @@ export type BatchSummary = {
      */
     name: string;
     /**
+     * Period
+     */
+    period?: '上午' | '下午' | null;
+    /**
      * Studentcount
      */
     studentCount: number;
@@ -486,6 +490,26 @@ export type ConfirmLevel = {
      * Managerid
      */
     managerId: string;
+};
+
+/**
+ * ConfirmedPresentation
+ *
+ * 汇报评价保存后的结论回执，不包含未配置的分数。
+ */
+export type ConfirmedPresentation = {
+    /**
+     * Notified
+     */
+    notified: boolean;
+    /**
+     * Status
+     */
+    status: 'passed' | 'rejected';
+    /**
+     * Submissionid
+     */
+    submissionId: string;
 };
 
 /**
@@ -2227,6 +2251,26 @@ export type PlanItem = {
 };
 
 /**
+ * PresentationEvaluation
+ *
+ * 无评分细则的现场汇报：由到场评审填写评价并判断是否通过。
+ */
+export type PresentationEvaluation = {
+    /**
+     * Comment
+     */
+    comment?: string | null;
+    /**
+     * Result
+     */
+    result: 'pass' | 'reject';
+    /**
+     * Reviewerid
+     */
+    reviewerId: string;
+};
+
+/**
  * Progress
  */
 export type Progress = {
@@ -2312,6 +2356,10 @@ export type PublishRequest = {
      */
     managerId: string;
     /**
+     * Period
+     */
+    period?: '上午' | '下午' | null;
+    /**
      * Submissionids
      */
     submissionIds: Array<string>;
@@ -2374,6 +2422,10 @@ export type PublishedBatch = {
      * Name
      */
     name: string;
+    /**
+     * Period
+     */
+    period?: '上午' | '下午' | null;
     /**
      * Studentcount
      */
@@ -6402,6 +6454,52 @@ export type ReadReviewDetailResponses = {
 };
 
 export type ReadReviewDetailResponse = ReadReviewDetailResponses[keyof ReadReviewDetailResponses];
+
+export type EvaluatePresentationData = {
+    body: PresentationEvaluation;
+    path: {
+        /**
+         * Id
+         */
+        id: string;
+    };
+    query?: never;
+    url: '/api/v1/ta/homework-submissions/{id}/evaluation';
+};
+
+export type EvaluatePresentationErrors = {
+    /**
+     * Unauthorized
+     */
+    401: ProgressError;
+    /**
+     * Forbidden
+     */
+    403: ProgressError;
+    /**
+     * Conflict
+     */
+    409: ProgressError;
+    /**
+     * Unprocessable Content
+     */
+    422: ProgressError;
+    /**
+     * Service Unavailable
+     */
+    503: ProgressError;
+};
+
+export type EvaluatePresentationError = EvaluatePresentationErrors[keyof EvaluatePresentationErrors];
+
+export type EvaluatePresentationResponses = {
+    /**
+     * Successful Response
+     */
+    201: ConfirmedPresentation;
+};
+
+export type EvaluatePresentationResponse = EvaluatePresentationResponses[keyof EvaluatePresentationResponses];
 
 export type AccessReviewMaterialData = {
     body?: never;

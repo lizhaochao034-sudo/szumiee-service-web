@@ -75,7 +75,7 @@ export async function POST(request: NextRequest, context: Context) {
   const { path } = await context.params
   const submission = path.length === 4 && path[1] === 'homework-submissions' &&
     !/[\\/]/.test(path[2]) && !['.', '..'].includes(path[2]) &&
-    ((path[0] === 'ta' && ['review', 'score'].includes(path[3])) || (path[0] === 'me' && path[3] === 'resubmit'))
+    ((path[0] === 'ta' && ['review', 'score', 'evaluation'].includes(path[3])) || (path[0] === 'me' && path[3] === 'resubmit'))
   const publish = path.length === 2 && path[0] === 'mgmt' && path[1] === 'report-batches'
   const batchCatalog = path.length === 3 && path.join('/') === 'mgmt/report-batches/catalog'
   const certification = path.length === 3 && path.join('/') === 'me/certification/applications'

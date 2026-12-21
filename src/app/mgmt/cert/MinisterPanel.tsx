@@ -25,7 +25,10 @@ export default function MinisterPanel({ managerId }: { managerId: string }) {
     const [busy, setBusy] = useState(false);
     const [revision, setRevision] = useState(0);
     const active = useRef<AbortController | null>(null);
-    const students = new Set(items?.map(item => item.studentId)).size;
+    // 资料不完整、不能据此初审的申请不铺进原型名单；没有可办理数据时名单留白。
+    const visibleItems = items?.filter(item => !item.holdReason && item.courses.length > 0
+        && item.courses.every(course => course.name && course.reportedAt));
+    const students = new Set(visibleItems?.map(item => item.studentId)).size;
 
     function refresh(message = '') {
         setItems(undefined);
@@ -86,7 +89,7 @@ export default function MinisterPanel({ managerId }: { managerId: string }) {
 
     return <section className={styles.panel} aria-busy={busy} aria-label="部长等级认定初审">
         <header className={styles.head}>
-            <h2>待我认定 {items && <small>{students} 人</small>}</h2>
+            <h2>待我认定 {visibleItems && visibleItems.length > 0 && <small>{students} 人</small>}</h2>
             <div className={styles.actions}>
                 <button disabled={busy} onClick={() => refresh()}>刷新队列</button>
                 <button className={styles.primary} disabled={busy || !selected.length}
@@ -96,25 +99,26 @@ export default function MinisterPanel({ managerId }: { managerId: string }) {
         {notice && <p role="status">{notice}</p>}
         {failed ? <p role="alert">暂时无法读取初审队列，请刷新重试。</p>
             : !items ? <p role="status">正在读取待初审申请…</p>
-            : !items.length ? <p>暂无待初审申请。</p>
+            : !visibleItems?.length ? null
             : <div className={styles.tableWrap}>
                 <table className={styles.table}>
                     <thead>
                         <tr><th>姓名</th><th>申请等级</th><th>课程</th><th>汇报时间</th><th><span className={styles.srOnly}>操作</span></th></tr>
                     </thead>
-                    {items.map(item => {
-                        const changed = changedCourses(item);
+                    {visibleItems.map(item => {
                         return <tbody key={item.id} className={styles.itemGroup}
                             aria-label={`${item.studentName} ${item.levelName}`}>
                             <tr className={styles.itemRow}>
                                 <td className={styles.nameCell}>
-                                    <label title={`提交于 ${time.format(new Date(item.submittedAt))}`}>
-                                        <input type="checkbox" checked={selected.includes(item.id)}
-                                            aria-label={`选择${item.studentName}的${item.levelName}认定申请`}
-                                            disabled={busy || !!item.holdReason} onChange={event => setSelected(event.target.checked
-                                                ? [...selected, item.id] : selected.filter(id => id !== item.id))} />
-                                        <span>{item.studentName}</span>
-                                    </label>
+                                    <button type="button" className={styles.nameButton}
+                                        aria-pressed={selected.includes(item.id)}
+                                        aria-label={`选择${item.studentName}的${item.levelName}认定申请`}
+                                        title={`点击选择；提交于 ${time.format(new Date(item.submittedAt))}`}
+                                        disabled={busy}
+                                        onClick={() => setSelected(selected.includes(item.id)
+                                            ? selected.filter(id => id !== item.id) : [...selected, item.id])}>
+                                        {item.studentName}
+                                    </button>
                                 </td>
                                 <td>{item.levelName}</td>
                                 <td>{item.courses.map(course => <span className={styles.cellLine} key={course.id}>
@@ -127,15 +131,6 @@ export default function MinisterPanel({ managerId }: { managerId: string }) {
                                         onClick={() => confirm([item.id])}>确认</button>
                                 </td>
                             </tr>
-                            {(item.holdReason || changed.length > 0) && <tr className={styles.detailRow}>
-                                <td colSpan={5}>
-                                    {changed.length > 0 && <p className={styles.change}>
-                                        {changed.map(course => course.name || course.id).join('、')}已从完成变为未完成。
-                                        {!item.holdReason && '可按提交时的记录初审。'}
-                                    </p>}
-                                    {item.holdReason && <p className={styles.reason}>{item.holdReason}</p>}
-                                </td>
-                            </tr>}
                         </tbody>;
                     })}
                 </table>

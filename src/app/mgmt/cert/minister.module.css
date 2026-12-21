@@ -64,9 +64,17 @@
 .itemGroup + .itemGroup .itemRow td { border-top: 1px solid var(--line); }
 .itemRow td { padding: 11px 12px; vertical-align: middle; }
 .nameCell { font-weight: 600; white-space: nowrap; }
-.nameCell label { display: inline-flex; align-items: center; gap: 8px; color: var(--accent); font-weight: 600; cursor: pointer; }
-.nameCell label:has(input:disabled) { cursor: default; }
-.nameCell input { width: 15px; height: 15px; margin: 0; accent-color: var(--accent); }
+.panel .nameButton {
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--accent);
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+}
+.panel .nameButton[aria-pressed='true'] { text-decoration: underline; text-underline-offset: 3px; }
+.panel .nameButton:disabled { cursor: not-allowed; opacity: .55; }
 .cellLine { display: block; }
 .actionCell { text-align: right; white-space: nowrap; }
 .confirmButton { min-width: 54px; padding: 5px 12px; border-radius: 7px; font-size: 12px; font-weight: 600; }

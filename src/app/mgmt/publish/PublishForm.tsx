@@ -16,9 +16,11 @@ type Props = {
     onCancel: () => void;
 };
 
+type ReportPeriod = '上午' | '下午';
 type BatchHistoryChoice = {
     name: string;
     date: string | null;
+    period: ReportPeriod | null;
     reusable: boolean;
     reason: string;
     assistant: BatchAssistant | null;
@@ -37,7 +39,8 @@ function describeBatchHistory(items: PublishedBatch[], saved: SavedReportBatch[]
     }
     const published = [...groups.entries()].map(([name, group]) => {
         const item = group[0];
-        const base = { name, date: item.date, assistant: item.assistant, published: true, savedId: null };
+        const base = { name, date: item.date, period: item.period ?? null, assistant: item.assistant,
+            published: true, savedId: null };
         if (!item.id) return { ...base, reusable: false, reason: '历史批次编号缺失' };
         if (group.length > 1) return { ...base, reusable: false, reason: '同名历史批次不唯一' };
         if (item.assignmentId !== assignmentId) {
@@ -47,7 +50,8 @@ function describeBatchHistory(items: PublishedBatch[], saved: SavedReportBatch[]
     });
     const publishedNames = new Set(groups.keys());
     const savedOnly = saved.filter(item => !publishedNames.has(item.name)).map(item => ({
-        name: item.name, date: null, reusable: true, reason: '', assistant: null, published: false, savedId: item.id,
+        name: item.name, date: null, period: null, reusable: true, reason: '', assistant: null, published: false,
+        savedId: item.id,
     }));
     return [...savedOnly, ...published];
 }
@@ -61,6 +65,7 @@ export default function PublishForm({ managerId, assignment, selected, onBusy, o
     const [catalog, setCatalog] = useState<SavedReportBatch[]>();
     const [batchName, setBatchName] = useState('');
     const [date, setDate] = useState('');
+    const [period, setPeriod] = useState<ReportPeriod | ''>('');
     const [error, setError] = useState('');
     const [saving, setSaving] = useState(false);
     const [newName, setNewName] = useState('');
@@ -76,7 +81,7 @@ export default function PublishForm({ managerId, assignment, selected, onBusy, o
     const known = matchedHistory?.published && matchedHistory.reusable ? matchedHistory : undefined;
     const historyConflict = matchedHistory && !matchedHistory.reusable ? matchedHistory : undefined;
     const matchedSaved = matchedHistory && !matchedHistory.published ? matchedHistory : undefined;
-    const hasAnyChoice = Boolean(batchName || date || selected.length || assistantId);
+    const hasAnyChoice = Boolean(batchName || date || period || selected.length || assistantId);
     const previewCourse = hasAnyChoice ? assignment.courseName : '课程';
     const selectedAssistant = known?.assistant ?? assistants?.find(item => item.id === assistantId) ?? null;
     const previewAssistant = selectedAssistant?.name ?? (hasAnyChoice ? '未安排助教' : '助教');
@@ -135,6 +140,7 @@ export default function PublishForm({ managerId, assignment, selected, onBusy, o
         setBatchName(name);
         if (match?.published) {
             setDate(match.date ?? '');
+            setPeriod(match.period ?? '');
             setAssistantId(match.assistant?.id ?? '');
         }
         setError('');
@@ -205,6 +211,7 @@ export default function PublishForm({ managerId, assignment, selected, onBusy, o
     async function publish() {
         if (saving || !date || !batchName || !selected.length) return;
         const body = pending.current ?? { assignmentId: assignment.id, managerId, date, batchName,
+            period: period || null,
             assistantId: assistantId || null,
             submissionIds: selected.map(item => item.submissionId), idempotencyKey: crypto.randomUUID() };
         pending.current = body;
@@ -242,13 +249,28 @@ export default function PublishForm({ managerId, assignment, selected, onBusy, o
         <section className={styles.dateCard}>
             <h2>③ 选择汇报日期</h2>
             <div className={styles.scheduleFields}>
-                <label className={styles.scheduleField}>
-                    <span>日期</span>
-                    <input type="date" value={date} disabled={saving || !!known || uncertain}
-                        onChange={event => setDate(event.target.value)} />
-                </label>
-                <div className={styles.batchColumn}>
+                <div className={styles.dateRow}>
                     <label className={styles.scheduleField}>
+                        <span>日期</span>
+                        <input type="date" value={date} disabled={saving || !!known || uncertain}
+                            onChange={event => setDate(event.target.value)} />
+                    </label>
+                    <div className={styles.periodField} role="group" aria-label="汇报时段">
+                        <span>时段</span>
+                        <div className={styles.periodButtons}>
+                            {(['上午', '下午'] as const).map(value => <button type="button" key={value}
+                                aria-pressed={period === value}
+                                disabled={saving || uncertain || creating || deleting || !!known?.period}
+                                onClick={() => {
+                                    setPeriod(value);
+                                    setError('');
+                                    pending.current = null;
+                                }}>{value}</button>)}
+                        </div>
+                    </div>
+                </div>
+                <div className={styles.batchRow}>
+                    <label className={`${styles.scheduleField} ${styles.batchSelect}`}>
                         <span>批次</span>
                         <select value={batchName} disabled={saving || uncertain || creating || deleting || !historyChoices}
                             onChange={event => choose(event.target.value)}>
@@ -312,14 +334,14 @@ export default function PublishForm({ managerId, assignment, selected, onBusy, o
         <section className={styles.previewCard}>
             <h2>⑤ 发布预览</h2>
             <strong>{previewCourse} · {batchName || '批次'} · {previewAssistant}</strong>
-            <p>{date || '日期'} · 具体上下午以群内通知为准，名单由培训部确认。</p>
+            <p>{date || '日期'}{period ? ` ${period}` : ''} · 具体上下午以群内通知为准，名单由培训部确认。</p>
             <p>{selected.map(item => item.studentName).join('、') || '学员'}</p>
             {error && <p role="alert">{error}</p>}
         </section>
         <footer className={styles.publishFooter}>
             <button disabled={saving} onClick={onCancel}>取消</button>
             <button className={styles.confirm} onClick={publish}
-                disabled={saving || deleting || !selected.length || !batchName || !date || !!historyConflict}>
+                disabled={saving || deleting || !selected.length || !batchName || !date || !period || !!historyConflict}>
                 {saving ? '正在核对发布结果…' : uncertain ? '使用原请求重试' : '确认发布'}
             </button>
         </footer>
