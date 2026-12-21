@@ -115,7 +115,7 @@
 .notify strong { color: #7a4d00; font-size: 13px; }
 .notify p { color: #7a4d00; font-size: 12px; line-height: 1.65; }
 
-.columns :is(input[type='date'], input:not([type]), select) {
+.columns :is(input[type='date'], input:not([type]), select), .modal :is(input:not([type]), select) {
     border: 1px solid var(--line);
     background: var(--surface);
     color: var(--text);
@@ -131,38 +131,52 @@
 .dateRow, .batchRow { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px 12px; min-width: 0; }
 .dateRow .scheduleField { flex: 1 1 180px; }
 .scheduleField { display: grid; gap: 6px; min-width: 0; }
-.columns .scheduleField > span, .columns .periodField > span { display: block; color: var(--muted); font-size: 12px; line-height: 1.3; }
+.columns .scheduleField > span { display: block; color: var(--muted); font-size: 12px; line-height: 1.3; }
 .scheduleField input, .scheduleField select { width: 100%; }
 .assistantCard select { width: 100%; }
-.periodField { display: grid; gap: 6px; min-width: 0; }
-.periodButtons { display: flex; gap: 8px; }
-.periodButtons button {
-    min-width: 58px;
-    height: 35px;
-    padding: 0 14px;
-    border: 1px solid var(--line);
-    border-radius: 8px;
-    background: var(--surface);
-    color: var(--text);
-    font: inherit;
-    font-size: 12.5px;
-    cursor: pointer;
+.modalSchedule { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px 12px; min-width: 0; }
+.modalSchedule > label { flex: 1 1 142px; margin: 12px 0 0; }
+.modalSchedule input[type='date'] { width: 100%; }
+.modalSchedule .report-period-field { flex: 0 1 auto; margin-top: 12px; }
+.batchPicker { position: relative; display: inline-flex; align-items: flex-start; flex-direction: column; gap: 6px; }
+.columns .batchLabel { display: block; color: var(--muted); font-size: 12px; line-height: 1.3; }
+.columns .batchTrigger {
+    display: inline-flex; justify-content: space-between; align-items: center; gap: 9px; min-width: 128px;
+    max-width: 100%; height: 35px; padding: 0 11px; border: 1px solid var(--line); border-radius: 8px;
+    background: var(--surface); color: var(--text); font-size: 12.5px;
 }
-.periodButtons button[aria-pressed='true'] { border-color: var(--accent); background: var(--accent); color: var(--surface); }
-.columns .periodButtons button[aria-pressed='true']:enabled:hover,
-.columns .periodButtons button[aria-pressed='true']:disabled {
-    border-color: var(--accent);
-    background: var(--accent);
-    color: var(--surface);
+.columns .batchTrigger > span:first-child { color: inherit; overflow-wrap: anywhere; }
+.batchTrigger .chevron { color: var(--muted); font-size: 16px; line-height: 1; }
+.batchPopover {
+    position: absolute; top: calc(100% + 6px); left: 0; z-index: 40;
+    display: grid; padding: 4px 0; width: max-content; min-width: 204px; max-width: min(320px, 82vw);
+    border: 1px solid var(--line); border-radius: 10px; background: var(--surface); color: var(--text);
+    box-shadow: 0 7px 22px #21173924;
 }
-.periodButtons button:disabled { cursor: not-allowed; }
-.batchRow .batchSelect { flex: 1 1 125px; }
-.batchButtons { display: flex; flex-wrap: wrap; gap: 8px; }
-.batchButtons button { padding: 5px 11px; font-size: 12px; }
-.batchButtons .deleteBatch:enabled { border-color: #efc4c0; color: #b22121; }
-.batchButtons .deleteBatch:enabled:hover { background: #fff5f4; border-color: #dca39d; }
-:global([data-dark='true']) .batchButtons .deleteBatch:enabled { border-color: #652e2b; color: #ffc4b6; }
-:global([data-dark='true']) .batchButtons .deleteBatch:enabled:hover { background: #351e22; border-color: #8a4d49; }
+.batchPopover > button, .batchPopover .batchOption {
+    display: flex; align-items: flex-start; flex-direction: column; justify-content: center; gap: 2px;
+    min-height: 36px; width: 100%; padding: 8px 16px; border: 0; border-radius: 0; color: var(--text);
+    background: var(--surface); text-align: left; font-size: 12.5px; line-height: 1.4;
+}
+.columns .batchPopover button:hover:enabled, .batchPopover button:focus-visible,
+.batchPopover .batchOption:focus-visible { background: var(--tint); border: 0; outline: 0; }
+.batchPopover .batchCreate { border-top: 1px solid var(--line); font-weight: 600; }
+.batchPopover .batchReset { font-weight: 600; }
+.batchPopover .batchOption[aria-current='true'] { font-weight: 700; }
+.batchPopover .batchOption[aria-disabled='true'] { cursor: not-allowed; opacity: .52; }
+.batchOptionWrap { display: flex; align-items: center; min-width: 0; }
+.batchOptionWrap .batchOption { min-width: 0; flex: 1; }
+.batchPopover .batchOption small { color: var(--muted); font-size: 11px; overflow-wrap: anywhere; }
+.batchPopover .batchOptionDelete { width: auto; flex: 0 0 auto; margin-right: 5px; padding: 5px 8px; color: #a12626;
+    font-size: 11.5px; min-height: 28px; }
+.batchPopover .batchOptionDelete[aria-disabled='true'] { opacity: .43; }
+.batchDeleteConfirm { display: grid; gap: 4px; padding: 8px 14px; border-top: 1px solid var(--line);
+    background: var(--tint); border-radius: 0 0 9px 9px; }
+.columns .batchDeleteConfirm p { font-size: 11.5px; line-height: 1.5; }
+.columns .batchDeleteConfirm button { justify-self: start; padding: 2px 8px; border: 1px solid var(--line);
+    border-radius: 6px; background: var(--surface); font-size: 11.5px; }
+.columns .batchPickerError { padding: 6px 12px; color: var(--status-danger-text); font-size: 11.5px; }
+:global([data-dark='true']) .batchPopover .batchOptionDelete { color: #ffb2b5; }
 .previewCard strong { font-size: 13px; }
 .publishFooter {
     display: flex;
@@ -189,6 +203,8 @@
 }
 .modal::backdrop { background: rgb(20 20 40 / 36%); }
 .modal label { display: block; margin: 16px 0; }
+.modal p { color: var(--muted); font-size: 12.5px; line-height: 1.6; margin: 8px 0; overflow-wrap: anywhere; }
+.modal h2 { font-size: 15px; line-height: 1.55; overflow-wrap: anywhere; }
 .modal .row { justify-content: end; margin-top: 18px; }
 @media (max-width: 760px) {
     .columns {

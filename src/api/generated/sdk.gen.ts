@@ -616,7 +616,7 @@ export const readManagementStudentLearningProgress = <ThrowOnError extends boole
 /**
  * Read Attention
  *
- * 读取当前负责范围的关注名单，并仅在选定课程时计算进度与报名摘要。
+ * 读取负责范围、待评价汇报与选定课程的进度和报名摘要。
  */
 export const readTutorAttention = <ThrowOnError extends boolean = false>(options?: Options<ReadTutorAttentionData, ThrowOnError>): RequestResult<ReadTutorAttentionResponses, ReadTutorAttentionErrors, ThrowOnError> => (options?.client ?? client).get<ReadTutorAttentionResponses, ReadTutorAttentionErrors, ThrowOnError>({ url: '/api/v1/ta/attention', ...options });
 

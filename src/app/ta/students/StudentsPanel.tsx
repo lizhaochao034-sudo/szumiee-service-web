@@ -11,6 +11,7 @@ import { exportTutorStudents, readReviewQueue, readTutorAttention, readTutorStud
 import ReminderDialog from './ReminderDialog';
 import FilterMenu from '../FilterMenu';
 import styles from './students.module.css';
+import { reportTime } from '../../report-period';
 
 const baseUrl = process.env.NEXT_PUBLIC_BASE_PATH ?? '';
 const columns = ['姓名', '目前阶段', '在学课程', '当前章节', '最后更新时间', '状态'];
@@ -33,10 +34,11 @@ function validRow(item: StudentRow) {
 
 /** 核对关注、课程摘要和作业统计，失败时不把缺失数据当作零。 */
 function validList(data: TutorStudents | TutorAttention, attention: boolean) {
-    if (!Array.isArray(data.items) || !Array.isArray(data.courses) || data.total !== data.items.length
+    if (!Array.isArray(data.items) || !Array.isArray(data.courses)
         || data.courses.some(course => !course?.id || !course.name)
-        || new Set(data.items.map(item => item?.id)).size !== data.total) return false;
-    if (!('studentCount' in data)) return !attention && data.items.every(validRow);
+        || new Set(data.items.map(item => item?.id)).size !== data.items.length) return false;
+    if (!('studentCount' in data)) return !attention && data.total === data.items.length && data.items.every(validRow);
+    if (!!data.upcomingReports && !Array.isArray(data.upcomingReports)) return false;
     if (!attention || !Number.isSafeInteger(data.studentCount) || !Number.isSafeInteger(data.unknownCount)
         || (data.source !== 'database' && data.source !== 'virtual')
         || !Array.isArray(data.publishedAssignments)) return false;
@@ -45,8 +47,17 @@ function validList(data: TutorStudents | TutorAttention, attention: boolean) {
             && data.averageProgressPercent !== null
             && data.averageProgressPercent >= 0 && data.averageProgressPercent <= 100;
     return Number.isSafeInteger(data.studentCount) && Number.isSafeInteger(data.unknownCount)
-        && data.unknownCount >= 0 && data.total + data.unknownCount <= data.studentCount
+        && data.unknownCount >= 0 && data.total === data.items.length && data.total + data.unknownCount <= data.studentCount
+        && data.publishedAssignments.every(item => item.submittedCount <= data.studentCount)
+        && (data.courseId === null || data.upcomingReports?.every(item => item.courseId === data.courseId))
         && averageValid
+        && (data.upcomingReports ?? []).every(item => !!item.submissionId?.trim() && !!item.studentId?.trim()
+            && !!item.studentName?.trim() && !!item.courseId?.trim() && !!item.courseName?.trim()
+            && (data.courseId === null || item.courseId === data.courseId)
+            && (data.courseId === null || data.items.some(student => student.id === item.studentId))
+            && !!item.courseId?.trim()
+            && item.status === 'scheduled' && /^\d{4}-\d{2}-\d{2}$/.test(item.date)
+            && (item.period === null || item.period === '上午' || item.period === '下午'))
         && (data.courseId !== null || (data.averageProgressPercent === null && !data.publishedAssignments.length))
         && new Set(data.publishedAssignments.map(item => item?.id)).size === data.publishedAssignments.length
         && data.publishedAssignments.every(item => item?.id?.trim() && item.name?.trim()
@@ -215,7 +226,6 @@ type WorkbenchProps = {
  */
 function Workbench(props: WorkbenchProps) {
     const { summary, tutorId, courseId, courses, filter, open, refresh } = props;
-    const router = useRouter();
     const [queues, setQueues] = useState<WorkQueues>();
     const [roster, setRoster] = useState<TutorStudents>();
     const [courseProgress, setCourseProgress] = useState<Record<string, TutorStudent['courses']>>({});
@@ -226,44 +236,32 @@ function Workbench(props: WorkbenchProps) {
         const { signal } = controller;
 
         async function load() {
-            const [rosterResult, reviewResult, scheduledResult] = await Promise.all([
-                readTutorStudents({ ...options, signal, query: { courseId: courseId || undefined, page: 1, pageSize: 6 } }),
-                readReviewQueue({ ...options, signal, query: { status: 'review', page: 1, pageSize: 3 } }),
-                readReviewQueue({ ...options, signal, query: { status: 'scheduled', page: 1, pageSize: 3 } }),
-            ]);
+        const [rosterResult, reviewResult] = await Promise.all([
+            readTutorStudents({ ...options, signal, query: { courseId: courseId || undefined, page: 1, pageSize: 6 } }),
+            readReviewQueue({ ...options, signal, query: { status: 'review', page: 1, pageSize: 3 } }),
+        ]);
             if (signal.aborted) return;
-            const authStatus = [rosterResult.response?.status, reviewResult.response?.status, scheduledResult.response?.status]
-                .find(status => status === 401 || status === 403);
-            if (authStatus === 401 || authStatus === 403) {
-                router.replace(authStatus === 401 ? '/login' : '/today');
-                return;
-            }
-            if (!rosterResult.data || !reviewResult.data || !scheduledResult.data
+            if ([rosterResult, reviewResult].some(({ response }) => !response?.ok)) return setFailed(true);
+            if (!rosterResult.data || !reviewResult.data
                 || !validWorkbenchRoster(rosterResult.data, tutorId, courseId, summary.studentCount)
                 || !validQueue(reviewResult.data, tutorId, 'review')
-                || !validQueue(scheduledResult.data, tutorId, 'scheduled')) return setFailed(true);
+                || !validList(summary, true)) return setFailed(true);
             const progressResults = await Promise.all(rosterResult.data.items.map(student => readTutorStudent({
                 ...options, signal, path: { id: student.id }, query: { courseId: courseId || undefined },
             })));
             if (signal.aborted) return;
-            const deniedStatus = progressResults.find(({ response }) => response?.status === 401 || response?.status === 403)
-                ?.response?.status;
-            if (deniedStatus === 401 || deniedStatus === 403) {
-                router.replace(deniedStatus === 401 ? '/login' : '/today');
-                return;
-            }
-            if (progressResults.some(({ response }) => response?.status === 404)) return setFailed(true);
+            if (progressResults.some(({ response }) => !response?.ok)) return setFailed(true);
             const details = progressResults.map(({ data }) => data);
             if (!details.every((detail, index) => validProgressDetail(detail, tutorId,
                 rosterResult.data!.items[index].id, courseId))) return setFailed(true);
             setRoster(rosterResult.data);
             setCourseProgress(Object.fromEntries(details.map(detail => [detail!.student.id, detail!.courses])));
-            setQueues({ review: reviewResult.data, scheduled: scheduledResult.data });
+            setQueues({ review: reviewResult.data, scheduled: reviewResult.data });
         }
 
         void load().catch(() => { if (!signal.aborted) setFailed(true); });
         return () => controller.abort();
-    }, [courseId, refresh, router, summary.studentCount, tutorId]);
+    }, [courseId, refresh, summary, tutorId]);
 
     return <section className={styles.workbench} aria-label="助教工作台摘要和待办理">
         <h2 className={styles.visuallyHidden}>助教工作台摘要和待办理</h2>
@@ -316,25 +314,40 @@ function Workbench(props: WorkbenchProps) {
                 {(['review', 'scheduled'] as const).map(kind => {
                     const onsite = kind === 'scheduled';
                     const label = onsite ? '待评价' : '待审核';
-                    const queue = queues[kind];
+                    const queue = onsite ? summary.upcomingReports ?? [] : queues[kind].items;
                     return <section key={kind} className={styles.metricColumn} aria-labelledby={`workbench-${kind}-title`}>
                         <header className={styles.metricHeading}>
                             <h3 id={`workbench-${kind}-title`}>{label}</h3>
                             <strong>{onsite ? summary.pendingEvaluationCount : summary.pendingReviewCount}</strong>
                         </header>
                         <div className={styles.metricBody}>
-                            {!!queue.items.length && <ul className={styles.taskList}>{queue.items.map(item => {
-                                const target = onsite ? '/ta/homework' : '/ta/review';
-                                const date = onsite ? item.date ?? item.submittedAt : item.submittedAt;
+                            {!onsite && !!queue.length && <ul className={styles.taskList}>{queue.map(item => {
+                                if ('date' in item) return null;
+                                const target = '/ta/review';
+                                const review = item as ReviewItem;
+                                const date = dateFormat.format(new Date(review.submittedAt));
                                 return <li key={item.submissionId}><Link className={styles.taskLink}
                                     href={`${target}?submissionId=${encodeURIComponent(item.submissionId)}`}>
-                                    <span className={styles.taskTitle}>{item.courseName} · {item.assignmentName}</span>
+                                    <span className={styles.taskTitle}>{item.courseName} · {review.assignmentName}</span>
                                     <span className={styles.taskMeta}>
-                                        <time dateTime={date}>{displayTime(date)}</time>
+                                        <time dateTime={date}>{date}</time>
                                         <span>{item.studentName}</span>
                                         <span className={styles.queueStatus} data-status={kind}>{label}</span>
                                     </span>
                                 </Link></li>;
+                            })}</ul>}
+                            {onsite && !!queue.length && <ul className={styles.taskList}>{queue.map(item => {
+                                if (!('date' in item)) return null;
+                                return <li key={item.submissionId}>
+                                    <Link className={styles.taskLink}
+                                        href={`/ta/homework?submissionId=${encodeURIComponent(item.submissionId)}`}>
+                                        <span className={styles.taskTitle}>{item.courseName}</span>
+                                        <span className={styles.taskMeta}>
+                                            <time dateTime={item.date || undefined}>{reportTime(item.date, item.period)}</time>
+                                            <span>{item.studentName}</span>
+                                            <span className={styles.queueStatus} data-status={kind}>{label}</span>
+                                        </span>
+                                    </Link></li>;
                             })}</ul>}
                         </div>
                     </section>;

@@ -1033,6 +1033,10 @@ export type HomeworkDetailBatch = {
      * Date
      */
     date: string;
+    /**
+     * Period
+     */
+    period?: '上午' | '下午' | null;
 };
 
 /**
@@ -1129,6 +1133,10 @@ export type HomeworkHistoryItem = {
      * Scheduleddate
      */
     scheduledDate: string | null;
+    /**
+     * Scheduledperiod
+     */
+    scheduledPeriod?: '上午' | '下午' | null;
     /**
      * Score
      */
@@ -2600,6 +2608,10 @@ export type ReportSchedule = {
      * Date
      */
     date: string;
+    /**
+     * Period
+     */
+    period?: '上午' | '下午' | null;
 };
 
 /**
@@ -2648,6 +2660,10 @@ export type RescheduleRequest = {
      * Managerid
      */
     managerId: string;
+    /**
+     * Period
+     */
+    period?: '上午' | '下午' | null;
 };
 
 /**
@@ -2826,6 +2842,10 @@ export type ReviewItem = {
      * Date
      */
     date?: string | null;
+    /**
+     * Period
+     */
+    period?: '上午' | '下午' | null;
     /**
      * Status
      */
@@ -3449,6 +3469,10 @@ export type TutorAttention = {
      * Unknowncount
      */
     unknownCount: number;
+    /**
+     * Upcomingreports
+     */
+    upcomingReports?: Array<WorkbenchReportRow>;
 };
 
 /**
@@ -3607,6 +3631,46 @@ export type ValidationError = {
      * Error Type
      */
     type: string;
+};
+
+/**
+ * WorkbenchReportRow
+ *
+ * 助教工作台仅显示汇报项目、日期、时段、姓名和阶段，不暴露长作业名。
+ */
+export type WorkbenchReportRow = {
+    /**
+     * Courseid
+     */
+    courseId: string;
+    /**
+     * Coursename
+     */
+    courseName: string;
+    /**
+     * Date
+     */
+    date: string;
+    /**
+     * Period
+     */
+    period?: '上午' | '下午' | null;
+    /**
+     * Status
+     */
+    status: 'scheduled';
+    /**
+     * Studentid
+     */
+    studentId: string;
+    /**
+     * Studentname
+     */
+    studentName: string;
+    /**
+     * Submissionid
+     */
+    submissionId: string;
 };
 
 /**

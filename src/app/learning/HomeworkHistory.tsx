@@ -9,6 +9,7 @@ import {
 } from '../../api/generated';
 import { downloadMaterial } from './download-material';
 import styles from './learning.module.css';
+import { reportTime } from '../report-period';
 
 type Target = { page: number; submission?: { id: string; assignmentId: string } };
 type View = { state: 'loading' | 'failed' } | { state: 'list'; data: HomeworkHistoryPage }
@@ -149,7 +150,7 @@ export default function HomeworkHistory({ courseId, homework }: { courseId: stri
                         <button type="button" onClick={() => load(target)}>刷新本轮材料</button>
                     </>}
                     {detail.reviewComment && <p>材料审核意见：{detail.reviewComment}</p>}
-                    {detail.batch && <p>汇报安排：{detail.batch.batchName} · {detail.batch.date} ·
+                    {detail.batch && <p>汇报安排：{detail.batch.batchName} · {reportTime(detail.batch.date, detail.batch.period)} ·
                         {detail.batch.assistantName ?? '评审待安排'}</p>}
                     {detail.report && <>
                         <p>实际评审：{detail.report.reviewerName ?? '待核对'} ·

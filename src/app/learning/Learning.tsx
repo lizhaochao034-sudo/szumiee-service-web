@@ -10,6 +10,7 @@ import HomeworkHistory from './HomeworkHistory';
 import ReportSteps from './ReportSteps';
 import { reportStage } from './report-stage';
 import styles from './learning.module.css';
+import { reportTime } from '../report-period';
 
 export type LearningSelection = { courseId?: string; chapterId?: string; levelId?: string; resumeId?: string };
 type Save = (course: Course, chapter: Chapter, completed: boolean, taskId?: string) => void;
@@ -226,7 +227,7 @@ function HomeworkProgress({ course, homework, draftScope }: {
         {rejection && <p className={styles.feedback}>现场未通过原因：{rejection.reason ?? '原记录未填写，待核对'}</p>}
         {homework.reviewComment && <p className={styles.feedback}>审核意见：{homework.reviewComment}</p>}
         {homework.schedule && <p className={styles.feedback}>
-            {homework.schedule.batchName} · {homework.schedule.date} · 评审助教{homework.schedule.assistantName ?? '未安排'}
+                {homework.schedule.batchName} · {reportTime(homework.schedule.date, homework.schedule.period)} · 评审助教{homework.schedule.assistantName ?? '未安排'}
         </p>}
         <ReportSteps step={step} rejected={rejected} />
     </section>;

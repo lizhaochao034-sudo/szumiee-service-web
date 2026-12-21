@@ -3,6 +3,9 @@ import { useEffect, useState } from 'react';
 import { assignReportAssistant, readPublishedBatches, readReportAssistants, rescheduleReportBatch, type BatchAssistant,
     type PublishedBatch, type PublishedBatches } from '../../../api/generated';
 import styles from './publish.module.css';
+import ReportPeriodPicker from './ReportPeriodPicker';
+import type { ReportPeriod } from '../../report-period';
+import { reportTime } from '../../report-period';
 
 const pageSize = 6;
 
@@ -59,7 +62,7 @@ export default function PublishedList({ managerId, notifyCount = 0, onNotice }: 
                     <article key={`${item.id}:${index}`} aria-label={`${item.courseName} ${item.name}`}>
                         <span className={styles.batchCourse} title={item.assignmentName}>{item.courseName}</span>
                         <strong className={styles.batchName} title={item.assignmentName}>{item.name}</strong>
-                        <time className={styles.batchDate} dateTime={item.date}>{item.date}</time>
+                        <time className={styles.batchDate} dateTime={item.date}>{reportTime(item.date, item.period)}</time>
                         <span className={styles.batchPeople}>{item.studentCount}人</span>
                         {item.assistant
                             ? <span className={styles.batchAssistant}>{item.assistant.name}</span>
@@ -99,22 +102,26 @@ type DialogProps = {
 function DateDialog({ item, managerId, close, refresh }: DialogProps) {
     const router = useRouter();
     const [date, setDate] = useState(item.date);
+    const [period, setPeriod] = useState<ReportPeriod | ''>(item.period ?? '');
     const [saving, setSaving] = useState(false);
 
     async function save() {
-        if (!item.id || !date || date === item.date || saving) return;
+        if (!item.id || !date || saving || (!item.period && !period)
+            || (date === item.date && (period === item.period || item.period))) return;
         setSaving(true);
         try {
             const result = await rescheduleReportBatch({
                 baseUrl: process.env.NEXT_PUBLIC_BASE_PATH ?? '', path: { id: item.id },
-                body: { managerId, expectedDate: item.date, expectedStudentCount: item.studentCount, date },
+                body: { managerId, expectedDate: item.date, expectedStudentCount: item.studentCount, date,
+                    ...(period ? { period } : {}) },
             });
             if (result.response?.status === 401) return router.replace('/login');
             if (result.response?.status === 403) return router.replace('/today');
             if (!result.data) return refresh(result.error?.detail || '请核对已发布的安排。');
             const { batch, notifiedCount } = result.data;
-            refresh(notifiedCount ? `${batch.name} 已改至 ${batch.date}，已为 ${notifiedCount} 人写入站内通知。`
-                : `${batch.name} 已是 ${batch.date}，未重复通知。`);
+            const when = reportTime(batch.date, batch.period);
+            refresh(notifiedCount ? `${batch.name} 已改至 ${when}，已为 ${notifiedCount} 人写入站内通知。`
+                : `${batch.name} 已是 ${when}，未重复通知。`);
         } catch {
             refresh('暂未收到确认，请核对已发布的安排。');
         }
@@ -126,12 +133,17 @@ function DateDialog({ item, managerId, close, refresh }: DialogProps) {
             else close();
         }}>
         <h2>{item.assignmentName} · {item.name}</h2>
-        <p>原日期：{item.date}。评审安排不变，将通知本批 {item.studentCount} 名学员。</p>
-        <label>新汇报日期 <input type="date" value={date} disabled={saving}
-            onChange={event => setDate(event.target.value)} /></label>
+        <p>原日期：{reportTime(item.date, item.period)}。评审安排不变，将通知本批 {item.studentCount} 名学员。</p>
+        <div className={styles.modalSchedule}>
+            <label>新汇报日期 <input type="date" value={date} disabled={saving}
+                onChange={event => setDate(event.target.value)} /></label>
+            <ReportPeriodPicker value={period} label="新汇报时段" disabled={saving || !!item.period}
+                onChange={setPeriod} />
+        </div>
         <div className={styles.row}>
             <button disabled={saving} onClick={close}>取消</button>
-            <button className={styles.confirm} disabled={saving || !date || date === item.date}
+            <button className={styles.confirm}
+                disabled={saving || !date || !period || (date === item.date && period === item.period)}
                 onClick={save}>确认改期</button>
         </div>
     </dialog>;
@@ -183,7 +195,7 @@ function AssistantDialog({ item, managerId, close, refresh }: DialogProps) {
             if (saving) event.preventDefault();
             else close();
         }}>
-        <h2>{item.name} · {item.date}</h2>
+        <h2>{item.name} · {reportTime(item.date, item.period)}</h2>
         <p>本次指派仅适用于这场汇报，将通知 {item.studentCount} 名学员。</p>
         {failed ? <p role="alert">助教名单读取失败，请关闭后重试。</p>
             : !staff ? <p>正在读取助教名单…</p>

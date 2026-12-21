@@ -12,6 +12,7 @@ import { downloadMaterial } from '../../learning/download-material';
 import ScorePreview from './ScorePreview';
 import FilterMenu from '../FilterMenu';
 import styles from './review.module.css';
+import { reportTime } from '../../report-period';
 
 const options = { baseUrl: process.env.NEXT_PUBLIC_BASE_PATH ?? '', cache: 'no-store' } as const;
 const date = new Intl.DateTimeFormat('zh-CN', {
@@ -108,7 +109,7 @@ export default function ReviewPanel({ reviewerId, onsite, onCount }: PanelProps)
                             aria-pressed={selected === item.submissionId} disabled={writing}
                             onClick={() => { setSelected(item.submissionId); setNotice(''); }}>
                             <b>{item.studentName}</b>
-                            <time>{onsite ? item.date : date.format(new Date(item.submittedAt))}</time>
+                            <time>{onsite ? reportTime(item.date, item.period) : date.format(new Date(item.submittedAt))}</time>
                             <span>{item.courseName}</span>
                             <em className={styles.personStatus}>{onsite ? '待评价' : '待审核'}</em>
                         </button>)}
@@ -354,7 +355,7 @@ function Application({ item, reviewerId, onRefresh, setWriting }: ApplicationPro
                 <h2>{item.studentName} · {item.courseName}</h2>
                 <span className={styles.tag}>{onsite ? '待评价' : '待审核'}</span>
             </div>
-            <p>{onsite ? `汇报时间 ${item.date}` : `${item.assignmentName} · 提交材料于 ${date.format(new Date(item.submittedAt))}`}</p>
+            <p>{onsite ? `汇报时间 ${reportTime(item.date, item.period)}` : `${item.assignmentName} · 提交材料于 ${date.format(new Date(item.submittedAt))}`}</p>
         </header>
         {error && <p role="alert">{error}</p>}
         {!detail ? !error && <p role="status">正在读取材料…</p> : <>

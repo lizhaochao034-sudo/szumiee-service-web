@@ -1,4 +1,5 @@
 import Today from '../../today/Today';
+import '../../report-period.css';
 
 export const metadata = { title: '汇报发布 · 卓工协会' };
 

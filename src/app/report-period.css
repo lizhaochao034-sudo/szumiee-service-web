@@ -1,0 +1,24 @@
+/** 发布与改期共用时段样式，包含选中按钮 hover/disabled 的角色文字和深色主题。 */
+.report-period-field { display: grid; gap: 6px; min-width: 0; }
+.report-period-field > span { display: block; color: var(--muted); font-size: 12px; line-height: 1.3; }
+.report-period-buttons { display: flex; gap: 8px; }
+.report-period-buttons button {
+    min-width: 58px;
+    height: 35px;
+    padding: 0 14px;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: var(--surface);
+    color: var(--text);
+    font: inherit;
+    font-size: 12.5px;
+    cursor: pointer;
+}
+.report-period-buttons button[aria-pressed='true'],
+.report-period-buttons button[aria-pressed='true']:enabled:hover,
+.report-period-buttons button[aria-pressed='true']:disabled {
+    border-color: var(--accent);
+    background: var(--accent);
+    color: var(--surface);
+}
+.report-period-buttons button:disabled { cursor: not-allowed; }
