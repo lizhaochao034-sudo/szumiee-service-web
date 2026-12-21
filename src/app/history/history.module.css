@@ -30,7 +30,7 @@
 }
 .sheet {
     width: 100%; max-width: calc(var(--content) - 52px); height: min(66%, 590px); min-height: min(100%, 360px);
-    padding: 16px max(24px, (100% - 900px) / 2);
+    padding: 16px 24px;
     display: flex; flex-direction: column; gap: 14px; background: var(--surface); border-radius: 18px 18px 0 0;
     overflow-y: auto; box-shadow: 0 -12px 40px #16132912;
 }
