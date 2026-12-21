@@ -32,21 +32,22 @@ export default function AchievementPanel({ accountId }: { accountId: string }) {
     return <div className={styles.layout}>
         <section className={styles.summary} aria-label="全部成就">
             <h2>全部成就 <span>共 {data.total} 枚</span></h2>
-            {data.total > 0 && <MedalRow total={data.total} />}
+            {data.total > 0 ? <MedalRow total={data.total} />
+                : <div className={styles.emptyMedals} role="status">暂无</div>}
         </section>
         <section aria-label="奖章明细">
             <h2>奖章明细</h2>
             {data.badges.length ? <ul>{data.badges.map(badge => <li key={badge.id}>
                 <b>{badge.name}</b><span>{badge.reason ?? '原因待补充'}</span><small>{badge.count} 枚</small>
-            </li>)}</ul> : <p>暂无奖章</p>}
+            </li>)}</ul> : <p>暂无</p>}
         </section>
         <section aria-label="我的项目">
             <h2>我的项目</h2>
-            {data.projects === null ? <p>项目资料暂不可用</p> : data.projects.length ? <ul>
+            {data.projects === null ? <p>暂无</p> : data.projects.length ? <ul>
                 {data.projects.map(project => <li key={project.id}>
                     <b>{project.name}</b><small>{statusNames[project.status] ?? '待核对'}</small>
                 </li>)}
-            </ul> : <p>暂无项目</p>}
+            </ul> : <p>暂无</p>}
         </section>
     </div>;
 }

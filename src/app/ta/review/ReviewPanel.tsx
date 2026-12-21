@@ -44,6 +44,7 @@ export default function ReviewPanel({ reviewerId, onsite, onCount }: PanelProps)
     const [notice, setNotice] = useState('');
     const [failed, setFailed] = useState(false);
     const [writing, setWriting] = useState(false);
+    const [filterOpen, setFilterOpen] = useState(false);
     const requestedSubmission = useRef<string | null>(null);
     const active = queue?.items.find(item => item.submissionId === selected);
 
@@ -93,18 +94,26 @@ export default function ReviewPanel({ reviewerId, onsite, onCount }: PanelProps)
         {notice && <p role="status" className={styles.notice}>{notice}</p>}
         <div className={styles.layout}>
             <section className={styles.queue} aria-label={title}>
-                <div className={styles.line}><h2>{title}</h2>
-                    <button onClick={() => refresh()} disabled={writing}>刷新队列</button>
+                <div className={styles.line}>
+                    <div className={styles.queueTitle}><h2>{title}</h2>
+                        <small>{onsite ? '现场答辩' : '材料审核'}</small></div>
+                    <button type="button" aria-expanded={filterOpen} aria-controls="review-course-filter"
+                        disabled={!queue || writing} onClick={() => setFilterOpen(open => !open)}>筛选</button>
                 </div>
-                {failed ? <p role="alert">暂时无法读取，请刷新队列。</p>
+                {failed ? <p role="alert">暂时无法读取队列。<button onClick={() => refresh()}>重新读取</button></p>
                     : !queue ? <p role="status">正在读取队列…</p>
                     : <>
-                        <select aria-label="按课程筛选" value={filter.courseId} disabled={writing}
-                            onChange={event => refresh('', event.target.value)}>
-                            <option value="">全部课程</option>
-                            {queue.courses.map(course => <option key={course.id} value={course.id}>
-                                {course.name}</option>)}
-                        </select>
+                        {filterOpen && <div className={styles.filterMenu}>
+                            <select id="review-course-filter" aria-label="按课程筛选" value={filter.courseId}
+                                disabled={writing} onChange={event => {
+                                    setFilterOpen(false);
+                                    refresh('', event.target.value);
+                                }}>
+                                <option value="">全部课程</option>
+                                {queue.courses.map(course => <option key={course.id} value={course.id}>
+                                    {course.name}</option>)}
+                            </select>
+                        </div>}
                         {queue.items.map(item => <button key={item.submissionId} className={styles.person}
                             aria-pressed={selected === item.submissionId} disabled={writing}
                             onClick={() => { setSelected(item.submissionId); setNotice(''); }}>
@@ -126,8 +135,32 @@ export default function ReviewPanel({ reviewerId, onsite, onCount }: PanelProps)
             </section>
             {active && <Application key={active.submissionId} item={active} reviewerId={reviewerId}
                 onRefresh={refresh} setWriting={setWriting} />}
+            {!active && <ReviewPlaceholder onsite={onsite} />}
         </div>
     </>;
+}
+
+/** 无待办时保留原型的两栏详情骨架，不展示或暗示任何真实申请与办理权限。 */
+function ReviewPlaceholder({ onsite }: { onsite: boolean }) {
+    return <section className={styles.detail} aria-label="当次申请">
+        <div className={styles.line}><h2>— · —</h2><span className={styles.tag}>{onsite ? '待评价' : '待审核'}</span></div>
+        <p>{onsite ? '汇报时间 —' : '提交材料 · —'}</p>
+        {onsite ? <>
+            <article><h3>评分细则</h3><p>暂无</p></article>
+            <article><h3>答辩记录</h3><p>暂无</p></article>
+        </> : <article>
+            <h3>汇报材料</h3>
+            {[['大作业报告', '下载'], ['代码仓库', '打开'], ['演示视频', '下载']].map(([title, action]) =>
+                <div className={styles.material} key={title}>
+                    <b>{title}</b><span>—</span><button type="button" disabled>{action}</button>
+                </div>)}
+        </article>}
+        {!onsite && <article><h3>审核意见</h3><p>暂无</p></article>}
+        <div className={styles.actions}>
+            <button type="button" disabled>不通过</button>
+            <button type="button" disabled>通过</button>
+        </div>
+    </section>;
 }
 
 type ApplicationProps = {
@@ -163,7 +196,7 @@ function Application({ item, reviewerId, onRefresh, setWriting }: ApplicationPro
                 return setError(result.error?.detail ?? '评分细则异常，请核对作业模板。');
             }
             if (result.data?.submissionId === id && result.data.reviewerId === reviewerId) setDetail(result.data);
-            else setError('申请已变化或暂时无法读取，请刷新队列。');
+            else setError('申请已变化或暂时无法读取，请重试。');
         }
         void load();
         return () => controller.abort();
@@ -201,7 +234,7 @@ function Application({ item, reviewerId, onRefresh, setWriting }: ApplicationPro
             await downloadMaterial(result.data.url,
                 (kind === 'ppt' ? detail?.pptName : detail?.videoName) || '材料', signal);
         } catch {
-            if (!signal.aborted) setError('材料暂不可用，请重试或刷新队列。');
+            if (!signal.aborted) setError('材料暂不可用，请重试。');
         } finally {
             if (!opened) tab?.close();
             if (!signal.aborted) setBusy(false);
@@ -233,7 +266,7 @@ function Application({ item, reviewerId, onRefresh, setWriting }: ApplicationPro
                 return onRefresh('暂时无法确认评分结果，请核对待汇报队列。');
             }
             setDetail(current.data);
-            setError(!current.data.canConfirmScore ? '当前只能试填，请稍后刷新队列。'
+            setError(!current.data.canConfirmScore ? '当前只能试填，请稍后重试。'
                 : current.data.rubricVersion !== detail.rubricVersion ? '评分细则已更新，请按新细则重新评分。'
                     : '此申请仍待评分，已保留分数和记录，请核对后重试。');
         }

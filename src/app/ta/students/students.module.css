@@ -40,7 +40,7 @@
 .rosterPage .actions :is(button, select) { padding: 5px 13px; border-radius: 7px; line-height: 15px; }
 .rosterPage .filter { font-size: 11.5px; line-height: 15px; }
 .scroll { overflow-x: auto; }
-.scroll table { width: 100%; min-width: 795px; border-collapse: collapse; text-align: left; font-size: 13px; }
+.scroll table { width: 100%; min-width: 640px; border-collapse: collapse; text-align: left; font-size: 13px; }
 .scroll th, .scroll td { padding-inline: 20px; }
 .scroll th { padding-block: 11px; color: var(--muted); font-size: 11px; font-weight: 600; line-height: 14.5px;
     background: color-mix(in srgb, var(--tint) 33.333%, var(--surface)); }
@@ -49,6 +49,9 @@
 .scroll td { border-top: 1px solid var(--line); }
 .scroll tbody tr { cursor: pointer; }
 .scroll tbody tr:hover, .scroll tbody tr:focus-within { background: var(--tint); }
+.scroll tbody tr.emptyRow { cursor: default; }
+.scroll tbody tr.emptyRow:hover { background: transparent; }
+.scroll .emptyRow td { padding-block: 28px; color: var(--muted); text-align: center; }
 .scroll td button {
     padding: 0; border: 0; background: transparent; text-align: left; color: var(--accent); font-weight: 600;
 }
@@ -132,8 +135,8 @@
 .attentionPage > .attention h2 { padding: 13px 18px; background: var(--surface); }
 .attentionPage > .attention h2 small { margin-left: 0; color: var(--muted); font-size: 11.5px; font-weight: 400; }
 .workbench { padding: 0; border: 0; }
-.metrics { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin: 0 0 14px; }
-.metrics[data-course-filtered='true'] { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.metrics { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin: 0 0 14px; }
+.metrics[data-course-filtered='true'] { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 .metric {
     display: flex; min-width: 0; flex-direction: column; padding: 13px 16px;
     border: 1px solid var(--line); border-radius: 12px;

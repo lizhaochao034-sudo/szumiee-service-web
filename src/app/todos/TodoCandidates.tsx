@@ -84,7 +84,6 @@ export default function TodoCandidates({ draft, update, choices, today, busy, sa
 
     return <section className={styles.candidates} aria-label="AI 帮我处理待办">
         <b>AI 帮我处理待办</b>
-        <p>仅在本机匹配学习任务，不调用模型。确认后才加入，不改变学习进度。</p>
         <textarea aria-label="描述待办" rows={3} value={input} disabled={busy || items.length > 0}
             placeholder="例如：阅读笔记；整理书桌。可换行或用分号分隔。"
             onChange={event => update({ input: event.target.value, items: [] })} />

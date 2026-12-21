@@ -87,14 +87,14 @@ function Guide({ level }: { level: EligibilityLevel }) {
             <h3>关键验收指标</h3>
             {guide?.metrics.length ? <dl>{guide.metrics.map((item, index) =>
                 <div key={index}><dt>{item.name}</dt><dd>{item.description}</dd></div>
-            )}</dl> : <p>验收指标待细化。</p>}
+            )}</dl> : <p>暂无</p>}
         </>}
         <h3>认证要求</h3>
         {guide ? <>
             {guide.provisional && <p>认证要求待细化，以下内容供参考。</p>}
             <ol>{guide.requirements.map((text, index) => <li key={index}>{text}</li>)}</ol>
             <p>出处：{guide.source}</p>
-        </> : <p>认证要求待细化。</p>}
+        </> : <p>暂无</p>}
     </section>;
 }
 
@@ -111,7 +111,7 @@ function CertificatePanel({ level, applications, certificates, retry }: Pick<Pan
     }
     if (active?.status !== 'granted') {
         if (active) return <>等待认定后发证<small>{statusLabels[active.status]}</small></>;
-        if (level.qualified === null) return <>课程条件待核对</>;
+        if (level.qualified === null) return <>暂无</>;
         if (!level.qualified) return <>待达标<small>完成{level.name}全部 {level.courses.length} 门课后核对资格</small></>;
         return <>课程已达标<small>{level.applicationScope ? '等待认定后发证' : '该等级本期仅供查看'}</small></>;
     }
@@ -197,14 +197,12 @@ export default function LevelPanel({ eligibility, applications, certificates, pr
         <div className={styles.columns}>
             <section className={styles.card}>
                 <h2>{current.name}认证条件 {!!current.courses.length && <small>已完成 {done}/{current.courses.length} 门课</small>}</h2>
-                {!current.courses.length && <p>在读版本或要求课程待核对。</p>}
-                {current.courses.map(course => <div key={course.id} className={styles.row}>
+                {!current.courses.length ? <p>暂无</p> : current.courses.map(course => <div key={course.id} className={styles.row}>
                     <span aria-hidden="true" className={styles.mark} data-done={course.completed === true}>
                         {course.completed === null ? '?' : course.completed ? '✓' : ''}</span>
                     <strong>{course.name || '课程名称待核对'}</strong>
                     <span>{course.completed === null ? '待核对' : course.completed ? '已完成' : '未完成'}</span>
                 </div>)}
-                <p>逐门核对账号中的完成记录。任务进度仅供参考。</p>
                 {!current.applicationScope ? <p>该等级本期仅供查看。</p>
                     : !applications ? <p role="alert">申请状态读取失败。 <button onClick={retry}>重新读取</button></p>
                     : !applications.available ? <p>申请服务尚未接入。</p>
@@ -248,7 +246,7 @@ export default function LevelPanel({ eligibility, applications, certificates, pr
         {current.applicationScope && current.qualified !== true && applications?.available && !existing &&
         <dialog className={styles.gaps} ref={gaps} aria-labelledby="gap-title">
             <h2 id="gap-title">{current.name}课程条件尚未满足</h2>
-            {!current.courses.length && <p>在读版本或要求课程待核对。</p>}
+            {!current.courses.length && <p>暂无</p>}
             {current.courses.filter(item => item.completed !== true).map(item => {
                 const course = catalogue.get(item.id);
                 const report = course?.homework ? reportStage(course.homework).label : '暂无汇报信息';

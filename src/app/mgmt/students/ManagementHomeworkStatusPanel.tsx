@@ -15,9 +15,9 @@ type StatusFilter = HomeworkStatus | 'all';
 
 const baseUrl = process.env.NEXT_PUBLIC_BASE_PATH ?? '';
 const options = { baseUrl, cache: 'no-store' as const };
-const stepLabels = ['提交材料', '助教检验', '确定时间', '汇报通过'];
+const stepLabels = ['提交材料', '助教审核', '确定时间', '汇报通过'];
 const statusLabels: Record<HomeworkStatus, string> = {
-    pendingInspection: '待检验',
+    pendingInspection: '待审核',
     pendingSchedule: '待排期',
     pendingPresentation: '待汇报',
     passed: '已通过',
@@ -103,7 +103,6 @@ export default function ManagementHomeworkStatusPanel({ managerId }: { managerId
     const [courseId, setCourseId] = useState<CourseFilter>(null);
     const [failed, setFailed] = useState(false);
     const [loading, setLoading] = useState(true);
-    const [revision, setRevision] = useState(0);
     const courseControl = useRef<HTMLSelectElement>(null);
     const statusControl = useRef<HTMLSelectElement>(null);
 
@@ -129,25 +128,17 @@ export default function ManagementHomeworkStatusPanel({ managerId }: { managerId
             if (!controller.signal.aborted) setLoading(false);
         });
         return () => controller.abort();
-    }, [managerId, revision, router]);
+    }, [managerId, router]);
 
     const visibleItems = useMemo(() => result?.items.filter(item =>
         (courseId === null || item.courseId === courseId)
         && (status === 'all' || item.status === status)) ?? [], [courseId, result, status]);
     const selectedCourse = result?.courses.find(course => course.id === courseId);
 
-    function reload() {
-        setResult(undefined);
-        setFailed(false);
-        setLoading(true);
-        setRevision(value => value + 1);
-    }
-
     return <section className={styles.panel} aria-labelledby="management-homework-title" aria-busy={loading}>
         <header className={styles.header}>
             <h3 id="management-homework-title">③ 大作业汇报情况</h3>
             {result && <span className={styles.headerCount}>{result.items.length} 份申请</span>}
-            <button type="button" disabled={loading} onClick={reload}>重新读取</button>
             <div className={styles.filterControls}>
                 <select ref={courseControl} aria-label="按课程筛选大作业汇报" value={courseId ?? ''}
                     disabled={!result} data-filtered={selectedCourse !== undefined}
@@ -176,19 +167,17 @@ export default function ManagementHomeworkStatusPanel({ managerId }: { managerId
                     {statusLabels[status]} <span aria-hidden="true">×</span>
                 </button>}
         </div>
-        <p className={styles.note}>前置检查仅用于等级认证，不作为大作业提交或汇报门槛。</p>
-
-        {failed ? <p className={styles.error} role="alert">汇报情况暂时无法读取；请重新读取。</p>
+        {failed ? <p className={styles.error} role="alert">暂时无法读取汇报情况。</p>
             : !result ? <p className={styles.loading} role="status">正在读取汇报情况…</p>
-                : !result.items.length ? <p className={styles.empty}>暂无已提交的汇报申请。</p>
-                    : !visibleItems.length ? <p className={styles.empty}>暂无符合筛选条件的申请。</p>
-                        : <>
-                            <p className={styles.scope} role="status">显示 {visibleItems.length} / {result.items.length} 份申请</p>
-                            <div className={styles.list}>
-                                <div className={styles.columnHead} aria-hidden="true">
-                                    <span>姓名</span><span>汇报进度</span><span>前置检查</span><span>状态</span>
-                                </div>
-                                {visibleItems.map(item => {
+                : <>
+                    {!!result.items.length && <p className={styles.scope} role="status">
+                        显示 {visibleItems.length} / {result.items.length} 份申请</p>}
+                    <div className={styles.list}>
+                        <div className={styles.columnHead} aria-hidden="true">
+                            <span>姓名</span><span>汇报进度</span><span>前置检查</span><span>状态</span>
+                        </div>
+                        {!visibleItems.length ? <p className={styles.empty} role="status">暂无</p>
+                            : visibleItems.map(item => {
                                     const checks = item.prerequisites;
                                     const complete = checks.studyTasksComplete && checks.materialReviewPassed
                                         && checks.presentationPassed;
@@ -220,8 +209,8 @@ export default function ManagementHomeworkStatusPanel({ managerId }: { managerId
                                             {statusLabels[item.status]}
                                         </span>
                                     </article>;
-                                })}
-                            </div>
-                        </>}
+                            })}
+                    </div>
+                </>}
     </section>;
 }

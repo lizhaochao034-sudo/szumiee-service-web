@@ -28,6 +28,16 @@ const phases: { id: PhaseFilter; label: string }[] = [
     { id: 'high', label: '高阶' },
     { id: 'top', label: '卓越' },
 ];
+// 空矩阵仍按原型保留课程列骨架；有真实矩阵列时始终以接口返回的课程为准。
+const prototypeColumns: Record<PhaseFilter, string[]> = {
+    all: ['C 语言', '电路设计与焊接', '51 单片机', 'STM32',
+        '现代医学电子仪器原理与设计', '医学数字信号处理', '医用仪器软件设计（Qt）',
+        '嵌入式软件方向', '软件+AI 方向', '硬件方向', '准产品训练（五参数监护系统）'],
+    basic: ['C 语言', '电路设计与焊接', '51 单片机', 'STM32'],
+    mid: ['现代医学电子仪器原理与设计', '医学数字信号处理', '医用仪器软件设计（Qt）'],
+    high: ['嵌入式软件方向', '软件+AI 方向', '硬件方向'],
+    top: ['准产品训练（五参数监护系统）'],
+};
 
 const matrixStateLabels = {
     completed: '已完成',
@@ -163,7 +173,6 @@ export default function ManagementOverviewPanel({ managerId }: { managerId: stri
     const [loading, setLoading] = useState(true);
     const [attentionFailed, setAttentionFailed] = useState(false);
     const [attentionLoading, setAttentionLoading] = useState(true);
-    const [revision, setRevision] = useState(0);
     const [attentionRevision, setAttentionRevision] = useState(0);
     const [reminding, setReminding] = useState<ManagementAttentionItem | null>(null);
     const [remindedStudentIds, setRemindedStudentIds] = useState<string[]>([]);
@@ -176,14 +185,6 @@ export default function ManagementOverviewPanel({ managerId }: { managerId: stri
         setMatrix(undefined);
         setFailed(false);
         setLoading(true);
-    }
-
-    function reload() {
-        setResult(undefined);
-        setMatrix(undefined);
-        setFailed(false);
-        setLoading(true);
-        setRevision(value => value + 1);
     }
 
     function reloadAttention() {
@@ -229,7 +230,7 @@ export default function ManagementOverviewPanel({ managerId }: { managerId: stri
             if (!controller.signal.aborted) setLoading(false);
         });
         return () => controller.abort();
-    }, [revision, router, selectedPhase]);
+    }, [router, selectedPhase]);
 
     useEffect(() => {
         const controller = new AbortController();
@@ -251,29 +252,24 @@ export default function ManagementOverviewPanel({ managerId }: { managerId: stri
         return () => controller.abort();
     }, [attentionRevision, managerId, router]);
 
+    const scaffold = !!matrix && !matrix.courses.length;
+    const matrixColumns = matrix?.courses.length
+        ? matrix.courses.map(course => ({ id: course.id, name: course.name }))
+        : scaffold ? (prototypeColumns[phase] ?? []).map((name, index) => ({ id: `scaffold-${index}`, name })) : [];
+
     return <>
-        <section className={styles.panel} aria-labelledby="management-students-title">
+        <section className={styles.panel} aria-labelledby="management-students-title" aria-busy={loading}>
         <header className={styles.header}>
             <h1 id="management-students-title">学生情况</h1>
-            <button type="button" disabled={loading} onClick={reload}>
-                重新读取
-            </button>
         </header>
 
         <section className={styles.attentionSection} aria-labelledby="management-attention-title"
             aria-busy={attentionLoading}>
             <header className={styles.attentionHeader}>
-                <div>
-                    <h2 id="management-attention-title">① 需要关注</h2>
-                    <p>只列停滞与偏慢学员；不含报名、签到或材料状态。</p>
-                </div>
-                <button type="button" disabled={attentionLoading} onClick={reloadAttention}>
-                    重读关注名单
-                </button>
+                <h2 id="management-attention-title">① 需要关注</h2>
             </header>
-            <p className={styles.attentionNote}>关注名单仅显示数据库已记录的状态；未知状态不会推断。</p>
             {attentionFailed
-                ? <p className={styles.error} role="alert">正式关注数据尚未接入或暂不可用，未显示虚拟样本。请重读关注名单。</p>
+                ? <p className={styles.error} role="alert">暂时无法读取关注名单。</p>
                 : attentionLoading || !attention
                     ? <p className={styles.loading} role="status">正在读取关注名单…</p>
                     : <>
@@ -281,9 +277,7 @@ export default function ManagementOverviewPanel({ managerId }: { managerId: stri
                             {attention.unknownCount} 名学员尚无关注状态记录。
                         </p>}
                         {!attention.items.length
-                            ? <p className={styles.attentionEmpty}>{attention.unknownCount > 0
-                                ? '关注状态来源待接入，当前无法判断是否有需要关注的学员。'
-                                : '数据库中暂无标记为停滞或偏慢的学员。'}</p>
+                            ? <p className={styles.attentionEmpty}>暂无</p>
                             : <ul className={styles.attentionList}>
                                 {attention.items.map(item => {
                                     const learningHref = `/mgmt/students/${encodeURIComponent(item.studentId)}/learning`;
@@ -326,48 +320,50 @@ export default function ManagementOverviewPanel({ managerId }: { managerId: stri
                 {phases.map(item => <button key={item.id} type="button" aria-pressed={phase === item.id}
                     onClick={() => choosePhase(item.id)}>{item.label}</button>)}
             </div>
-        {failed ? <p className={styles.error} role="alert">学生情况暂时无法读取；请重新读取。</p>
-            : !result ? <p className={styles.loading} role="status">正在读取学生情况…</p>
+        {failed ? <p className={styles.error} role="alert">暂时无法读取学生情况。</p>
+            : !result || !matrix ? <p className={styles.loading} role="status">正在读取学生情况…</p>
                 : <>
-                        {!matrix?.students.length || !matrix.courses.length
-                            ? <p className={styles.empty}>当前阶段暂无课程或学员。</p>
-                            : <div className={styles.matrixScroll}>
-                                <table className={styles.matrix} aria-label="阶段课程矩阵">
-                                    <thead>
-                                        <tr>
-                                            <th scope="col">姓名</th>
-                                            {matrix.courses.map(course => <th scope="col" key={course.id}>{course.name}</th>)}
-                                        </tr>
-                                    </thead>
-                                    <tbody>
-                                        {matrix.students.map(student => {
-                                            const learningHref = `/mgmt/students/${encodeURIComponent(student.studentId)}/learning`;
-                                            return <tr key={student.studentId} className={styles.studentRow}
-                                                onClick={event => {
-                                                    const target = event.target;
-                                                    if (target instanceof Element
-                                                        && target.closest('a,button,input,select,textarea')) return;
-                                                    router.push(learningHref);
-                                                }}>
-                                                <th scope="row"><Link className={styles.studentLink}
-                                                    href={learningHref}
-                                                    onClick={event => event.stopPropagation()}
-                                                    aria-label={`查看${student.name}的学习进度`}>
-                                                    {student.name}
-                                                </Link></th>
-                                                {matrix.courses.map(course => {
-                                                    const cell = matrixCell(student, course.id);
-                                                    const label = cell ? matrixStateLabels[cell.state] : '未关联';
-                                                    const symbol = cell ? matrixStateSymbols[cell.state] : undefined;
-                                                    return <td key={course.id} data-state={cell?.state ?? 'notEnrolled'} aria-label={`${course.name}：${label}`}>
-                                                        {symbol ? <span aria-hidden="true">{symbol}</span> : label}
-                                                    </td>;
-                                                })}
-                                            </tr>;
-                                        })}
-                                    </tbody>
-                                </table>
-                            </div>}
+                        <div className={styles.matrixScroll}>
+                            <table className={styles.matrix} aria-label="阶段课程矩阵">
+                                <thead>
+                                    <tr>
+                                        <th scope="col">姓名</th>
+                                        {matrixColumns.map(course => <th scope="col" key={course.id}>{course.name}</th>)}
+                                        {scaffold && <><th scope="col">状态</th><th scope="col">担任职务</th></>}
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {matrix.students.map(student => {
+                                        const learningHref = `/mgmt/students/${encodeURIComponent(student.studentId)}/learning`;
+                                        return <tr key={student.studentId} className={styles.studentRow}
+                                            onClick={event => {
+                                                const target = event.target;
+                                                if (target instanceof Element
+                                                    && target.closest('a,button,input,select,textarea')) return;
+                                                router.push(learningHref);
+                                            }}>
+                                            <th scope="row"><Link className={styles.studentLink}
+                                                href={learningHref}
+                                                onClick={event => event.stopPropagation()}
+                                                aria-label={`查看${student.name}的学习进度`}>
+                                                {student.name}
+                                            </Link></th>
+                                            {matrix.courses.map(course => {
+                                                const cell = matrixCell(student, course.id);
+                                                const label = cell ? matrixStateLabels[cell.state] : '未关联';
+                                                const symbol = cell ? matrixStateSymbols[cell.state] : undefined;
+                                                return <td key={course.id} data-state={cell?.state ?? 'notEnrolled'} aria-label={`${course.name}：${label}`}>
+                                                    {symbol ? <span aria-hidden="true">{symbol}</span> : label}
+                                                </td>;
+                                            })}
+                                        </tr>;
+                                    })}
+                                    {!matrix.students.length && <tr className={styles.emptyRow}>
+                                        <td colSpan={1 + matrixColumns.length + (scaffold ? 2 : 0)} role="status">暂无</td>
+                                    </tr>}
+                                </tbody>
+                            </table>
+                        </div>
                     <p className={styles.scope} role="status">
                         {result.phase ? `${phases.find(item => item.id === result.phase)?.label}课程关联学员` : '全部阶段课程关联学员'}
                         <span>按学员账号去重 · {matrix?.students.length ?? 0} 人 · {matrix?.courses.length ?? 0} 门课程</span>

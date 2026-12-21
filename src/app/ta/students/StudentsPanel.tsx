@@ -183,7 +183,7 @@ function AttentionList({ result, open, remind }: {
         {!!result.unknownCount && <p role="status">{onlyUnknown
             ? `${result.unknownCount} 名学员的关注状态待核对，暂不判定风险。`
             : `另有 ${result.unknownCount} 名学员的学习状态待核对。`}</p>}
-        {!result.total && !result.unknownCount && <p role="status">本组暂时没有需要关注的学员</p>}
+        {!result.total && !result.unknownCount && <p role="status">暂无</p>}
         {result.items.map(item => <div key={item.id} className={styles.row}>
             <button type="button" className={styles.summaryButton} aria-haspopup="dialog" onClick={() => open(item.id)}>
                 <b>{item.name}</b><Status value={item.status} /><small>最后更新 {displayTime(item.updatedAt)}</small>
@@ -279,31 +279,34 @@ function Workbench(props: WorkbenchProps) {
                 <div className={styles.metric}>
                     <span>我负责的学员</span><strong>{summary.studentCount}</strong>
                     {courseId ? <>
-                        {summary.averageProgressPercent === null ? <small>当前课程暂无平均进度</small> : <>
+                        {summary.averageProgressPercent === null ? <small>暂无</small> : <>
                             <div className={styles.progressTrack} role="img"
                                 aria-label={`平均进度 ${summary.averageProgressPercent}%`}>
                                 <span style={{ width: `${summary.averageProgressPercent}%` }} />
                             </div>
-                            <small>平均进度 {summary.averageProgressPercent}% · 按负责学员等权</small>
+                            <small>平均进度 {summary.averageProgressPercent}%</small>
                         </>}
-                    </> : <small>全部课程去重统计</small>}
+                    </> : <small>{summary.studentCount ? '全部课程去重统计' : '暂无'}</small>}
                 </div>
                 <div className={`${styles.metric} ${styles.todoMetric}`}><span>待我处理</span>
                     <strong>{queues.review.total + queues.scheduled.total}</strong>
-                    <small>待检验 {queues.review.total} · 待评价 {queues.scheduled.total}</small></div>
-                {courseId && <div className={styles.metric}>
-                    <span>大作业已报 / 未报</span>
+                    <small>待审核 {queues.review.total} · 待评价 {queues.scheduled.total}</small></div>
+                <div className={styles.metric}>
+                    <span>待我认定</span><strong>暂无</strong>
+                </div>
+                <div className={styles.metric}>
+                    <span>大作业已报</span>
                     {assignments.length > 1 ? <label>选择当前发布作业
                         <select aria-label="选择当前发布的大作业" value={assignmentId}
                             onChange={event => setAssignmentId(event.target.value)}>
                             <option value="">请选择</option>
                             {assignments.map(item => <option key={item.id} value={item.id}>{item.name}</option>)}
                         </select></label> : currentAssignment && <small>当前大作业：{currentAssignment.name}</small>}
-                    {currentAssignment ? summary.studentCount ? <>
+                    {currentAssignment && summary.studentCount ? <>
                         <strong>{currentAssignment.submittedCount} / {summary.studentCount}</strong>
                         <small>已报 {currentAssignment.submittedCount} 人 · 未报 {summary.studentCount - currentAssignment.submittedCount} 人</small>
-                    </> : <strong>暂无负责学员</strong> : <small>当前课程没有在用大作业</small>}
-                </div>}
+                    </> : <strong>暂无</strong>}
+                </div>
             </div>
             <div className={styles.workbenchGrid}>
                 <section className={styles.rosterCard} aria-labelledby="workbench-roster-title">
@@ -316,7 +319,7 @@ function Workbench(props: WorkbenchProps) {
                             </select>
                         </label>
                     </header>
-                    {!roster?.items.length ? <p className={styles.rosterEmpty}>当前范围暂无负责学员。</p>
+                    {!roster?.items.length ? <p className={styles.rosterEmpty}>暂无</p>
                         : <ul className={styles.rosterList}>{roster.items.map(item => {
                             const courses = courseProgress[item.id] ?? [];
                             const visibleCourses = courses.filter(course =>
@@ -353,7 +356,7 @@ function Workbench(props: WorkbenchProps) {
                 </section>
                 <section className={styles.todoCard} aria-labelledby="workbench-todo-title">
                     <header className={styles.cardHead}><h2 id="workbench-todo-title">待我处理
-                        <small>{queues.review.total + queues.scheduled.total} 项 · 待检验 {queues.review.total} ·
+                        <small>{queues.review.total + queues.scheduled.total} 项 · 待审核 {queues.review.total} ·
                             待评价 {queues.scheduled.total}</small>
                     </h2></header>
                     <div className={styles.queueTableWrap}>
@@ -367,7 +370,7 @@ function Workbench(props: WorkbenchProps) {
                                 const onsite = status === 'scheduled';
                                 const target = onsite ? '/ta/homework' : '/ta/review';
                                 const date = onsite ? item.date ?? item.submittedAt : item.submittedAt;
-                                const label = onsite ? '待评价' : '待检验';
+                                const label = onsite ? '待评价' : '待审核';
                                 return <tr key={item.submissionId}>
                                     <td data-label="大作业"><Link href={`${target}?submissionId=${encodeURIComponent(item.submissionId)}`}>
                                         {item.courseName} · {item.assignmentName}
@@ -379,10 +382,10 @@ function Workbench(props: WorkbenchProps) {
                             })}</tbody>
                         </table>
                         {!queues.review.items.length && !queues.scheduled.items.length
-                            && <p className={styles.queueEmpty}>目前暂无待办理申请。</p>}
+                            && <p className={styles.queueEmpty}>暂无</p>}
                     </div>
                     <footer className={styles.queueFooter}>
-                        <Link className={styles.queueAll} href="/ta/review">查看全部待检验</Link>
+                        <Link className={styles.queueAll} href="/ta/review">查看全部待审核</Link>
                         <Link className={styles.queueAll} href="/ta/homework">查看全部待评价</Link>
                     </footer>
                 </section>
@@ -406,6 +409,7 @@ export default function StudentsPanel({ tutorId, attention }: { tutorId: string;
     const [recipient, setRecipient] = useState<RosterMember>();
     const [message, setMessage] = useState('');
     const [exporting, setExporting] = useState(false);
+    const [filterOpen, setFilterOpen] = useState(false);
     const download = useRef<AbortController | null>(null);
 
     const denied = useCallback((status?: number) => {
@@ -450,6 +454,7 @@ export default function StudentsPanel({ tutorId, attention }: { tutorId: string;
     function filter(value: string) {
         setCourseId(value);
         refresh();
+        setFilterOpen(false);
     }
 
     async function exportRows() {
@@ -473,7 +478,7 @@ export default function StudentsPanel({ tutorId, attention }: { tutorId: string;
             link.click();
             window.setTimeout(() => URL.revokeObjectURL(url), 1000);
         } catch {
-            if (!signal.aborted) setMessage('导出失败，请刷新名单后重试。');
+            if (!signal.aborted) setMessage('导出失败，请稍后重试。');
         } finally {
             if (!signal.aborted) setExporting(false);
         }
@@ -484,9 +489,8 @@ export default function StudentsPanel({ tutorId, attention }: { tutorId: string;
         <header>
             <h1>{attention ? '需要关注' : '我负责的学员'}</h1>
             {result && !attention && !('studentCount' in result) && <small>共 {result.total} 人</small>}
-            {attention && result && 'studentCount' in result && <small>{result.source === 'virtual'
-                ? `${result.studentCount} 名学员 · 判定阈值待定，当前为虚拟值`
-                : `${result.studentCount} 名学员${result.unknownCount ? ` · ${result.unknownCount} 名状态待核对` : ''} · 判定阈值待定`}</small>}
+            {attention && result && 'studentCount' in result && <small>{result.studentCount} 名学员
+                {result.unknownCount ? ` · ${result.unknownCount} 名状态待核对` : ''}</small>}
             <div className={styles.actions}>
                 {attention && result && 'studentCount' in result && <>
                     <a className={styles.shortcut} href="#workbench-todo-title">待我处理</a>
@@ -494,38 +498,40 @@ export default function StudentsPanel({ tutorId, attention }: { tutorId: string;
                         看学员详情
                     </button>}
                 </>}
-                <button onClick={() => refresh()}>{attention ? '刷新工作台' : '刷新名单'}</button>
-                {!attention && <label>筛选<select aria-label="按课程筛选" value={courseId} disabled={!result}
+                {!attention && <button type="button" aria-expanded={filterOpen} aria-controls="roster-course-filter"
+                    disabled={!result} onClick={() => setFilterOpen(open => !open)}>筛选</button>}
+                {!attention && filterOpen && <select id="roster-course-filter" aria-label="按课程筛选" value={courseId}
                     onChange={event => filter(event.target.value)}>
                     <option value="">全部</option>
                     {courseId && !current && <option value={courseId}>当前课程</option>}
                     {result?.courses.map(course => <option key={course.id} value={course.id}>{course.name}</option>)}
-                </select></label>}
+                </select>}
                 {!attention && <button disabled={!result?.total || exporting} onClick={exportRows}>
                     {exporting ? '导出中…' : '导出'}</button>}
             </div>
         </header>
-        {!attention && <div className={styles.filter}>{courseId ? <button aria-label="清除课程筛选" onClick={() => filter('')}>
-            {current?.name ?? '当前课程'} ×</button> : '当前显示：全部课程'}</div>}
         {message && <p role="status">{message}</p>}
         {attention ? result && 'studentCount' in result ? <>
             <AttentionList result={result} open={setSelected} remind={setRecipient} />
             <Workbench key={`${tutorId}:${courseId}:${revision}`} summary={result} tutorId={tutorId}
                 courseId={courseId} courses={result.courses} filter={filter} open={setSelected} refresh={refresh} />
-        </> : result === null ? <p role="alert">读取失败，请刷新工作台。</p>
+        </> : result === null ? <p role="alert">读取失败，请稍后重试。</p>
             : <p role="status">正在读取工作台数据…</p>
-            : result === null ? <p role="alert">读取失败，请刷新名单。</p>
+            : result === null ? <p role="alert">读取失败，请稍后重试。</p>
                 : !result ? <p role="status">正在读取名单…</p>
                     : 'studentCount' in result ? <AttentionList result={result} open={setSelected} remind={setRecipient} />
-                        : !result.total ? <p role="status">{courseId ? '当前课程暂无学员' : '暂无学员'}</p>
-                            : <div className={styles.scroll}>
+                        : <div className={styles.scroll}>
                 <table aria-label="我负责的学员">
                     <thead><tr>{columns.map(column => <th key={column} scope="col">{column}</th>)}</tr></thead>
-                    <tbody>{result.items.map(item => <tr key={item.id} onClick={() => setSelected(item.id)}>
-                        <td><button aria-haspopup="dialog">{item.name}</button></td>
-                        <td>{item.phase}</td><td>{item.studying}</td><td>{item.chapter}</td>
-                        <td>{displayTime(item.updatedAt)}</td><td><Status value={item.status} /></td>
-                    </tr>)}</tbody>
+                    <tbody>
+                        {result.items.map(item => <tr key={item.id} onClick={() => setSelected(item.id)}>
+                            <td><button aria-haspopup="dialog">{item.name}</button></td>
+                            <td>{item.phase}</td><td>{item.studying}</td><td>{item.chapter}</td>
+                            <td>{displayTime(item.updatedAt)}</td><td><Status value={item.status} /></td>
+                        </tr>)}
+                        {!result.items.length && <tr className={styles.emptyRow}>
+                            <td colSpan={columns.length} role="status">暂无</td></tr>}
+                    </tbody>
                 </table>
                         </div>}
         {selected && <StudentDrawer id={selected} tutorId={tutorId} courseId={courseId} close={() => setSelected('')}

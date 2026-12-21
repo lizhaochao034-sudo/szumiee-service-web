@@ -5,6 +5,9 @@
 .queue .line h2 { font-size: 14px; }
 .layout h3 { font-size: 14px; margin: 0; padding-bottom: 10px; }
 .line, .actions { display: flex; align-items: center; gap: 10px; justify-content: space-between; }
+.queueTitle { display: flex; align-items: baseline; gap: 8px; min-width: 0; }
+.queueTitle small { color: var(--muted); font-size: 11.5px; font-weight: 400; }
+.filterMenu { margin-top: 2px; }
 .layout .line button { padding: 5px 10px; font-size: 12px; }
 .queue, .detail article, .notice {
     padding: 16px;

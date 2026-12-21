@@ -274,6 +274,7 @@
 .matrix td[data-state='notStarted'] { color: var(--muted); }
 .matrix td[data-state='unknown'] { color: #a7650b; font-weight: 600; }
 .matrix td[data-state='notEnrolled'] { color: var(--subtle); }
+.matrix .emptyRow td { padding-block: 26px; color: var(--muted); text-align: center; }
 
 @media (max-width: 760px) {
     .metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }

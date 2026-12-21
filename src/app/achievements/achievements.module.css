@@ -10,6 +10,16 @@
 .layout span, .layout p { font-size: 12px; color: var(--muted); font-weight: 400; }
 .layout h2 span, .layout small { margin-left: auto; }
 .summary { grid-column: 1 / -1; }
+.emptyMedals {
+    display: grid;
+    min-height: 44px;
+    margin-top: 14px;
+    place-items: center;
+    border: 1px dashed var(--line);
+    border-radius: 8px;
+    color: var(--muted);
+    font-size: 12px;
+}
 .medals { overflow-x: auto; margin-top: 14px; }
 .medals svg { display: block; max-width: none; }
 .layout ul { list-style: none; padding: 0; margin: 6px 0 0; }
