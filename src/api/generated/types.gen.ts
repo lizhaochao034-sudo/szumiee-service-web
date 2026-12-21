@@ -3286,6 +3286,14 @@ export type TutorAttention = {
      */
     items: Array<AttentionStudent>;
     /**
+     * Pendingrecognitioncount
+     */
+    pendingRecognitionCount: number;
+    /**
+     * Pendingreviewcount
+     */
+    pendingReviewCount: number;
+    /**
      * Publishedassignments
      */
     publishedAssignments: Array<PublishedAssignmentCount>;

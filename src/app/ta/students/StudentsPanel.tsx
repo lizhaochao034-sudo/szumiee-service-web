@@ -273,20 +273,11 @@ function Workbench(props: WorkbenchProps) {
             <div className={styles.metrics}>
                 <div className={styles.metric}>
                     <span>我负责的学员</span><strong>{summary.studentCount}</strong>
-                    {courseId ? <>
-                        {summary.averageProgressPercent === null ? <small>暂无</small> : <>
-                            <div className={styles.progressTrack} role="img"
-                                aria-label={`平均进度 ${summary.averageProgressPercent}%`}>
-                                <span style={{ width: `${summary.averageProgressPercent}%` }} />
-                            </div>
-                            <small>平均进度 {summary.averageProgressPercent}%</small>
-                        </>}
-                    </> : <small>{summary.studentCount ? '全部课程去重统计' : '暂无'}</small>}
                 </div>
                 <div className={styles.metric}><span>待审核</span>
-                    <strong>{queues.review.total + queues.scheduled.total}</strong></div>
+                    <strong>{summary.pendingReviewCount}</strong></div>
                 <div className={styles.metric}>
-                    <span>待我认定</span>
+                    <span>待我认定</span><strong>{summary.pendingRecognitionCount}</strong>
                 </div>
             </div>
             <div className={styles.workbenchGrid}>
