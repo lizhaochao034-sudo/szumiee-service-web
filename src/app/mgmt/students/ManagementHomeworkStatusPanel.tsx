@@ -162,7 +162,7 @@ export default function ManagementHomeworkStatusPanel({ managerId }: { managerId
                                     return <article className={styles.row} key={item.submissionId}>
                                         <strong className={styles.student}>{item.studentName}</strong>
                                         <div className={styles.progress}>
-                                            <p className={styles.course}>{item.courseName} · {item.assignmentName}</p>
+                                            <p className={styles.course}>{item.courseName}</p>
                                             <ol className={styles.flow} aria-label="四步汇报流程">
                                                 {stepLabels.map((label, index) => {
                                                     const step = index + 1;

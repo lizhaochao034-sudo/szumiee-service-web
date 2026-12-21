@@ -43,47 +43,49 @@ export default function PublishedList({ managerId, notifyCount = 0 }: { managerI
         return () => controller.abort();
     }, [filter, managerId, router]);
 
-    return <section className={styles.published} aria-label="已发布的安排">
-        <div className={styles.row}>
-            <h2>已发布的安排</h2>
-            {data && <span className={styles.batchCount}>{data.total} 个批次</span>}
-            <button onClick={() => load(1)}>刷新安排</button>
-        </div>
-        {notice && <p role="status">{notice}</p>}
-        {changing && <ChangeDialog item={changing.item} managerId={managerId} close={() => setChanging(undefined)}
-            refresh={message => { setNotice(message); load(filter.page); }} />}
-        {failed ? <p role="alert">暂时无法读取已发布安排，请刷新重试。</p>
-            : !data ? <p role="status">正在读取安排…</p>
-            : !data.total ? <p>暂无已发布的安排</p>
-            : data.items.map((item, index) => <article key={`${item.id}:${index}`}>
-                <strong>{item.courseName} · {item.name}</strong>
-                <p>{item.assignmentName}</p>
-                <div className={styles.row}>
-                    <time dateTime={item.date}>{item.date}</time>
-                    <span>{item.studentCount} 人</span>
-                    {item.assistant ? <span>评审：{item.assistant.name}</span> : <mark>未安排</mark>}
-                </div>
-                {!item.id && <small>缺少批次编号，单条显示，归属待核</small>}
-                <div className={styles.row}>
-                    <button disabled={!item.id} onClick={() => { setNotice(''); setChanging({ item, mode: 'date' }); }}>
-                        改期
-                    </button>
-                    <button disabled={!item.id} onClick={() => {
-                        setNotice('');
-                        setChanging({ item, mode: 'assistant' });
-                    }}>{item.assistant ? '更换助教' : '安排助教'}</button>
-                </div>
-            </article>)}
-        {data && data.total > pageSize && <div className={styles.row}>
-            <button disabled={filter.page === 1} onClick={() => load(filter.page - 1)}>上一页</button>
-            <span>{filter.page} / {Math.ceil(data.total / pageSize)}</span>
-            <button disabled={filter.page * pageSize >= data.total} onClick={() => load(filter.page + 1)}>下一页</button>
-        </div>}
+    return <div className={styles.rail}>
+        <section className={styles.published} aria-label="已发布的安排">
+            <div className={styles.publishedHeader}>
+                <h2>已发布的安排</h2>
+                {data && <span className={styles.batchCount}>{data.total} 个批次</span>}
+            </div>
+            {notice && <p role="status" className={styles.publishedNotice}>{notice}</p>}
+            {changing && <ChangeDialog item={changing.item} managerId={managerId} close={() => setChanging(undefined)}
+                refresh={message => { setNotice(message); load(filter.page); }} />}
+            {failed ? <p role="alert" className={styles.publishedNotice}>暂时无法读取已发布安排，请刷新页面重试。</p>
+                : !data ? <p role="status" className={styles.publishedNotice}>正在读取安排…</p>
+                : !data.total ? <p className={styles.publishedNotice}>暂无已发布的安排</p>
+                : <div className={styles.batchList}>{data.items.map((item, index) =>
+                    <article key={`${item.id}:${index}`} aria-label={`${item.courseName} ${item.name}`}>
+                        <span className={styles.batchCourse} title={item.assignmentName}>{item.courseName}</span>
+                        <strong className={styles.batchName} title={item.assignmentName}>{item.name}</strong>
+                        <time className={styles.batchDate} dateTime={item.date}>{item.date}</time>
+                        <span className={styles.batchPeople}>{item.studentCount}人</span>
+                        {item.assistant
+                            ? <span className={styles.batchAssistant}>{item.assistant.name}</span>
+                            : <span className={styles.batchUnassigned}>未安排</span>}
+                        <div className={styles.batchActions}>
+                            <button disabled={!item.id}
+                                title={!item.id ? '旧批次缺少编号，暂不可改期' : undefined}
+                                onClick={() => { setNotice(''); setChanging({ item, mode: 'date' }); }}>改期</button>
+                            <button disabled={!item.id}
+                                title={!item.id ? '旧批次缺少编号，暂不可安排助教' : undefined}
+                                onClick={() => { setNotice(''); setChanging({ item, mode: 'assistant' }); }}>
+                                {item.assistant ? '更换助教' : '安排助教'}
+                            </button>
+                        </div>
+                    </article>)}</div>}
+            {data && data.total > pageSize && <div className={`${styles.row} ${styles.pagination}`}>
+                <button disabled={filter.page === 1} onClick={() => load(filter.page - 1)}>上一页</button>
+                <span>{filter.page} / {Math.ceil(data.total / pageSize)}</span>
+                <button disabled={filter.page * pageSize >= data.total} onClick={() => load(filter.page + 1)}>下一页</button>
+            </div>}
+        </section>
         <aside className={styles.notify} aria-live="polite">
             <strong>将通知 {notifyCount} 人</strong>
             <p>只通知新增的人；已发过的不重复打扰。</p>
         </aside>
-    </section>;
+    </div>;
 }
 
 type DialogProps = {

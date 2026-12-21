@@ -72,8 +72,6 @@ export default function CandidatePanel({ managerId, onCancel }: { managerId: str
     }, [filter, managerId, router]);
 
     const selectAll = () => setSelected(people?.map(item => item.submissionId) ?? []);
-    const selectQualified = () => setSelected(people?.filter(item => item.requiredTasksDone)
-        .map(item => item.submissionId) ?? []);
     return <div className={styles.publisher}>
         {notice && <p className={styles.success} role="status">{notice}</p>}
         <div className={styles.columns} aria-busy={busy}>
@@ -81,39 +79,30 @@ export default function CandidatePanel({ managerId, onCancel }: { managerId: str
                 <section>
                     <div className={styles.row}>
                         <h2>① 选择大作业</h2>
-                        <button disabled={busy} onClick={() => refresh(active?.id ?? '')}>刷新候选名单</button>
                     </div>
                     <div className={styles.row}>{works?.map(work =>
                         <button key={work.id} disabled={busy} aria-pressed={work.id === active?.id}
+                            title={work.name}
                             onClick={() => { setNotice(''); refresh(work.id); }}>
-                            {work.name}
+                            {work.courseName}
                         </button>)}</div>
-                    {active && <p>{active.courseName}{active.description && ` · ${active.description}`}</p>}
                     {!failed && works?.length === 0 && <p>暂无已发布的大作业</p>}
                 </section>
-                {failed ? <p role="alert">未能取得完整名单，请刷新候选名单。</p>
+                {failed ? <p role="alert">未能取得完整名单，请刷新页面重试。</p>
                     : !works || (active && !people) ? <p role="status">正在读取候选名单…</p>
                     : people && <section>
                         <div className={styles.row}>
                             <h2>② 选择汇报学员</h2>
-                            <span role="status">已选 {selected.length} / {people.length} 人</span>
-                            <button disabled={busy || !people.length} onClick={selectQualified}>只选检验已过</button>
                             <button disabled={busy || !people.length} onClick={selectAll}>全选</button>
-                            <button disabled={busy || !selected.length} onClick={() => setSelected([])}>清空选择</button>
                         </div>
-                        {!people.length ? <p>该作业暂无待排期学员</p> : <>
-                            <div className={styles.grid}>{people.map(({ submissionId, studentName, requiredTasksDone }) =>
+                        {!people.length ? <p>该作业暂无待排期学员</p> :
+                            <div className={styles.grid}>{people.map(({ submissionId, studentName }) =>
                                 <label key={submissionId}>
                                     <input type="checkbox" disabled={busy} checked={selected.includes(submissionId)}
                                         onChange={event => setSelected(event.target.checked ? [...selected, submissionId]
                                             : selected.filter(id => id !== submissionId))} />
                                     <strong>{studentName}</strong>
-                                    <span data-done={requiredTasksDone}>
-                                        {requiredTasksDone ? '✓ 必做已完成' : '○ 必做未完成'}
-                                    </span>
-                                </label>)}</div>
-                            <p>材料已通过且未排期。必做完成情况仅供参考。</p>
-                        </>}
+                                </label>)}</div>}
                     </section>}
             </div>
             {active && people && <PublishForm key={active.id} managerId={managerId} assignment={active}

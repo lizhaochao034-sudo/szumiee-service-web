@@ -28,6 +28,8 @@ export default function PublishForm({ managerId, assignment, selected, onBusy, o
     const [newName, setNewName] = useState('');
     const [uncertain, setUncertain] = useState(false);
     const known = existing?.find(item => item.name === batchName);
+    const hasAnyChoice = Boolean(batchName || date || selected.length);
+    const previewCourse = hasAnyChoice ? assignment.courseName : '课程';
 
     useEffect(() => {
         const controller = new AbortController();
@@ -48,7 +50,7 @@ export default function PublishForm({ managerId, assignment, selected, onBusy, o
             }
             setExisting(items.filter(item => item.id));
         }
-        void read().catch(() => { if (!controller.signal.aborted) setError('批次读取失败，请刷新候选名单。'); });
+        void read().catch(() => { if (!controller.signal.aborted) setError('批次读取失败，请刷新页面。'); });
         return () => controller.abort();
     }, [assignment.id, managerId, router]);
 
@@ -85,7 +87,7 @@ export default function PublishForm({ managerId, assignment, selected, onBusy, o
             if (!result.response || result.response.status >= 500) throw new Error();
             pending.current = null;
             setUncertain(false);
-            setError(result.error?.detail || '请刷新候选名单并核对日期与批次。');
+            setError(result.error?.detail || '请核对日期与批次。');
         } catch {
             setUncertain(true);
             setError('尚未确认发布结果。可使用原请求重试，不会重复通知。');
@@ -98,19 +100,27 @@ export default function PublishForm({ managerId, assignment, selected, onBusy, o
     return <>
         <section className={styles.dateCard}>
             <h2>③ 选择汇报日期</h2>
-            <div className={styles.fieldRow}>
-                <label>日期 <input type="date" value={date} disabled={saving || !!known || uncertain}
-                    onChange={event => setDate(event.target.value)} /></label>
-                <label>批次 <select value={batchName} disabled={saving || uncertain || !existing}
-                    onChange={event => choose(event.target.value)}>
-                    <option value="">选择批次</option>
-                    {batchName && !known && <option value={batchName}>{batchName}</option>}
-                    {existing?.map(item => <option key={item.id} value={item.name}>{item.name} · {item.date}</option>)}
-                </select></label>
-                <button disabled={saving || uncertain || !existing} onClick={() => {
-                    setNewName('');
-                    dialog.current?.showModal();
-                }}>＋ 新建批次</button>
+            <div className={styles.scheduleFields}>
+                <label className={styles.scheduleField}>
+                    <span>日期</span>
+                    <input type="date" value={date} disabled={saving || !!known || uncertain}
+                        onChange={event => setDate(event.target.value)} />
+                </label>
+                <div className={styles.batchColumn}>
+                    <label className={styles.scheduleField}>
+                        <span>批次</span>
+                        <select value={batchName} disabled={saving || uncertain || !existing}
+                            onChange={event => choose(event.target.value)}>
+                            <option value="">选择批次</option>
+                            {batchName && !known && <option value={batchName}>{batchName}</option>}
+                            {existing?.map(item => <option key={item.id} value={item.name}>{item.name} · {item.date}</option>)}
+                        </select>
+                    </label>
+                    <button disabled={saving || uncertain || !existing} onClick={() => {
+                        setNewName('');
+                        dialog.current?.showModal();
+                    }}>＋ 新建批次</button>
+                </div>
             </div>
             <dialog ref={dialog} className={styles.modal} aria-label="新建汇报批次">
                 <form method="dialog" onSubmit={() => choose(newName.trim())}>
@@ -127,17 +137,16 @@ export default function PublishForm({ managerId, assignment, selected, onBusy, o
         </section>
         <section className={styles.previewCard}>
             <h2>④ 发布预览</h2>
-            <strong>{assignment.name} · {batchName || '未选批次'}</strong>
-            <p>{date || '未选日期'} · 具体上下午以群内通知为准，名单由培训部确认。</p>
-            <p>{selected.map(item => item.studentName).join('、') || '请先选择汇报学员'}</p>
+            <strong>{previewCourse} · {batchName || '批次'}</strong>
+            <p>{date || '日期'} · 具体上下午以群内通知为准，名单由培训部确认。</p>
+            <p>{selected.map(item => item.studentName).join('、') || '学员'}</p>
             {error && <p role="alert">{error}</p>}
         </section>
         <footer className={styles.publishFooter}>
-            <span>学员将在「消息」里收到通知</span>
             <button disabled={saving} onClick={onCancel}>取消</button>
             <button className={styles.confirm} onClick={publish}
                 disabled={saving || !selected.length || !batchName || !date}>
-                {saving ? '正在核对发布结果…' : uncertain ? '使用原请求重试' : `⑤ 确认发布 · 通知 ${selected.length} 人`}
+                {saving ? '正在核对发布结果…' : uncertain ? '使用原请求重试' : '⑤ 确认发布'}
             </button>
         </footer>
     </>;
