@@ -5,7 +5,7 @@ import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { exportTutorStudents, readReviewQueue, readTutorAttention, readTutorStudent, readTutorStudents,
-    type PublishedAssignmentCount, type ReviewItem, type ReviewQueue, type RosterMember, type StudentRow,
+    type ReviewItem, type ReviewQueue, type RosterMember, type StudentRow,
     type TutorAttention, type TutorStudent, type TutorStudents,
 } from '../../../api/generated';
 import ReminderDialog from './ReminderDialog';
@@ -219,7 +219,6 @@ function Workbench(props: WorkbenchProps) {
     const [roster, setRoster] = useState<TutorStudents>();
     const [courseProgress, setCourseProgress] = useState<Record<string, TutorStudent['courses']>>({});
     const [failed, setFailed] = useState(false);
-    const [assignmentId, setAssignmentId] = useState('');
 
     useEffect(() => {
         const controller = new AbortController();
@@ -265,17 +264,13 @@ function Workbench(props: WorkbenchProps) {
         return () => controller.abort();
     }, [courseId, refresh, router, summary.studentCount, tutorId]);
 
-    const assignments: PublishedAssignmentCount[] = summary.publishedAssignments;
-    const currentAssignment = assignments.length === 1 ? assignments[0]
-        : assignments.find(item => item.id === assignmentId);
-
     return <section className={styles.workbench} aria-label="助教工作台摘要和待办理">
         <h2 className={styles.visuallyHidden}>助教工作台摘要和待办理</h2>
         {failed ? <div className={styles.workbenchState}>
             <p role="alert">工作台数据读取失败，未将异常解释为零。</p>
             <button type="button" onClick={refresh}>重新读取</button>
         </div> : !queues ? <p className={styles.workbenchState} role="status">正在读取工作台数据…</p> : <>
-            <div className={styles.metrics} data-course-filtered={courseId ? 'true' : 'false'}>
+            <div className={styles.metrics}>
                 <div className={styles.metric}>
                     <span>我负责的学员</span><strong>{summary.studentCount}</strong>
                     {courseId ? <>
@@ -288,24 +283,10 @@ function Workbench(props: WorkbenchProps) {
                         </>}
                     </> : <small>{summary.studentCount ? '全部课程去重统计' : '暂无'}</small>}
                 </div>
-                <div className={`${styles.metric} ${styles.todoMetric}`}><span>待我处理</span>
-                    <strong>{queues.review.total + queues.scheduled.total}</strong>
-                    <small>待审核 {queues.review.total} · 待评价 {queues.scheduled.total}</small></div>
+                <div className={styles.metric}><span>待审核</span>
+                    <strong>{queues.review.total + queues.scheduled.total}</strong></div>
                 <div className={styles.metric}>
-                    <span>待我认定</span><strong>暂无</strong>
-                </div>
-                <div className={styles.metric}>
-                    <span>大作业已报</span>
-                    {assignments.length > 1 ? <label>选择当前发布作业
-                        <select aria-label="选择当前发布的大作业" value={assignmentId}
-                            onChange={event => setAssignmentId(event.target.value)}>
-                            <option value="">请选择</option>
-                            {assignments.map(item => <option key={item.id} value={item.id}>{item.name}</option>)}
-                        </select></label> : currentAssignment && <small>当前大作业：{currentAssignment.name}</small>}
-                    {currentAssignment && summary.studentCount ? <>
-                        <strong>{currentAssignment.submittedCount} / {summary.studentCount}</strong>
-                        <small>已报 {currentAssignment.submittedCount} 人 · 未报 {summary.studentCount - currentAssignment.submittedCount} 人</small>
-                    </> : <strong>暂无</strong>}
+                    <span>待我认定</span>
                 </div>
             </div>
             <div className={styles.workbenchGrid}>
@@ -355,12 +336,12 @@ function Workbench(props: WorkbenchProps) {
                     </Link>}
                 </section>
                 <section className={styles.todoCard} aria-labelledby="workbench-todo-title">
-                    <header className={styles.cardHead}><h2 id="workbench-todo-title">待我处理
+                    <header className={styles.cardHead}><h2 id="workbench-todo-title">待审核
                         <small>{queues.review.total + queues.scheduled.total} 项 · 待审核 {queues.review.total} ·
                             待评价 {queues.scheduled.total}</small>
                     </h2></header>
                     <div className={styles.queueTableWrap}>
-                        <table className={styles.queueTable} aria-label="待我处理">
+                        <table className={styles.queueTable} aria-label="待审核">
                             <thead><tr><th scope="col">大作业</th><th scope="col">日期</th>
                                 <th scope="col">谁</th><th scope="col">状态</th></tr></thead>
                             <tbody>{[
@@ -384,10 +365,6 @@ function Workbench(props: WorkbenchProps) {
                         {!queues.review.items.length && !queues.scheduled.items.length
                             && <p className={styles.queueEmpty}>暂无</p>}
                     </div>
-                    <footer className={styles.queueFooter}>
-                        <Link className={styles.queueAll} href="/ta/review">查看全部待审核</Link>
-                        <Link className={styles.queueAll} href="/ta/homework">查看全部待评价</Link>
-                    </footer>
                 </section>
             </div>
         </>}
@@ -493,7 +470,7 @@ export default function StudentsPanel({ tutorId, attention }: { tutorId: string;
                 {result.unknownCount ? ` · ${result.unknownCount} 名状态待核对` : ''}</small>}
             <div className={styles.actions}>
                 {attention && result && 'studentCount' in result && <>
-                    <a className={styles.shortcut} href="#workbench-todo-title">待我处理</a>
+                    <a className={styles.shortcut} href="#workbench-todo-title">待审核</a>
                     {result.items[0] && <button type="button" onClick={() => setSelected(result.items[0].id)}>
                         看学员详情
                     </button>}
