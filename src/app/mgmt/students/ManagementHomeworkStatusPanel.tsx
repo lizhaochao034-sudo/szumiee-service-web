@@ -156,17 +156,6 @@ export default function ManagementHomeworkStatusPanel({ managerId }: { managerId
             </div>
         </header>
 
-        <div className={styles.filterSummary} role="group" aria-label="当前汇报筛选">
-            {selectedCourse ? <button type="button" aria-label={`清除课程筛选：${selectedCourse.name}`}
-                onClick={() => { setCourseId(null); courseControl.current?.focus(); }}>
-                {selectedCourse.name} <span aria-hidden="true">×</span>
-            </button> : <span>全部课程</span>}
-            {status === 'all' ? <span>全部状态</span>
-                : <button type="button" aria-label={`清除状态筛选：${statusLabels[status]}`}
-                    onClick={() => { setStatus('all'); statusControl.current?.focus(); }}>
-                    {statusLabels[status]} <span aria-hidden="true">×</span>
-                </button>}
-        </div>
         {failed ? <p className={styles.error} role="alert">暂时无法读取汇报情况。</p>
             : !result ? <p className={styles.loading} role="status">正在读取汇报情况…</p>
                 : <>
@@ -176,8 +165,7 @@ export default function ManagementHomeworkStatusPanel({ managerId }: { managerId
                         <div className={styles.columnHead} aria-hidden="true">
                             <span>姓名</span><span>汇报进度</span><span>前置检查</span><span>状态</span>
                         </div>
-                        {!visibleItems.length ? <p className={styles.empty} role="status">暂无</p>
-                            : visibleItems.map(item => {
+                        {visibleItems.map(item => {
                                     const checks = item.prerequisites;
                                     const complete = checks.studyTasksComplete && checks.materialReviewPassed
                                         && checks.presentationPassed;

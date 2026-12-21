@@ -276,9 +276,7 @@ export default function ManagementOverviewPanel({ managerId }: { managerId: stri
                         {attention.unknownCount > 0 && <p className={styles.note}>
                             {attention.unknownCount} 名学员尚无关注状态记录。
                         </p>}
-                        {!attention.items.length
-                            ? <p className={styles.attentionEmpty}>暂无</p>
-                            : <ul className={styles.attentionList}>
+                        {!!attention.items.length && <ul className={styles.attentionList}>
                                 {attention.items.map(item => {
                                     const learningHref = `/mgmt/students/${encodeURIComponent(item.studentId)}/learning`;
                                     const courseSummary = item.studyStatus === '在学'
@@ -358,36 +356,9 @@ export default function ManagementOverviewPanel({ managerId }: { managerId: stri
                                             })}
                                         </tr>;
                                     })}
-                                    {!matrix.students.length && <tr className={styles.emptyRow}>
-                                        <td colSpan={1 + matrixColumns.length + (scaffold ? 2 : 0)} role="status">暂无</td>
-                                    </tr>}
                                 </tbody>
                             </table>
                         </div>
-                    <p className={styles.scope} role="status">
-                        {result.phase ? `${phases.find(item => item.id === result.phase)?.label}课程关联学员` : '全部阶段课程关联学员'}
-                        <span>按学员账号去重 · {matrix?.students.length ?? 0} 人 · {matrix?.courses.length ?? 0} 门课程</span>
-                    </p>
-                    <dl className={styles.metrics}>
-                        <div className={styles.metric} data-state="total">
-                            <dt>学员人数</dt><dd>{result.memberCount}</dd>
-                        </div>
-                        <div className={styles.metric} data-state="completed">
-                            <dt>课程均已完成</dt><dd>{result.statusCounts.completed}</dd>
-                        </div>
-                        <div className={styles.metric} data-state="in-progress">
-                            <dt>阶段进行中</dt><dd>{result.statusCounts.inProgress}</dd>
-                        </div>
-                        <div className={styles.metric} data-state="not-started">
-                            <dt>尚未开始</dt><dd>{result.statusCounts.notStarted}</dd>
-                        </div>
-                        <div className={styles.metric} data-state="unknown">
-                            <dt>待核对</dt><dd>{result.statusCounts.unknown}</dd>
-                        </div>
-                    </dl>
-                    {result.unknownPhaseMemberCount > 0 && <p className={styles.note}>
-                        {result.unknownPhaseMemberCount} 名学员至少有一门课程阶段待核对；已计入全部阶段人数，无法归入单一阶段。
-                    </p>}
                 </>}
         </section>
         </section>
