@@ -132,7 +132,12 @@
 .assistantField { display: grid; min-width: 0; padding-top: 12px; border-top: 1px solid var(--line); }
 .batchColumn { display: grid; gap: 8px; justify-items: start; min-width: 0; }
 .batchColumn .scheduleField { width: 100%; }
-.batchColumn button { padding: 5px 11px; font-size: 12px; }
+.batchButtons { display: flex; flex-wrap: wrap; gap: 8px; }
+.batchButtons button { padding: 5px 11px; font-size: 12px; }
+.batchButtons .deleteBatch:enabled { border-color: #efc4c0; color: #b22121; }
+.batchButtons .deleteBatch:enabled:hover { background: #fff5f4; border-color: #dca39d; }
+:global([data-dark='true']) .batchButtons .deleteBatch:enabled { border-color: #652e2b; color: #ffc4b6; }
+:global([data-dark='true']) .batchButtons .deleteBatch:enabled:hover { background: #351e22; border-color: #8a4d49; }
 .previewCard strong { font-size: 13px; }
 .publishFooter {
     display: flex;

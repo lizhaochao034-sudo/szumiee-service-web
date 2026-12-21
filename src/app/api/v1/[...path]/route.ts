@@ -58,11 +58,14 @@ function isPersonalItem(path: string[]) {
 /** 仅转发本人单条删除，保留查询串中的版本或消息页面账号。 */
 export async function DELETE(request: NextRequest, context: Context) {
   const { path } = await context.params
-  if (!isPersonalItem(path)) return new Response(null, { status: 405 })
+  const batchCatalog = path.length === 4 && path.slice(0, 3).join('/') === 'mgmt/report-batches/catalog' &&
+    !!path[3] && !/[\\/]/.test(path[3]) && !['.', '..'].includes(path[3])
+  if (!isPersonalItem(path) && !batchCatalog) return new Response(null, { status: 405 })
   try {
     return await forward(request, path, 'DELETE')
   } catch {
-    return Response.json({ detail: path[1] === 'messages' ? '消息服务暂不可用' : '个人安排服务暂不可用' },
+    return Response.json({ detail: batchCatalog ? '汇报批次服务暂不可用'
+      : path[1] === 'messages' ? '消息服务暂不可用' : '个人安排服务暂不可用' },
       { status: 503, headers: { 'Cache-Control': 'no-store' } })
   }
 }
@@ -74,6 +77,7 @@ export async function POST(request: NextRequest, context: Context) {
     !/[\\/]/.test(path[2]) && !['.', '..'].includes(path[2]) &&
     ((path[0] === 'ta' && ['review', 'score'].includes(path[3])) || (path[0] === 'me' && path[3] === 'resubmit'))
   const publish = path.length === 2 && path[0] === 'mgmt' && path[1] === 'report-batches'
+  const batchCatalog = path.length === 3 && path.join('/') === 'mgmt/report-batches/catalog'
   const certification = path.length === 3 && path.join('/') === 'me/certification/applications'
   const confirm = path.length === 5 && path.slice(0, 3).join('/') === 'mgmt/certification/applications' &&
     !/[\\/]/.test(path[3]) && !['.', '..'].includes(path[3]) && path[4] === 'confirm'
@@ -85,7 +89,7 @@ export async function POST(request: NextRequest, context: Context) {
     !!path[2] && !/[\\/]/.test(path[2]) && !['.', '..'].includes(path[2])
   const managementReminder = path.length === 4 && path[0] === 'mgmt' && path[1] === 'students' &&
     path[3] === 'reminders' && !!path[2] && !/[\\/]/.test(path[2]) && !['.', '..'].includes(path[2])
-  if (!submission && !publish && !certification && !confirm && !todo && !message && !reminder &&
+  if (!submission && !publish && !batchCatalog && !certification && !confirm && !todo && !message && !reminder &&
     !managementReminder &&
     !['me/uploads/ticket', 'me/homework-submissions', 'me/plans'].includes(path.join('/'))) {
     return new Response(null, { status: 405 })
@@ -96,7 +100,7 @@ export async function POST(request: NextRequest, context: Context) {
   try {
     return await forward(request, path, 'POST')
   } catch {
-    return Response.json({ detail: message || reminder || managementReminder ? '消息服务暂不可用' : todo ? '待办服务暂不可用' : '作业服务暂不可用' },
+    return Response.json({ detail: message || reminder || managementReminder ? '消息服务暂不可用' : todo ? '待办服务暂不可用' : (publish || batchCatalog) ? '汇报服务暂不可用' : '作业服务暂不可用' },
       { status: 503, headers: { 'Cache-Control': 'no-store' } })
   }
 }

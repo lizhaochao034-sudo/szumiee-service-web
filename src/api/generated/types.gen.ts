@@ -646,6 +646,22 @@ export type CreatePlan = {
 };
 
 /**
+ * CreateReportBatch
+ *
+ * 只新增全局唯一的批次名称，不创建虚构的汇报安排。
+ */
+export type CreateReportBatch = {
+    /**
+     * Managerid
+     */
+    managerId: string;
+    /**
+     * Name
+     */
+    name: string;
+};
+
+/**
  * CreateTodo
  */
 export type CreateTodo = {
@@ -732,6 +748,22 @@ export type CurrentApplication = {
      * Submittedat
      */
     submittedAt: string | null;
+};
+
+/**
+ * DeletedReportBatch
+ *
+ * 已删除的应用批次名称回执。
+ */
+export type DeletedReportBatch = {
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Name
+     */
+    name: string;
 };
 
 /**
@@ -2445,6 +2477,22 @@ export type ReportAssignment = {
 };
 
 /**
+ * ReportBatchCatalog
+ *
+ * 当前部长可复用的全部已保存自定义批次。
+ */
+export type ReportBatchCatalog = {
+    /**
+     * Items
+     */
+    items: Array<SavedReportBatch>;
+    /**
+     * Managerid
+     */
+    managerId: string;
+};
+
+/**
  * ReportCandidate
  */
 export type ReportCandidate = {
@@ -2932,6 +2980,26 @@ export type SaveDraft = {
      * 已完成上传的视频键，空值保留原件
      */
     videoKey?: string | null;
+};
+
+/**
+ * SavedReportBatch
+ *
+ * 尚未与已发布安排合并展示的应用保存批次。
+ */
+export type SavedReportBatch = {
+    /**
+     * Createdat
+     */
+    createdAt: string;
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Name
+     */
+    name: string;
 };
 
 /**
@@ -5751,6 +5819,146 @@ export type PublishReportBatchResponses = {
 };
 
 export type PublishReportBatchResponse = PublishReportBatchResponses[keyof PublishReportBatchResponses];
+
+export type ReadReportBatchCatalogData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/v1/mgmt/report-batches/catalog';
+};
+
+export type ReadReportBatchCatalogErrors = {
+    /**
+     * Unauthorized
+     */
+    401: ProgressError;
+    /**
+     * Forbidden
+     */
+    403: ProgressError;
+    /**
+     * Not Found
+     */
+    404: ProgressError;
+    /**
+     * Conflict
+     */
+    409: ProgressError;
+    /**
+     * Unprocessable Content
+     */
+    422: ProgressError;
+    /**
+     * Service Unavailable
+     */
+    503: ProgressError;
+};
+
+export type ReadReportBatchCatalogError = ReadReportBatchCatalogErrors[keyof ReadReportBatchCatalogErrors];
+
+export type ReadReportBatchCatalogResponses = {
+    /**
+     * Successful Response
+     */
+    200: ReportBatchCatalog;
+};
+
+export type ReadReportBatchCatalogResponse = ReadReportBatchCatalogResponses[keyof ReadReportBatchCatalogResponses];
+
+export type CreateReportBatchCatalogEntryData = {
+    body: CreateReportBatch;
+    path?: never;
+    query?: never;
+    url: '/api/v1/mgmt/report-batches/catalog';
+};
+
+export type CreateReportBatchCatalogEntryErrors = {
+    /**
+     * Unauthorized
+     */
+    401: ProgressError;
+    /**
+     * Forbidden
+     */
+    403: ProgressError;
+    /**
+     * Not Found
+     */
+    404: ProgressError;
+    /**
+     * Conflict
+     */
+    409: ProgressError;
+    /**
+     * Unprocessable Content
+     */
+    422: ProgressError;
+    /**
+     * Service Unavailable
+     */
+    503: ProgressError;
+};
+
+export type CreateReportBatchCatalogEntryError = CreateReportBatchCatalogEntryErrors[keyof CreateReportBatchCatalogEntryErrors];
+
+export type CreateReportBatchCatalogEntryResponses = {
+    /**
+     * Successful Response
+     */
+    201: SavedReportBatch;
+};
+
+export type CreateReportBatchCatalogEntryResponse = CreateReportBatchCatalogEntryResponses[keyof CreateReportBatchCatalogEntryResponses];
+
+export type DeleteReportBatchCatalogEntryData = {
+    body?: never;
+    path: {
+        /**
+         * Id
+         */
+        id: string;
+    };
+    query?: never;
+    url: '/api/v1/mgmt/report-batches/catalog/{id}';
+};
+
+export type DeleteReportBatchCatalogEntryErrors = {
+    /**
+     * Unauthorized
+     */
+    401: ProgressError;
+    /**
+     * Forbidden
+     */
+    403: ProgressError;
+    /**
+     * Not Found
+     */
+    404: ProgressError;
+    /**
+     * Conflict
+     */
+    409: ProgressError;
+    /**
+     * Unprocessable Content
+     */
+    422: ProgressError;
+    /**
+     * Service Unavailable
+     */
+    503: ProgressError;
+};
+
+export type DeleteReportBatchCatalogEntryError = DeleteReportBatchCatalogEntryErrors[keyof DeleteReportBatchCatalogEntryErrors];
+
+export type DeleteReportBatchCatalogEntryResponses = {
+    /**
+     * Successful Response
+     */
+    200: DeletedReportBatch;
+};
+
+export type DeleteReportBatchCatalogEntryResponse = DeleteReportBatchCatalogEntryResponses[keyof DeleteReportBatchCatalogEntryResponses];
 
 export type AssignReportAssistantData = {
     body: AssignRequest;
