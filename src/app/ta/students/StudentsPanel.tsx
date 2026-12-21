@@ -271,25 +271,18 @@ function Workbench(props: WorkbenchProps) {
             <p role="alert">工作台数据读取失败，未将异常解释为零。</p>
             <button type="button" onClick={refresh}>重新读取</button>
         </div> : !queues ? <p className={styles.workbenchState} role="status">正在读取工作台数据…</p> : <>
-            <div className={styles.metrics}>
-                <div className={styles.metric}>
-                    <span>我负责的学员</span><strong>{summary.studentCount}</strong>
-                </div>
-                <div className={styles.metric}><span>待审核</span>
-                    <strong>{summary.pendingReviewCount}</strong></div>
-                <div className={styles.metric}>
-                    <span>待评价</span><strong>{summary.pendingEvaluationCount}</strong>
-                </div>
-            </div>
-            <div className={styles.workbenchGrid}>
-                <section className={styles.rosterCard} aria-labelledby="workbench-roster-title">
-                    <header className={styles.cardHead}>
-                        <h2 id="workbench-roster-title">我负责的学员 <small>{roster?.total ?? 0} 人</small></h2>
-                        <FilterMenu label="按课程筛选" value={courseId} onChange={filter}
-                            options={[{ value: '', label: '全部' }, ...courses.map(course =>
-                                ({ value: course.id, label: course.name }))]} />
+            <div className={styles.metricColumns}>
+                <section className={styles.metricColumn} aria-labelledby="workbench-roster-title">
+                    <header className={styles.metricHeading}>
+                        <h3 id="workbench-roster-title">我负责的学员</h3><strong>{summary.studentCount}</strong>
                     </header>
-                    {!!roster?.items.length && <ul className={styles.rosterList}>{roster.items.map(item => {
+                    <div className={styles.metricBody}>
+                        <div className={styles.columnTools}>
+                            <FilterMenu label="按课程筛选" value={courseId} onChange={filter}
+                                options={[{ value: '', label: '全部' }, ...courses.map(course =>
+                                    ({ value: course.id, label: course.name }))]} />
+                        </div>
+                        {!!roster?.items.length && <ul className={styles.rosterList}>{roster.items.map(item => {
                             const courses = courseProgress[item.id] ?? [];
                             const visibleCourses = courses.filter(course =>
                                 ['在学', '已完成', '未开始', '待核对'].includes(course.state));
@@ -319,39 +312,37 @@ function Workbench(props: WorkbenchProps) {
                                 </button>
                             </li>;
                         })}</ul>}
-                    {roster && roster.total > roster.items.length && <Link className={styles.queueAll} href="/ta/students">
-                        查看全部 {roster.total} 人
-                    </Link>}
-                </section>
-                <section className={styles.todoCard} aria-labelledby="workbench-todo-title">
-                    <header className={styles.cardHead}><h2 id="workbench-todo-title">待审核/评价
-                        <small>{queues.review.total + queues.scheduled.total} 项 · 待审核 {queues.review.total} ·
-                            待评价 {queues.scheduled.total}</small>
-                    </h2></header>
-                    <div className={styles.queueTableWrap}>
-                        <table className={styles.queueTable} aria-label="待审核">
-                            <thead><tr><th scope="col">大作业</th><th scope="col">日期</th>
-                                <th scope="col">谁</th><th scope="col">状态</th></tr></thead>
-                            <tbody>{[
-                                ...queues.review.items.map(item => ({ item, status: 'review' as const })),
-                                ...queues.scheduled.items.map(item => ({ item, status: 'scheduled' as const })),
-                            ].map(({ item, status }) => {
-                                const onsite = status === 'scheduled';
-                                const target = onsite ? '/ta/homework' : '/ta/review';
-                                const date = onsite ? item.date ?? item.submittedAt : item.submittedAt;
-                                const label = onsite ? '待评价' : '待审核';
-                                return <tr key={item.submissionId}>
-                                    <td data-label="大作业"><Link href={`${target}?submissionId=${encodeURIComponent(item.submissionId)}`}>
-                                        {item.courseName} · {item.assignmentName}
-                                    </Link></td>
-                                    <td data-label="日期"><time dateTime={date}>{displayTime(date)}</time></td>
-                                    <td data-label="谁">{item.studentName}</td>
-                                    <td data-label="状态"><span className={styles.queueStatus} data-status={status}>{label}</span></td>
-                                </tr>;
-                            })}</tbody>
-                        </table>
+                        {roster && roster.total > roster.items.length && <Link className={styles.queueAll} href="/ta/students">
+                            查看全部 {roster.total} 人
+                        </Link>}
                     </div>
                 </section>
+                {(['review', 'scheduled'] as const).map(kind => {
+                    const onsite = kind === 'scheduled';
+                    const label = onsite ? '待评价' : '待审核';
+                    const queue = queues[kind];
+                    return <section key={kind} className={styles.metricColumn} aria-labelledby={`workbench-${kind}-title`}>
+                        <header className={styles.metricHeading}>
+                            <h3 id={`workbench-${kind}-title`}>{label}</h3>
+                            <strong>{onsite ? summary.pendingEvaluationCount : summary.pendingReviewCount}</strong>
+                        </header>
+                        <div className={styles.metricBody}>
+                            {!!queue.items.length && <ul className={styles.taskList}>{queue.items.map(item => {
+                                const target = onsite ? '/ta/homework' : '/ta/review';
+                                const date = onsite ? item.date ?? item.submittedAt : item.submittedAt;
+                                return <li key={item.submissionId}><Link className={styles.taskLink}
+                                    href={`${target}?submissionId=${encodeURIComponent(item.submissionId)}`}>
+                                    <span className={styles.taskTitle}>{item.courseName} · {item.assignmentName}</span>
+                                    <span className={styles.taskMeta}>
+                                        <time dateTime={date}>{displayTime(date)}</time>
+                                        <span>{item.studentName}</span>
+                                        <span className={styles.queueStatus} data-status={kind}>{label}</span>
+                                    </span>
+                                </Link></li>;
+                            })}</ul>}
+                        </div>
+                    </section>;
+                })}
             </div>
         </>}
     </section>;

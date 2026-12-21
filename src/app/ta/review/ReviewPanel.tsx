@@ -95,8 +95,7 @@ export default function ReviewPanel({ reviewerId, onsite, onCount }: PanelProps)
         <div className={styles.layout}>
             <section className={styles.queue} aria-label={title}>
                 <div className={styles.line}>
-                    <div className={styles.queueTitle}><h2>{title}</h2>
-                        <small>{onsite ? '现场答辩' : '材料审核'}</small></div>
+                    <div className={styles.queueTitle}><h2>{title}</h2></div>
                     <FilterMenu label="按课程筛选" value={filter.courseId} disabled={!queue || writing}
                         onChange={value => refresh('', value)}
                         options={[{ value: '', label: '全部课程' },
@@ -112,9 +111,10 @@ export default function ReviewPanel({ reviewerId, onsite, onCount }: PanelProps)
                             <time>{onsite ? item.date : date.format(new Date(item.submittedAt))}</time>
                             <span>{item.courseName}</span>
                         </button>)}
-                        {!queue.total && <p>{onsite ? '暂无待汇报的学员' : '暂无待审核材料'}</p>}
-                        <p>{onsite ? `共 ${queue.studentCount} 人待现场汇报 · 材料已通过`
-                            : `共 ${queue.studentCount} 人待审核材料`}</p>
+                        {!queue.total ? <p className={styles.queueDash}
+                            aria-label={onsite ? '暂无待汇报的学员' : '暂无待审核材料'}>—</p>
+                            : <p>{onsite ? `共 ${queue.studentCount} 人待现场汇报 · 材料已通过`
+                                : `共 ${queue.studentCount} 人待审核材料`}</p>}
                         {queue.total > pageSize && <div className={styles.line}>
                             <button disabled={writing || filter.page === 1}
                                 onClick={() => refresh('', filter.courseId, filter.page - 1)}>上一页</button>
