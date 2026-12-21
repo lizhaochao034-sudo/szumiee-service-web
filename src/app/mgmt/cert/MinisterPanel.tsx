@@ -91,13 +91,12 @@ export default function MinisterPanel({ managerId }: { managerId: string }) {
         <header className={styles.head}>
             <h2>待我认定 {visibleItems && visibleItems.length > 0 && <small>{students} 人</small>}</h2>
             <div className={styles.actions}>
-                <button disabled={busy} onClick={() => refresh()}>刷新队列</button>
                 <button className={styles.primary} disabled={busy || !selected.length}
                     onClick={() => confirm(selected)}>批量确认</button>
             </div>
         </header>
         {notice && <p role="status">{notice}</p>}
-        {failed ? <p role="alert">暂时无法读取初审队列，请刷新重试。</p>
+        {failed ? <p role="alert">暂时无法读取初审队列，请稍后重新进入页面。</p>
             : !items ? <p role="status">正在读取待初审申请…</p>
             : !visibleItems?.length ? null
             : <div className={styles.tableWrap}>

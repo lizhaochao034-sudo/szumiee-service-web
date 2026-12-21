@@ -25,18 +25,20 @@
 .rows strong { color: #bc264a; font-size: 12px; font-weight: normal; }
 [data-dark='true'] .rows strong { color: #ff9aaf; }
 .overlay {
-    position: fixed; inset: 46px 0 0 228px; background: #16132944; z-index: 1;
-    display: flex; align-items: end; overflow: hidden;
+    position: fixed; inset: 46px 0 0 228px; padding-inline: 26px; background: #16132944; z-index: 1;
+    display: flex; align-items: end; justify-content: center; overflow: hidden;
 }
 .sheet {
-    width: 100%; height: min(66%, 590px); min-height: min(100%, 360px); padding: 16px max(24px, (100% - 900px) / 2);
+    width: 100%; max-width: calc(var(--content) - 52px); height: min(66%, 590px); min-height: min(100%, 360px);
+    padding: 16px max(24px, (100% - 900px) / 2);
     display: flex; flex-direction: column; gap: 14px; background: var(--surface); border-radius: 18px 18px 0 0;
     overflow-y: auto; box-shadow: 0 -12px 40px #16132912;
 }
-.sheet[data-full='true'] { height: 100%; border-radius: 0; }
 .sheet h2 { font-size: 15px; }
-.sheet header button { border: none; color: var(--muted); }
-.sheet header button:first-child { padding: 3px 9px; font-size: 20px; }
+.sheet header .close {
+    margin-left: auto; padding: 5px 13px; border: 1px solid var(--line); border-radius: 8px;
+    background: var(--surface); color: var(--muted); font-size: 12px;
+}
 .slots { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-bottom: auto; }
 .slots span { padding: 28px 0; border: 1px dashed var(--line); border-radius: 12px; text-align: center; color: var(--muted); }
 .flow { flex: 1; min-height: 84px; overflow-y: auto; padding: 8px 0; }
@@ -54,6 +56,7 @@
 }
 /* 公共侧栏切成抽屉时，对话层填满工具栏下方，菜单仍可打开。 */
 @media (max-width: 940px) { .overlay { left: 0; } }
+@media (max-width: 700px) { .overlay { padding-inline: 16px; } }
 @media (max-width: 600px) {
     .history header span { order: 1; width: 100%; }
     .rows button { gap: 6px; padding: 12px 10px; }

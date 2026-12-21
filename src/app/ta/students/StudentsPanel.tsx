@@ -6,7 +6,7 @@ import Link from 'next/link';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { exportTutorStudents, readReviewQueue, readTutorAttention, readTutorStudent, readTutorStudents,
     type ReviewItem, type ReviewQueue, type RosterMember, type StudentRow,
-    type TutorAttention, type TutorStudent, type TutorStudents,
+    type TutorAttention, type TutorStudent, type TutorStudents, type WorkbenchReportRow,
 } from '../../../api/generated';
 import ReminderDialog from './ReminderDialog';
 import FilterMenu from '../FilterMenu';
@@ -72,7 +72,7 @@ function validList(data: TutorStudents | TutorAttention, attention: boolean) {
 function validWorkbenchRoster(data: TutorStudents, tutorId: string, courseId: string, studentCount: number) {
     return data.tutorId === tutorId && data.courseId === (courseId || null)
         && data.total === studentCount && Number.isSafeInteger(data.total) && data.total >= 0
-        && Array.isArray(data.items) && data.items.length <= 6 && data.items.length <= data.total
+        && Array.isArray(data.items) && data.items.length === data.total
         && Array.isArray(data.courses) && data.courses.every(course => course?.id?.trim() && course.name?.trim())
         && new Set(data.items.map(item => item?.id)).size === data.items.length
         && data.items.every(validRow);
@@ -95,7 +95,7 @@ function validQueue(data: ReviewQueue, tutorId: string, status: ReviewItem['stat
     return data.reviewerId === tutorId && Number.isSafeInteger(data.allStudentCount)
         && Number.isSafeInteger(data.studentCount) && Number.isSafeInteger(data.total)
         && data.allStudentCount >= 0 && data.studentCount >= 0 && data.studentCount <= data.allStudentCount
-        && data.total >= 0 && data.items.length <= 3 && data.items.length <= data.total
+        && data.total >= 0 && data.items.length <= data.total
         && Array.isArray(data.courses) && data.courses.every(course => course?.id?.trim() && course.name?.trim())
         && new Set(data.items.map(item => item?.submissionId)).size === data.items.length
         && data.items.every(item => item?.submissionId?.trim() && item.studentId?.trim()
@@ -236,16 +236,29 @@ function Workbench(props: WorkbenchProps) {
         const { signal } = controller;
 
         async function load() {
-        const [rosterResult, reviewResult] = await Promise.all([
-            readTutorStudents({ ...options, signal, query: { courseId: courseId || undefined, page: 1, pageSize: 6 } }),
-            readReviewQueue({ ...options, signal, query: { status: 'review', page: 1, pageSize: 3 } }),
-        ]);
+            const rosterResult = await readTutorStudents({ ...options, signal,
+                query: { courseId: courseId || undefined, page: 1, pageSize: Math.max(1, summary.studentCount) } });
             if (signal.aborted) return;
-            if ([rosterResult, reviewResult].some(({ response }) => !response?.ok)) return setFailed(true);
-            if (!rosterResult.data || !reviewResult.data
+            if (!rosterResult.response?.ok || !rosterResult.data
                 || !validWorkbenchRoster(rosterResult.data, tutorId, courseId, summary.studentCount)
-                || !validQueue(reviewResult.data, tutorId, 'review')
                 || !validList(summary, true)) return setFailed(true);
+            const reviewItems: ReviewItem[] = [];
+            let reviewData: ReviewQueue | undefined;
+            for (let page = 1; ; page++) {
+                const result = await readReviewQueue({ ...options, signal, query: {
+                    status: 'review', courseId: courseId || undefined, page, pageSize: 100,
+                } });
+                if (signal.aborted) return;
+                if (!result.response?.ok || !result.data || !validQueue(result.data, tutorId, 'review')) return setFailed(true);
+                if (reviewData) {
+                    if (result.data.total !== reviewData.total || result.data.studentCount !== reviewData.studentCount
+                        || result.data.allStudentCount !== reviewData.allStudentCount) return setFailed(true);
+                } else reviewData = result.data;
+                reviewItems.push(...result.data.items);
+                if (reviewItems.length >= result.data.total) break;
+                if (!result.data.items.length) return setFailed(true);
+            }
+            if (!reviewData || reviewItems.length !== reviewData.total) return setFailed(true);
             const progressResults = await Promise.all(rosterResult.data.items.map(student => readTutorStudent({
                 ...options, signal, path: { id: student.id }, query: { courseId: courseId || undefined },
             })));
@@ -256,13 +269,17 @@ function Workbench(props: WorkbenchProps) {
                 rosterResult.data!.items[index].id, courseId))) return setFailed(true);
             setRoster(rosterResult.data);
             setCourseProgress(Object.fromEntries(details.map(detail => [detail!.student.id, detail!.courses])));
-            setQueues({ review: reviewResult.data, scheduled: reviewResult.data });
+            setQueues({ review: { ...reviewData, items: reviewItems }, scheduled: reviewData });
         }
 
         void load().catch(() => { if (!signal.aborted) setFailed(true); });
         return () => controller.abort();
     }, [courseId, refresh, summary, tutorId]);
 
+    const courseOptions = [{ value: '', label: '全部' }, ...courses.map(course => ({ value: course.id, label: course.name }))];
+    const filterButton = (label: string) => <span className={styles.metricFilter}>
+        <FilterMenu label={label} triggerLabel="筛选" value={courseId} onChange={filter} options={courseOptions} />
+    </span>;
     return <section className={styles.workbench} aria-label="助教工作台摘要和待办理">
         <h2 className={styles.visuallyHidden}>助教工作台摘要和待办理</h2>
         {failed ? <div className={styles.workbenchState}>
@@ -273,35 +290,26 @@ function Workbench(props: WorkbenchProps) {
                 <section className={styles.metricColumn} aria-labelledby="workbench-roster-title">
                     <header className={styles.metricHeading}>
                         <h3 id="workbench-roster-title">我负责的学员</h3><strong>{summary.studentCount}</strong>
+                        {filterButton('我负责的学员课程筛选')}
                     </header>
-                    <div className={styles.metricBody}>
-                        <div className={styles.columnTools}>
-                            <FilterMenu label="按课程筛选" value={courseId} onChange={filter}
-                                options={[{ value: '', label: '全部' }, ...courses.map(course =>
-                                    ({ value: course.id, label: course.name }))]} />
-                        </div>
+                    {!!roster?.items.length && <div className={styles.metricBody}>
                         {!!roster?.items.length && <ul className={styles.rosterList}>{roster.items.map(item => {
                             const courses = courseProgress[item.id] ?? [];
                             const activeCourses = courses.filter(course => course.state === '在学');
+                            const currentCourses = activeCourses.length ? activeCourses
+                                : courses.filter(course => course.state === '已完成');
 
                             return <li key={item.id}>
                                 <button type="button" className={styles.rosterItem} onClick={() => open(item.id)}>
                                     <span className={styles.rosterIdentity}>
                                         <strong>{item.name}</strong>
                                         <span className={styles.courseTags}>
-                                            {activeCourses.length ? activeCourses.map(course => <span key={course.id}
+                                            {currentCourses.length ? currentCourses.map(course => <span key={course.id}
                                                 className={styles.courseTag} data-state={course.state}>
-                                                {course.name} · {course.state}
+                                                {course.name} · {course.state}{course.state === '在学' ? ` ${course.progressPercent}%` : ''}
                                             </span>) : <small className={styles.noCourses}>暂无在学课程</small>}
                                         </span>
                                     </span>
-                                    {activeCourses.map(course => <span className={styles.studentProgress} key={course.id}>
-                                            <span className={styles.progressTrack} role="img"
-                                                aria-label={`${item.name}${course.name}进度 ${course.progressPercent}%`}>
-                                                <span style={{ width: `${course.progressPercent}%` }} />
-                                            </span>
-                                            <small>{course.progressPercent}%</small>
-                                        </span>)}
                                     <Status value={item.status} />
                                 </button>
                             </li>;
@@ -309,7 +317,7 @@ function Workbench(props: WorkbenchProps) {
                         {roster && roster.total > roster.items.length && <Link className={styles.queueAll} href="/ta/students">
                             查看全部 {roster.total} 人
                         </Link>}
-                    </div>
+                    </div>}
                 </section>
                 {(['review', 'scheduled'] as const).map(kind => {
                     const onsite = kind === 'scheduled';
@@ -319,37 +327,31 @@ function Workbench(props: WorkbenchProps) {
                         <header className={styles.metricHeading}>
                             <h3 id={`workbench-${kind}-title`}>{label}</h3>
                             <strong>{onsite ? summary.pendingEvaluationCount : summary.pendingReviewCount}</strong>
+                            {filterButton(`${label}课程筛选`)}
                         </header>
-                        <div className={styles.metricBody}>
-                            {!onsite && !!queue.length && <ul className={styles.taskList}>{queue.map(item => {
-                                if ('date' in item) return null;
-                                const target = '/ta/review';
+                        {!!queue.length && <div className={styles.metricBody}>
+                            {!onsite && <ul className={styles.taskList}>{queue.map(item => {
                                 const review = item as ReviewItem;
-                                const date = dateFormat.format(new Date(review.submittedAt));
                                 return <li key={item.submissionId}><Link className={styles.taskLink}
-                                    href={`${target}?submissionId=${encodeURIComponent(item.submissionId)}`}>
-                                    <span className={styles.taskTitle}>{item.courseName} · {review.assignmentName}</span>
-                                    <span className={styles.taskMeta}>
-                                        <time dateTime={date}>{date}</time>
-                                        <span>{item.studentName}</span>
-                                        <span className={styles.queueStatus} data-status={kind}>{label}</span>
-                                    </span>
+                                    href={`/ta/review?submissionId=${encodeURIComponent(item.submissionId)}`}
+                                    title={`${review.studentName} · ${review.courseName} · ${review.assignmentName} · 提交于 ${dateFormat.format(new Date(review.submittedAt))}`}>
+                                    <strong>{review.studentName}</strong>
+                                    <span className={styles.taskDetail}>{review.courseName}</span>
+                                    <span className={styles.queueStatus} data-status={kind}>{label}</span>
                                 </Link></li>;
                             })}</ul>}
-                            {onsite && !!queue.length && <ul className={styles.taskList}>{queue.map(item => {
-                                if (!('date' in item)) return null;
+                            {onsite && <ul className={styles.taskList}>{queue.map(item => {
+                                const report = item as WorkbenchReportRow;
                                 return <li key={item.submissionId}>
                                     <Link className={styles.taskLink}
-                                        href={`/ta/homework?submissionId=${encodeURIComponent(item.submissionId)}`}>
-                                        <span className={styles.taskTitle}>{item.courseName}</span>
-                                        <span className={styles.taskMeta}>
-                                            <time dateTime={item.date || undefined}>{reportTime(item.date, item.period)}</time>
-                                            <span>{item.studentName}</span>
-                                            <span className={styles.queueStatus} data-status={kind}>{label}</span>
-                                        </span>
+                                        href={`/ta/homework?submissionId=${encodeURIComponent(item.submissionId)}`}
+                                        title={`${report.studentName} · ${report.courseName} · ${reportTime(report.date, report.period)}`}>
+                                        <strong>{report.studentName}</strong>
+                                        <span className={styles.taskDetail}>{reportTime(report.date, report.period)}</span>
+                                        <span className={styles.queueStatus} data-status={kind}>{label}</span>
                                     </Link></li>;
                             })}</ul>}
-                        </div>
+                        </div>}
                     </section>;
                 })}
             </div>

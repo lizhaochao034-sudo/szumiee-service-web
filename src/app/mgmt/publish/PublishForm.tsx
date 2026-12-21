@@ -6,6 +6,7 @@ import { createReportBatchCatalogEntry, deleteReportBatchCatalogEntry, publishRe
 import styles from './publish.module.css';
 import ReportPeriodPicker from './ReportPeriodPicker';
 import BatchPicker from './BatchPicker';
+import AssistantPicker from './AssistantPicker';
 import type { ReportPeriod } from '../../report-period';
 import { reportTime } from '../../report-period';
 
@@ -41,9 +42,10 @@ function describeBatchHistory(items: PublishedBatch[], saved: SavedReportBatch[]
         if (group) group.push(item);
         else groups.set(item.name, [item]);
     }
-    const published = [...groups.entries()].map(([name, group]) => {
+    const published = [...groups.entries()].map(([name, group], index) => {
         const item = group[0];
-        const base = { key: item.id ?? '', name, date: item.date, period: item.period ?? null, assistant: item.assistant,
+        // 缺编号的历史批次仍需保留独立菜单键，不能与「未选择」的空值碰撞。
+        const base = { key: item.id ?? `legacy:${index}:${name}`, name, date: item.date, period: item.period ?? null, assistant: item.assistant,
             published: true, savedId: null };
         if (!item.id) return { ...base, reusable: false, reason: '历史批次编号缺失' };
         if (group.length > 1) return { ...base, reusable: false, reason: '同名历史批次不唯一' };
@@ -299,20 +301,21 @@ export default function PublishForm({ managerId, assignment, selected, onBusy, o
         </section>
         <section className={styles.assistantCard}>
             <h2>④ 选择评价助教</h2>
-            <select aria-label="评价助教" value={assistantId}
+            <AssistantPicker value={assistantId}
                 disabled={saving || uncertain || !!known || !assistants || assistantFailed}
-                onChange={event => {
-                    setAssistantId(event.target.value);
+                loading={!assistants && !assistantFailed}
+                error={assistantFailed}
+                options={[
+                    { value: '', label: assistantFailed ? '助教名单读取失败' : assistants ? '暂不安排' : '正在读取助教…' },
+                    ...(assistants ?? []).map(person => ({ value: person.id, label: person.name })),
+                    ...(assistantId && !assistants?.some(person => person.id === assistantId)
+                        ? [{ value: assistantId, label: known?.assistant?.name ?? '助教' }] : []),
+                ]}
+                onChange={value => {
+                    setAssistantId(value);
                     setError('');
                     pending.current = null;
-                }}>
-                <option value="">
-                    {assistantFailed ? '助教名单读取失败' : assistants ? '暂不安排' : '正在读取助教…'}
-                </option>
-                {assistants?.map(person => <option key={person.id} value={person.id}>{person.name}</option>)}
-                {assistantId && !assistants?.some(person => person.id === assistantId)
-                    && <option value={assistantId}>{known?.assistant?.name ?? '助教'}</option>}
-            </select>
+                }} />
         </section>
         <section className={styles.previewCard}>
             <h2>⑤ 发布预览</h2>

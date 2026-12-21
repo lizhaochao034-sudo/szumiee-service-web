@@ -467,8 +467,8 @@ export default function Today({ section = 'today', managementStudentId, learning
                     certificates={certificates} retry={() => home()} />
                 : <Dashboard loading={loadingProgress} accountId={identity.id} progress={progress} granted={granted}
                     retry={() => home()} show={showPreview} />}
-            {identity && (!personal || history || roster) && <button className={styles.dock} onClick={() => openChat()}>
-                <span>✦</span>跟 Agent 说点什么…<small>本机预览</small>
+            {identity && <button className={styles.dock} onClick={() => openChat()}>
+                <span>✦</span>跟 Agent 说点什么…
             </button>}
         </main>
         {identity && chat && <ChatSheet key={`${identity.id}:${chat.key}`} id={chat.id} accountId={identity.id}

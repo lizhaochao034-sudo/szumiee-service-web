@@ -12,7 +12,6 @@ type Transcript = { title: string; messages: ChatMessage[]; until: number };
 /** 每次打开独立挂载，迟到响应不能写入另一个会话。 */
 export default function ChatSheet({ accountId, id, close, expire }: Props) {
     const router = useRouter();
-    const [full, setFull] = useState(false);
     const [transcript, setTranscript] = useState<Transcript>();
     const [error, setError] = useState('');
     const [revision, setRevision] = useState(0);
@@ -80,12 +79,10 @@ export default function ChatSheet({ accountId, id, close, expire }: Props) {
     }
 
     return <div className={styles.overlay} onClick={event => { if (event.target === event.currentTarget) close(); }}>
-        <section className={styles.sheet} data-full={full} role="dialog" aria-labelledby="chat-title">
+        <section className={styles.sheet} role="dialog" aria-labelledby="chat-title">
             <header>
-                <button aria-label={full ? '还原高度' : '铺满全屏'} onClick={() => setFull(!full)}>
-                    {full ? '⌄' : '⌃'}</button>
                 <h2 id="chat-title">{transcript?.title ?? (conversation ? '与 Agent 对话' : '选择 Agent')}</h2>
-                <button onClick={close}>⌄ 收起</button>
+                <button className={styles.close} onClick={close}>收起</button>
             </header>
             {!ready ? error ? <p role="alert">{error}<button onClick={() => {
                 setError('');
@@ -98,7 +95,6 @@ export default function ChatSheet({ accountId, id, close, expire }: Props) {
                 </div> : <div className={styles.slots}>
                     <span>预留位置</span><span>预留位置</span><span>预留位置</span><span>＋</span>
                 </div>}
-                <p>本机预览 · 仅输入示例，收起即清除，不发送给模型，不保存。</p>
                 <textarea ref={input} rows={conversation ? 1 : 3} aria-label="对话输入" value={draft}
                     placeholder={conversation ? '继续说…' : '跟 Agent 说点什么…'}
                     onChange={event => setDraft(event.target.value)} onKeyDown={event => {
@@ -106,8 +102,7 @@ export default function ChatSheet({ accountId, id, close, expire }: Props) {
                         event.preventDefault();
                         send();
                     }} />
-                <footer><span><kbd>/</kbd> 唤出技能（预留）</span>
-                    <button className={styles.primary} onClick={send}>发送 →</button></footer>
+                <footer><button className={styles.primary} onClick={send}>发送</button></footer>
             </>}
         </section>
     </div>;
