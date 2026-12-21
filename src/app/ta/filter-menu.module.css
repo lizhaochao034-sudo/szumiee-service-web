@@ -1,0 +1,20 @@
+.wrap { position: relative; display: inline-flex; }
+.wrap .trigger {
+    border: 1px solid var(--line); background: var(--surface); color: var(--text); border-radius: 7px;
+    padding: 5px 13px; font: inherit; font-size: 12px; line-height: 15px; white-space: nowrap; cursor: pointer;
+    transition: background .12s, border-color .12s;
+}
+.wrap .trigger:hover { background: var(--tint); border-color: var(--edge); }
+.wrap .trigger[data-active='true'] { background: #735fe2; border-color: #735fe2; color: #fff; font-weight: 600; }
+.pop {
+    position: absolute; right: 0; top: calc(100% + 6px); z-index: 80; min-width: 186px;
+    display: grid; gap: 1px; padding: 6px; border: 1px solid var(--line); border-radius: 10px;
+    background: var(--surface); box-shadow: 0 12px 34px rgba(18, 14, 44, .18);
+}
+.pop .option {
+    display: flex; align-items: center; width: 100%; padding: 8px 11px; border: 0; border-radius: 7px;
+    background: transparent; color: var(--muted); font: inherit; font-size: 12.5px; text-align: left;
+    white-space: nowrap; cursor: pointer;
+}
+.pop .option:hover { background: var(--tint); color: var(--text); }
+.pop .option[aria-selected='true'] { background: var(--tint); color: var(--accent); font-weight: 700; }

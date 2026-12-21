@@ -10,6 +10,7 @@ import {
 import ReportSteps from '../../learning/ReportSteps';
 import { downloadMaterial } from '../../learning/download-material';
 import ScorePreview from './ScorePreview';
+import FilterMenu from '../FilterMenu';
 import styles from './review.module.css';
 
 const options = { baseUrl: process.env.NEXT_PUBLIC_BASE_PATH ?? '', cache: 'no-store' } as const;
@@ -44,7 +45,6 @@ export default function ReviewPanel({ reviewerId, onsite, onCount }: PanelProps)
     const [notice, setNotice] = useState('');
     const [failed, setFailed] = useState(false);
     const [writing, setWriting] = useState(false);
-    const [filterOpen, setFilterOpen] = useState(false);
     const requestedSubmission = useRef<string | null>(null);
     const active = queue?.items.find(item => item.submissionId === selected);
 
@@ -97,23 +97,14 @@ export default function ReviewPanel({ reviewerId, onsite, onCount }: PanelProps)
                 <div className={styles.line}>
                     <div className={styles.queueTitle}><h2>{title}</h2>
                         <small>{onsite ? '现场答辩' : '材料审核'}</small></div>
-                    <button type="button" aria-expanded={filterOpen} aria-controls="review-course-filter"
-                        disabled={!queue || writing} onClick={() => setFilterOpen(open => !open)}>筛选</button>
+                    <FilterMenu label="按课程筛选" value={filter.courseId} disabled={!queue || writing}
+                        onChange={value => refresh('', value)}
+                        options={[{ value: '', label: '全部课程' },
+                            ...(queue?.courses.map(course => ({ value: course.id, label: course.name })) ?? [])]} />
                 </div>
                 {failed ? <p role="alert">暂时无法读取队列。<button onClick={() => refresh()}>重新读取</button></p>
                     : !queue ? <p role="status">正在读取队列…</p>
                     : <>
-                        {filterOpen && <div className={styles.filterMenu}>
-                            <select id="review-course-filter" aria-label="按课程筛选" value={filter.courseId}
-                                disabled={writing} onChange={event => {
-                                    setFilterOpen(false);
-                                    refresh('', event.target.value);
-                                }}>
-                                <option value="">全部课程</option>
-                                {queue.courses.map(course => <option key={course.id} value={course.id}>
-                                    {course.name}</option>)}
-                            </select>
-                        </div>}
                         {queue.items.map(item => <button key={item.submissionId} className={styles.person}
                             aria-pressed={selected === item.submissionId} disabled={writing}
                             onClick={() => { setSelected(item.submissionId); setNotice(''); }}>
@@ -123,7 +114,7 @@ export default function ReviewPanel({ reviewerId, onsite, onCount }: PanelProps)
                         </button>)}
                         {!queue.total && <p>{onsite ? '暂无待汇报的学员' : '暂无待审核材料'}</p>}
                         <p>{onsite ? `共 ${queue.studentCount} 人待现场汇报 · 材料已通过`
-                            : `共 ${queue.studentCount} 人待审核材料 · ${queue.total} 份申请`}</p>
+                            : `共 ${queue.studentCount} 人待审核材料`}</p>
                         {queue.total > pageSize && <div className={styles.line}>
                             <button disabled={writing || filter.page === 1}
                                 onClick={() => refresh('', filter.courseId, filter.page - 1)}>上一页</button>
@@ -315,12 +306,14 @@ function Application({ item, reviewerId, onRefresh, setWriting }: ApplicationPro
     }
 
     return <section className={styles.detail} aria-label="当次申请">
-        <div className={styles.line}>
-            <h2>{item.studentName} · {item.courseName}大作业</h2>
-            <span className={styles.tag}>{onsite ? '待评价' : '待审核'}</span>
-        </div>
-        <p>{item.assignmentName} · {onsite ? `${item.batchName} · 汇报日期 ${item.date}`
-            : `提交材料于 ${date.format(new Date(item.submittedAt))}`}</p>
+        <header className={styles.head}>
+            <div className={styles.line}>
+                <h2>{item.studentName} · {item.courseName}大作业</h2>
+                <span className={styles.tag}>{onsite ? '待评价' : '待审核'}</span>
+            </div>
+            <p>{item.assignmentName} · {onsite ? `${item.batchName} · 汇报日期 ${item.date}`
+                : `提交材料于 ${date.format(new Date(item.submittedAt))}`}</p>
+        </header>
         {error && <p role="alert">{error}</p>}
         {!detail ? !error && <p role="status">正在读取材料…</p> : <>
             <article className={styles.steps}><h3>汇报流程</h3><ReportSteps step={onsite ? 4 : 2} /></article>
@@ -344,7 +337,7 @@ function Application({ item, reviewerId, onRefresh, setWriting }: ApplicationPro
                     <h3><label htmlFor="review-comment">审核意见</label></h3>
                     <span id="review-comment-hint">通过时选填，不通过时必填</span>
                 </div>
-                <textarea ref={commentInput} id="review-comment" rows={3} maxLength={500} value={comment}
+                <textarea ref={commentInput} id="review-comment" rows={3} maxLength={500} placeholder="（可选）" value={comment}
                     disabled={busy} aria-invalid={commentMissing || undefined}
                     aria-describedby={commentMissing ? 'review-comment-hint review-comment-error' : 'review-comment-hint'}
                     onChange={event => {

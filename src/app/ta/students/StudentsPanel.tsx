@@ -9,6 +9,7 @@ import { exportTutorStudents, readReviewQueue, readTutorAttention, readTutorStud
     type TutorAttention, type TutorStudent, type TutorStudents,
 } from '../../../api/generated';
 import ReminderDialog from './ReminderDialog';
+import FilterMenu from '../FilterMenu';
 import styles from './students.module.css';
 
 const baseUrl = process.env.NEXT_PUBLIC_BASE_PATH ?? '';
@@ -277,22 +278,18 @@ function Workbench(props: WorkbenchProps) {
                 <div className={styles.metric}><span>待审核</span>
                     <strong>{summary.pendingReviewCount}</strong></div>
                 <div className={styles.metric}>
-                    <span>待我认定</span><strong>{summary.pendingRecognitionCount}</strong>
+                    <span>待评价</span><strong>{summary.pendingEvaluationCount}</strong>
                 </div>
             </div>
             <div className={styles.workbenchGrid}>
                 <section className={styles.rosterCard} aria-labelledby="workbench-roster-title">
                     <header className={styles.cardHead}>
                         <h2 id="workbench-roster-title">我负责的学员 <small>{roster?.total ?? 0} 人</small></h2>
-                        <label className={styles.courseFilter}>课程
-                            <select aria-label="按课程筛选" value={courseId} onChange={event => filter(event.target.value)}>
-                                <option value="">全部</option>
-                                {courses.map(course => <option key={course.id} value={course.id}>{course.name}</option>)}
-                            </select>
-                        </label>
+                        <FilterMenu label="按课程筛选" value={courseId} onChange={filter}
+                            options={[{ value: '', label: '全部' }, ...courses.map(course =>
+                                ({ value: course.id, label: course.name }))]} />
                     </header>
-                    {!roster?.items.length ? <p className={styles.rosterEmpty}>暂无</p>
-                        : <ul className={styles.rosterList}>{roster.items.map(item => {
+                    {!!roster?.items.length && <ul className={styles.rosterList}>{roster.items.map(item => {
                             const courses = courseProgress[item.id] ?? [];
                             const visibleCourses = courses.filter(course =>
                                 ['在学', '已完成', '未开始', '待核对'].includes(course.state));
@@ -327,7 +324,7 @@ function Workbench(props: WorkbenchProps) {
                     </Link>}
                 </section>
                 <section className={styles.todoCard} aria-labelledby="workbench-todo-title">
-                    <header className={styles.cardHead}><h2 id="workbench-todo-title">待审核
+                    <header className={styles.cardHead}><h2 id="workbench-todo-title">待审核/评价
                         <small>{queues.review.total + queues.scheduled.total} 项 · 待审核 {queues.review.total} ·
                             待评价 {queues.scheduled.total}</small>
                     </h2></header>
@@ -353,8 +350,6 @@ function Workbench(props: WorkbenchProps) {
                                 </tr>;
                             })}</tbody>
                         </table>
-                        {!queues.review.items.length && !queues.scheduled.items.length
-                            && <p className={styles.queueEmpty}>暂无</p>}
                     </div>
                 </section>
             </div>
@@ -377,7 +372,6 @@ export default function StudentsPanel({ tutorId, attention }: { tutorId: string;
     const [recipient, setRecipient] = useState<RosterMember>();
     const [message, setMessage] = useState('');
     const [exporting, setExporting] = useState(false);
-    const [filterOpen, setFilterOpen] = useState(false);
     const download = useRef<AbortController | null>(null);
 
     const denied = useCallback((status?: number) => {
@@ -422,7 +416,6 @@ export default function StudentsPanel({ tutorId, attention }: { tutorId: string;
     function filter(value: string) {
         setCourseId(value);
         refresh();
-        setFilterOpen(false);
     }
 
     async function exportRows() {
@@ -460,20 +453,12 @@ export default function StudentsPanel({ tutorId, attention }: { tutorId: string;
             {attention && result && 'studentCount' in result && <small>{result.studentCount} 名学员
                 {result.unknownCount ? ` · ${result.unknownCount} 名状态待核对` : ''}</small>}
             <div className={styles.actions}>
-                {attention && result && 'studentCount' in result && <>
-                    <a className={styles.shortcut} href="#workbench-todo-title">待审核</a>
-                    {result.items[0] && <button type="button" onClick={() => setSelected(result.items[0].id)}>
-                        看学员详情
-                    </button>}
-                </>}
-                {!attention && <button type="button" aria-expanded={filterOpen} aria-controls="roster-course-filter"
-                    disabled={!result} onClick={() => setFilterOpen(open => !open)}>筛选</button>}
-                {!attention && filterOpen && <select id="roster-course-filter" aria-label="按课程筛选" value={courseId}
-                    onChange={event => filter(event.target.value)}>
-                    <option value="">全部</option>
-                    {courseId && !current && <option value={courseId}>当前课程</option>}
-                    {result?.courses.map(course => <option key={course.id} value={course.id}>{course.name}</option>)}
-                </select>}
+                {attention && result && 'studentCount' in result && result.items[0] &&
+                    <button type="button" onClick={() => setSelected(result.items[0].id)}>看学员详情</button>}
+                {!attention && <FilterMenu label="按课程筛选" value={courseId} disabled={!result} onChange={filter}
+                    options={[{ value: '', label: '全部' },
+                        ...(courseId && !current ? [{ value: courseId, label: '当前课程' }] : []),
+                        ...(result?.courses.map(course => ({ value: course.id, label: course.name })) ?? [])]} />}
                 {!attention && <button disabled={!result?.total || exporting} onClick={exportRows}>
                     {exporting ? '导出中…' : '导出'}</button>}
             </div>
