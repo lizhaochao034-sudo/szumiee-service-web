@@ -5,9 +5,10 @@ import styles from './filter-menu.module.css';
 
 type Option = { value: string; label: string };
 
-/** 按原型用“筛选”按钮展开课程选项，点击外部或 Escape 收起。 */
-export default function FilterMenu({ options, value, onChange, label, disabled = false }: {
-    options: Option[]; value: string; onChange: (value: string) => void; label: string; disabled?: boolean;
+/** 按原型用按钮展开筛选选项，点击外部或 Escape 收起。 */
+export default function FilterMenu({ options, value, onChange, label, triggerLabel, disabled = false }: {
+    options: Option[]; value: string; onChange: (value: string) => void; label: string;
+    triggerLabel?: string; disabled?: boolean;
 }) {
     const [open, setOpen] = useState(false);
     const root = useRef<HTMLDivElement>(null);
@@ -31,8 +32,9 @@ export default function FilterMenu({ options, value, onChange, label, disabled =
 
     return <div className={styles.wrap} ref={root}>
         <button type="button" className={styles.trigger} data-active={!!value} disabled={disabled}
+            title={triggerLabel && current ? `${label}：${current.label}` : undefined}
             aria-haspopup="listbox" aria-expanded={open} onClick={() => setOpen(visible => !visible)}>
-            筛选{value && current ? ` · ${current.label}` : ''}
+            {triggerLabel ?? `筛选${value && current ? ` · ${current.label}` : ''}`}
         </button>
         {open && <div className={styles.pop} role="listbox" aria-label={label}>
             {options.map(option => <button type="button" role="option" key={option.value}

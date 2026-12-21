@@ -1745,9 +1745,17 @@ export type ManagementMatrixStudent = {
      */
     cells: Array<ManagementMatrixCell>;
     /**
+     * Duties
+     */
+    duties: Array<string>;
+    /**
      * Name
      */
     name: string;
+    /**
+     * Status
+     */
+    status: '正常' | '待核对';
     /**
      * Studentid
      */

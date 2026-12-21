@@ -7,7 +7,7 @@ import styles from './publish.module.css';
 const pageSize = 6;
 
 /** 查看全部已发布安排。翻页与刷新不改变左侧草选的汇报名单。 */
-export default function PublishedList({ managerId }: { managerId: string }) {
+export default function PublishedList({ managerId, notifyCount = 0 }: { managerId: string; notifyCount?: number }) {
     const router = useRouter();
     const [filter, setFilter] = useState({ page: 1 });
     const [data, setData] = useState<PublishedBatches>();
@@ -46,6 +46,7 @@ export default function PublishedList({ managerId }: { managerId: string }) {
     return <section className={styles.published} aria-label="已发布的安排">
         <div className={styles.row}>
             <h2>已发布的安排</h2>
+            {data && <span className={styles.batchCount}>{data.total} 个批次</span>}
             <button onClick={() => load(1)}>刷新安排</button>
         </div>
         {notice && <p role="status">{notice}</p>}
@@ -78,6 +79,10 @@ export default function PublishedList({ managerId }: { managerId: string }) {
             <span>{filter.page} / {Math.ceil(data.total / pageSize)}</span>
             <button disabled={filter.page * pageSize >= data.total} onClick={() => load(filter.page + 1)}>下一页</button>
         </div>}
+        <aside className={styles.notify} aria-live="polite">
+            <strong>将通知 {notifyCount} 人</strong>
+            <p>只通知新增的人；已发过的不重复打扰。</p>
+        </aside>
     </section>;
 }
 

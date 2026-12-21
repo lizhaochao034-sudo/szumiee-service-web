@@ -2,11 +2,12 @@
 'use client';
 
 import { useRouter } from 'next/navigation';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import {
     readManagementHomeworkStatus,
     type ManagementHomeworkStatus,
 } from '../../../api/generated';
+import FilterMenu from '../../ta/FilterMenu';
 import styles from './homework-status.module.css';
 
 type HomeworkStatus = ManagementHomeworkStatus['items'][number]['status'];
@@ -103,8 +104,6 @@ export default function ManagementHomeworkStatusPanel({ managerId }: { managerId
     const [courseId, setCourseId] = useState<CourseFilter>(null);
     const [failed, setFailed] = useState(false);
     const [loading, setLoading] = useState(true);
-    const courseControl = useRef<HTMLSelectElement>(null);
-    const statusControl = useRef<HTMLSelectElement>(null);
 
     useEffect(() => {
         const controller = new AbortController();
@@ -133,43 +132,33 @@ export default function ManagementHomeworkStatusPanel({ managerId }: { managerId
     const visibleItems = useMemo(() => result?.items.filter(item =>
         (courseId === null || item.courseId === courseId)
         && (status === 'all' || item.status === status)) ?? [], [courseId, result, status]);
-    const selectedCourse = result?.courses.find(course => course.id === courseId);
+    const courseOptions = [{ value: '', label: '全部课程' },
+        ...(result?.courses.map(course => ({ value: course.id, label: course.name })) ?? [])];
+    const statusOptions = [{ value: '', label: '全部状态' },
+        ...(Object.keys(statusLabels) as HomeworkStatus[]).map(value =>
+            ({ value, label: statusLabels[value] }))];
 
     return <section className={styles.panel} aria-labelledby="management-homework-title" aria-busy={loading}>
         <header className={styles.header}>
             <h3 id="management-homework-title">③ 大作业汇报情况</h3>
-            {result && <span className={styles.headerCount}>{result.items.length} 份申请</span>}
             <div className={styles.filterControls}>
-                <select ref={courseControl} aria-label="按课程筛选大作业汇报" value={courseId ?? ''}
-                    disabled={!result} data-filtered={selectedCourse !== undefined}
-                    onChange={event => setCourseId(event.currentTarget.value || null)}>
-                    <option value="">全部课程</option>
-                    {result?.courses.map(course => <option key={course.id} value={course.id}>{course.name}</option>)}
-                </select>
-                <select ref={statusControl} aria-label="按汇报状态筛选" value={status}
-                    data-filtered={status !== 'all'}
-                    onChange={event => setStatus(event.currentTarget.value as StatusFilter)}>
-                    <option value="all">全部状态</option>
-                    {(Object.keys(statusLabels) as HomeworkStatus[]).map(value =>
-                        <option key={value} value={value}>{statusLabels[value]}</option>)}
-                </select>
+                <FilterMenu label="课程筛选" triggerLabel="课程筛选" options={courseOptions}
+                    value={courseId ?? ''} disabled={!result}
+                    onChange={value => setCourseId(value || null)} />
+                <FilterMenu label="状态筛选" triggerLabel="状态筛选" options={statusOptions}
+                    value={status === 'all' ? '' : status} disabled={!result}
+                    onChange={value => setStatus((value || 'all') as StatusFilter)} />
             </div>
         </header>
 
         {failed ? <p className={styles.error} role="alert">暂时无法读取汇报情况。</p>
             : !result ? <p className={styles.loading} role="status">正在读取汇报情况…</p>
                 : <>
-                    {!!result.items.length && <p className={styles.scope} role="status">
-                        显示 {visibleItems.length} / {result.items.length} 份申请</p>}
                     <div className={styles.list}>
                         <div className={styles.columnHead} aria-hidden="true">
-                            <span>姓名</span><span>汇报进度</span><span>前置检查</span><span>状态</span>
+                            <span>姓名</span><span>汇报进度</span><span>状态</span>
                         </div>
                         {visibleItems.map(item => {
-                                    const checks = item.prerequisites;
-                                    const complete = checks.studyTasksComplete && checks.materialReviewPassed
-                                        && checks.presentationPassed;
-                                    const checkTitle = `学习任务${checks.studyTasksComplete ? '已完成' : '未完成'}；材料检验${checks.materialReviewPassed ? '已通过' : '未通过'}；现场汇报${checks.presentationPassed ? '已通过' : '未通过'}`;
                                     return <article className={styles.row} key={item.submissionId}>
                                         <strong className={styles.student}>{item.studentName}</strong>
                                         <div className={styles.progress}>
@@ -180,18 +169,15 @@ export default function ManagementHomeworkStatusPanel({ managerId }: { managerId
                                                     const stepState = item.status === 'passed' || step < item.currentStep
                                                         ? 'done' : step === item.currentStep ? 'current' : 'upcoming';
                                                     return <li key={label} data-state={stepState}
+                                                        aria-label={label} title={label}
                                                         aria-current={stepState === 'current' ? 'step' : undefined}>
-                                                        {label}
+                                                        <span aria-hidden="true">{label}</span>
                                                     </li>;
                                                 })}
                                             </ol>
                                             <p className={styles.meta}>
-                                                第 {item.currentStep} 步 · {statusLabels[item.status]} · 汇报日期：{item.reportDate ?? '待排期'}
+                                                {statusLabels[item.status]}{item.reportDate && <> · <time dateTime={item.reportDate}>{item.reportDate}</time></>}
                                             </p>
-                                        </div>
-                                        <div className={styles.precheck} title={checkTitle}>
-                                            <span>前置检查</span>
-                                            <strong data-complete={complete}>{complete ? '已完成' : '未完成'}</strong>
                                         </div>
                                         <span className={styles.badge} data-status={item.status}>
                                             {statusLabels[item.status]}

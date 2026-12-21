@@ -84,39 +84,61 @@ export default function MinisterPanel({ managerId }: { managerId: string }) {
         }
     }
 
-    return <section className={styles.panel} aria-busy={busy}>
-        <div className={styles.bar}>
-            <h2>待我认定 {items && <small>{students} 人 · {items.length} 份申请</small>}</h2>
-            <button disabled={busy} onClick={() => refresh()}>刷新队列</button>
-            <button className={styles.primary} disabled={busy || !selected.length}
-                onClick={() => confirm(selected)}>批量确认（{selected.length}）</button>
-        </div>
+    return <section className={styles.panel} aria-busy={busy} aria-label="部长等级认定初审">
+        <header className={styles.head}>
+            <h2>待我认定 {items && <small>{students} 人</small>}</h2>
+            <div className={styles.actions}>
+                <button disabled={busy} onClick={() => refresh()}>刷新队列</button>
+                <button className={styles.primary} disabled={busy || !selected.length}
+                    onClick={() => confirm(selected)}>批量确认</button>
+            </div>
+        </header>
         {notice && <p role="status">{notice}</p>}
         {failed ? <p role="alert">暂时无法读取初审队列，请刷新重试。</p>
             : !items ? <p role="status">正在读取待初审申请…</p>
             : !items.length ? <p>暂无待初审申请。</p>
-            : <><p>确认后转交后台终审。时间均为上海时间。</p>
-                {items.map(item => <article key={item.id} aria-label={`${item.studentName} ${item.levelName}`}>
-                    <div className={styles.bar}>
-                        <label><input type="checkbox" checked={selected.includes(item.id)}
-                            disabled={busy || !!item.holdReason} onChange={event => setSelected(event.target.checked
-                                ? [...selected, item.id] : selected.filter(id => id !== item.id))} />
-                            {item.studentName} · {item.levelName}</label>
-                        <small>提交于 {time.format(new Date(item.submittedAt))}</small>
-                        <button disabled={busy || !!item.holdReason} onClick={() => confirm([item.id])}>确认</button>
-                    </div>
-                    {item.courses.map(course => <div className={styles.course} key={course.id}>
-                        <strong>{course.name || '课程名称待核对'}</strong>
-                        <span>提交时{course.submittedCompleted ? '已完成' : '待核对'}</span>
-                        <span>当前{course.completed === null ? '待核对' : course.completed ? '已完成' : '未完成'}</span>
-                        <span>{course.reportedAt ? `汇报于 ${time.format(new Date(course.reportedAt))}` : '暂无汇报记录'}</span>
-                    </div>)}
-                    {!!changedCourses(item).length && <p className={styles.change}>
-                        {changedCourses(item).map(course => course.name || course.id).join('、')}已从完成变为未完成。
-                        {!item.holdReason && '可按提交时的记录初审。'}
-                    </p>}
-                    {item.holdReason && <p className={styles.reason}>{item.holdReason}</p>}
-                </article>)}
-            </>}
+            : <div className={styles.tableWrap}>
+                <table className={styles.table}>
+                    <thead>
+                        <tr><th>姓名</th><th>申请等级</th><th>课程</th><th>汇报时间</th><th><span className={styles.srOnly}>操作</span></th></tr>
+                    </thead>
+                    {items.map(item => {
+                        const changed = changedCourses(item);
+                        return <tbody key={item.id} className={styles.itemGroup}
+                            aria-label={`${item.studentName} ${item.levelName}`}>
+                            <tr className={styles.itemRow}>
+                                <td className={styles.nameCell}>
+                                    <label title={`提交于 ${time.format(new Date(item.submittedAt))}`}>
+                                        <input type="checkbox" checked={selected.includes(item.id)}
+                                            aria-label={`选择${item.studentName}的${item.levelName}认定申请`}
+                                            disabled={busy || !!item.holdReason} onChange={event => setSelected(event.target.checked
+                                                ? [...selected, item.id] : selected.filter(id => id !== item.id))} />
+                                        <span>{item.studentName}</span>
+                                    </label>
+                                </td>
+                                <td>{item.levelName}</td>
+                                <td>{item.courses.map(course => <span className={styles.cellLine} key={course.id}>
+                                    {course.name ?? ''}</span>)}</td>
+                                <td>{item.courses.map(course => <span className={styles.cellLine} key={course.id}>
+                                    {course.reportedAt ? time.format(new Date(course.reportedAt)) : ''}</span>)}</td>
+                                <td className={styles.actionCell}>
+                                    <button className={styles.confirmButton} disabled={busy || !!item.holdReason}
+                                        title={item.holdReason ?? undefined}
+                                        onClick={() => confirm([item.id])}>确认</button>
+                                </td>
+                            </tr>
+                            {(item.holdReason || changed.length > 0) && <tr className={styles.detailRow}>
+                                <td colSpan={5}>
+                                    {changed.length > 0 && <p className={styles.change}>
+                                        {changed.map(course => course.name || course.id).join('、')}已从完成变为未完成。
+                                        {!item.holdReason && '可按提交时的记录初审。'}
+                                    </p>}
+                                    {item.holdReason && <p className={styles.reason}>{item.holdReason}</p>}
+                                </td>
+                            </tr>}
+                        </tbody>;
+                    })}
+                </table>
+            </div>}
     </section>;
 }

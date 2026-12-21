@@ -1,33 +1,90 @@
 .panel {
-    padding: 18px 22px;
+    width: 100%;
+    max-width: 1080px;
+    min-width: 0;
+    margin-inline: auto;
+    padding: 15px 0 4px;
+    color: var(--text);
     background: var(--surface);
-    border-radius: 12px;
     border: 1px solid var(--line);
+    border-radius: 12px;
+    box-shadow: 0 1px 3px #1c1b240f;
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     gap: 12px;
 }
-.panel h2 { font-size: 15px; margin-right: auto; }
-.bar { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
-.panel small, .panel p, .course span { font-weight: 400; font-size: 12px; color: var(--muted); }
-.panel small { margin-left: 4px; }
-.panel .primary:enabled { background: var(--accent); color: var(--surface); }
-.panel article { padding-top: 14px; border-top: 1px solid var(--line); }
-.panel label { display: flex; gap: 8px; align-items: center; font-weight: 600; color: var(--accent); }
-.panel input { accent-color: var(--accent); width: 16px; height: 16px; }
-.panel article button { margin-left: auto; }
-.course {
-    margin: 10px 0 0 24px;
-    display: grid;
-    gap: 6px;
-    grid-template-columns: 1.4fr 1fr 1fr 1.7fr;
+
+.head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 12px;
+    min-width: 0;
+    padding-inline: 18px;
 }
-.panel .reason { padding: 8px 12px; border-radius: 8px; margin-top: 10px; background: var(--tint); }
-.panel .change { padding: 8px 12px; border-radius: 8px; margin-top: 10px; color: #744508; background: #fff2d9; }
-@media (max-width: 900px) {
-    .panel { padding: 14px; }
-    .panel h2 { width: 100%; }
-    .course { grid-template-columns: repeat(2, minmax(0, 1fr)); margin-left: 0; }
-    .course strong { grid-column: 1 / -1; }
-    .course span:last-child { grid-column: 1 / -1; }
+
+.head h2 {
+    display: flex;
+    align-items: baseline;
+    gap: 6px;
+    margin: 0 auto 0 0;
+    font-size: 13.5px;
+    font-weight: 700;
+    line-height: 1.5;
+}
+.head small { color: var(--muted); font-size: 12px; font-weight: 400; }
+.actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-left: auto; }
+.actions button { padding: 5px 12px; font-size: 12px; }
+.panel .primary, .panel .confirmButton {
+    border-color: var(--accent);
+    background: var(--accent);
+    color: var(--surface);
+}
+.panel .primary { font-weight: 600; }
+.panel :is(.primary, .confirmButton):disabled { color: var(--surface); opacity: .5; cursor: not-allowed; }
+
+.panel > p { margin: 0; padding: 0 18px 10px; color: var(--muted); font-size: 12.5px; line-height: 1.55; }
+.panel > p[role='alert'] { color: var(--status-danger-text); }
+.panel > p[role='status'] { color: var(--accent); }
+
+.tableWrap { min-width: 0; overflow-x: auto; }
+.table { width: 100%; min-width: 560px; border-collapse: collapse; font-size: 13px; }
+.table th {
+    padding: 9px 12px;
+    border-bottom: 1px solid var(--line);
+    color: var(--muted);
+    font-size: 11.5px;
+    font-weight: 600;
+    text-align: left;
+    white-space: nowrap;
+}
+.table th:first-child, .itemRow td:first-child { padding-inline-start: 18px; }
+.table th:last-child, .itemRow td:last-child { padding-inline-end: 18px; }
+.table th:last-child { text-align: right; }
+.itemGroup + .itemGroup .itemRow td { border-top: 1px solid var(--line); }
+.itemRow td { padding: 11px 12px; vertical-align: middle; }
+.nameCell { font-weight: 600; white-space: nowrap; }
+.nameCell label { display: inline-flex; align-items: center; gap: 8px; color: var(--accent); font-weight: 600; cursor: pointer; }
+.nameCell label:has(input:disabled) { cursor: default; }
+.nameCell input { width: 15px; height: 15px; margin: 0; accent-color: var(--accent); }
+.cellLine { display: block; }
+.actionCell { text-align: right; white-space: nowrap; }
+.confirmButton { min-width: 54px; padding: 5px 12px; border-radius: 7px; font-size: 12px; font-weight: 600; }
+.detailRow td { padding: 0 18px 11px; }
+.detailRow p { margin: 0; padding: 8px 12px; border-radius: 8px; font-size: 12px; line-height: 1.55; }
+.detailRow .reason { background: var(--tint); color: var(--muted); }
+.detailRow .change { background: #fff2d9; color: #744508; }
+.detailRow :is(.change, .reason) + :is(.change, .reason) { margin-top: 6px; }
+.srOnly {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+}
+
+@media (max-width: 480px) {
+    .head { align-items: flex-start; }
+    .actions { width: 100%; justify-content: flex-end; }
 }

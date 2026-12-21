@@ -158,7 +158,8 @@
 .attentionList li[data-status='偏慢'] .attentionStatus { background: #fff0db; color: #8d5800; }
 :global([data-dark='true']) .attentionList li[data-status='停滞'] .attentionStatus { background: #41110f; color: #ffc4b6; }
 :global([data-dark='true']) .attentionList li[data-status='偏慢'] .attentionStatus { background: #351e00; color: #ffc979; }
-.attentionList time { color: var(--muted); font-size: 12px; text-align: end; }
+.attentionUpdated { color: var(--muted); font-size: 12px; text-align: end; white-space: nowrap; }
+.attentionUpdated time { font-variant-numeric: tabular-nums; }
 .attentionRemind {
     min-height: 32px;
     padding: 5px 10px;
@@ -270,11 +271,34 @@
 .matrix tr:last-child th, .matrix tr:last-child td { border-bottom: 0; }
 .matrix th:last-child, .matrix td:last-child { border-inline-end: 0; }
 .matrix td[data-state='completed'] { color: #18794e; font-weight: 600; }
-.matrix td[data-state='inProgress'] { color: #2368a2; font-weight: 600; }
+.matrix td[data-state='inProgress'] { color: var(--accent); font-weight: 700; }
 .matrix td[data-state='notStarted'] { color: var(--muted); }
 .matrix td[data-state='unknown'] { color: #a7650b; font-weight: 600; }
 .matrix td[data-state='notEnrolled'] { color: var(--subtle); }
 .matrix .emptyRow td { padding-block: 26px; color: var(--muted); text-align: center; }
+.matrix .matrixStatusCell { text-align: left; }
+.matrixStatus {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 42px;
+    padding: 2px 9px;
+    border-radius: 999px;
+    background: var(--tint);
+    color: var(--text);
+    font-size: 11px;
+    font-weight: 650;
+    line-height: 1.5;
+}
+.matrixStatus[data-status='更快'] { background: #e9f2fb; color: #245e91; }
+.matrixStatus[data-status='偏慢'] { background: #fff0db; color: #8d5800; }
+.matrixStatus[data-status='停滞'] { background: #ffedeb; color: #b22121; }
+.matrixStatus[data-status='待核对'] { background: #f3f1f8; color: var(--muted); }
+:global([data-dark='true']) .matrixStatus[data-status='更快'] { background: #102b42; color: #a8d6ff; }
+:global([data-dark='true']) .matrixStatus[data-status='偏慢'] { background: #351e00; color: #ffc979; }
+:global([data-dark='true']) .matrixStatus[data-status='停滞'] { background: #41110f; color: #ffc4b6; }
+:global([data-dark='true']) .matrixStatus[data-status='待核对'] { background: #292433; color: var(--muted); }
+.matrix .dutyCell { min-width: 92px; max-width: 190px; text-align: left; color: var(--muted); white-space: normal; overflow-wrap: anywhere; }
 
 @media (max-width: 760px) {
     .metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -298,6 +322,6 @@
     .attentionName { grid-column: 1; grid-row: 1; }
     .attentionStatus { grid-column: 2; grid-row: 1; }
     .attentionCourses { grid-column: 1 / -1; grid-row: 2; }
-    .attentionList time { grid-column: 1; grid-row: 3; text-align: start; }
+    .attentionUpdated { grid-column: 1; grid-row: 3; text-align: start; }
     .attentionRemind { grid-column: 2; grid-row: 3; }
 }

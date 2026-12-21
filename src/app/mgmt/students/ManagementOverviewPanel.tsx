@@ -50,6 +50,7 @@ const matrixStateSymbols: Partial<Record<keyof typeof matrixStateLabels, string>
     inProgress: '●',
     notStarted: '○',
 };
+const matrixStatuses = new Set(['正常', '偏慢', '更快', '停滞', '待核对']);
 const supportedPhases = new Set<Phase>(['basic', 'mid', 'high', 'top']);
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -106,7 +107,7 @@ function validAttention(data: unknown, managerId: string): data is ManagementAtt
 }
 
 function formatAttentionTime(value: string | null) {
-    if (value === null) return '最后更新时间待核对';
+    if (value === null) return '待核对';
     return new Intl.DateTimeFormat('zh-CN', {
         timeZone: 'Asia/Shanghai', year: 'numeric', month: '2-digit', day: '2-digit',
         hour: '2-digit', minute: '2-digit', hourCycle: 'h23',
@@ -133,6 +134,10 @@ function validMatrix(data: unknown, phase: Phase | null): data is ManagementStud
         if (!isRecord(student)
             || typeof student.studentId !== 'string' || !student.studentId.trim()
             || typeof student.name !== 'string' || !student.name.trim()
+            || typeof student.status !== 'string' || !matrixStatuses.has(student.status)
+            || !Array.isArray(student.duties) || !student.duties.length
+            || !student.duties.every((duty: unknown) => typeof duty === 'string' && duty.trim())
+            || new Set(student.duties).size !== student.duties.length
             || !Array.isArray(student.cells)
             || studentIds.has(student.studentId)) return false;
         studentIds.add(student.studentId);
@@ -273,9 +278,6 @@ export default function ManagementOverviewPanel({ managerId }: { managerId: stri
                 : attentionLoading || !attention
                     ? <p className={styles.loading} role="status">正在读取关注名单…</p>
                     : <>
-                        {attention.unknownCount > 0 && <p className={styles.note}>
-                            {attention.unknownCount} 名学员尚无关注状态记录。
-                        </p>}
                         {!!attention.items.length && <ul className={styles.attentionList}>
                                 {attention.items.map(item => {
                                     const learningHref = `/mgmt/students/${encodeURIComponent(item.studentId)}/learning`;
@@ -293,9 +295,11 @@ export default function ManagementOverviewPanel({ managerId }: { managerId: stri
                                             {courseSummary}
                                         </p>
                                         <span className={styles.attentionStatus}>{item.status}</span>
-                                        <time dateTime={item.updatedAt ?? undefined}>
-                                            {formatAttentionTime(item.updatedAt)}
-                                        </time>
+                                        <span className={styles.attentionUpdated}>
+                                            最后更新 <time dateTime={item.updatedAt ?? undefined}>
+                                                {formatAttentionTime(item.updatedAt)}
+                                            </time>
+                                        </span>
                                         <button type="button" className={styles.attentionRemind}
                                             aria-label={`提醒${item.studentName}`}
                                             disabled={remindedStudentIds.includes(item.studentId)}
@@ -327,7 +331,7 @@ export default function ManagementOverviewPanel({ managerId }: { managerId: stri
                                     <tr>
                                         <th scope="col">姓名</th>
                                         {matrixColumns.map(course => <th scope="col" key={course.id}>{course.name}</th>)}
-                                        {scaffold && <><th scope="col">状态</th><th scope="col">担任职务</th></>}
+                                        <th scope="col">状态</th><th scope="col">担任职务</th>
                                     </tr>
                                 </thead>
                                 <tbody>
@@ -349,11 +353,15 @@ export default function ManagementOverviewPanel({ managerId }: { managerId: stri
                                             {matrix.courses.map(course => {
                                                 const cell = matrixCell(student, course.id);
                                                 const label = cell ? matrixStateLabels[cell.state] : '未关联';
-                                                const symbol = cell ? matrixStateSymbols[cell.state] : undefined;
+                                                const symbol = cell ? matrixStateSymbols[cell.state] : '○';
                                                 return <td key={course.id} data-state={cell?.state ?? 'notEnrolled'} aria-label={`${course.name}：${label}`}>
                                                     {symbol ? <span aria-hidden="true">{symbol}</span> : label}
                                                 </td>;
                                             })}
+                                            <td className={styles.matrixStatusCell}>
+                                                <span className={styles.matrixStatus} data-status={student.status}>{student.status}</span>
+                                            </td>
+                                            <td className={styles.dutyCell}>{student.duties.join('、')}</td>
                                         </tr>;
                                     })}
                                 </tbody>

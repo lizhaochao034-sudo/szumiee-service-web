@@ -96,9 +96,9 @@ export default function PublishForm({ managerId, assignment, selected, onBusy, o
     }
 
     return <>
-        <section>
+        <section className={styles.dateCard}>
             <h2>③ 选择汇报日期</h2>
-            <div className={styles.row}>
+            <div className={styles.fieldRow}>
                 <label>日期 <input type="date" value={date} disabled={saving || !!known || uncertain}
                     onChange={event => setDate(event.target.value)} /></label>
                 <label>批次 <select value={batchName} disabled={saving || uncertain || !existing}
@@ -125,19 +125,20 @@ export default function PublishForm({ managerId, assignment, selected, onBusy, o
                 </form>
             </dialog>
         </section>
-        <section>
+        <section className={styles.previewCard}>
             <h2>④ 发布预览</h2>
-            <strong>{assignment.name} · {batchName || '未选批次'} · {date || '未选日期'}</strong>
-            <p>具体上下午以群内通知为准，名单由培训部确认。</p>
+            <strong>{assignment.name} · {batchName || '未选批次'}</strong>
+            <p>{date || '未选日期'} · 具体上下午以群内通知为准，名单由培训部确认。</p>
             <p>{selected.map(item => item.studentName).join('、') || '请先选择汇报学员'}</p>
             {error && <p role="alert">{error}</p>}
-            <div className={styles.row}>
-                <button disabled={saving} onClick={onCancel}>取消</button>
-                <button className={styles.confirm} onClick={publish}
-                    disabled={saving || !selected.length || !batchName || !date}>
-                    {saving ? '正在核对发布结果…' : uncertain ? '使用原请求重试' : `⑤ 确认发布 · 通知 ${selected.length} 人`}
-                </button>
-            </div>
         </section>
+        <footer className={styles.publishFooter}>
+            <span>学员将在「消息」里收到通知</span>
+            <button disabled={saving} onClick={onCancel}>取消</button>
+            <button className={styles.confirm} onClick={publish}
+                disabled={saving || !selected.length || !batchName || !date}>
+                {saving ? '正在核对发布结果…' : uncertain ? '使用原请求重试' : `⑤ 确认发布 · 通知 ${selected.length} 人`}
+            </button>
+        </footer>
     </>;
 }
