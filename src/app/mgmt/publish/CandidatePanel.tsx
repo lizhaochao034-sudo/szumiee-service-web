@@ -113,7 +113,7 @@ export default function CandidatePanel({ managerId, onCancel }: { managerId: str
                     setRevision(value => value + 1);
                     refresh(active.id);
                 }} />}
-            <PublishedList key={revision} managerId={managerId} notifyCount={selected.length} />
+            <PublishedList key={revision} managerId={managerId} notifyCount={selected.length} onNotice={setNotice} />
         </div>
     </div>;
 }

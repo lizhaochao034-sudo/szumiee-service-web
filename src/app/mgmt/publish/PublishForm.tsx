@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { publishReportBatch, readPublishedBatches, type PublishedBatch, type PublishRequest,
-    type ReportAssignment, type ReportCandidate } from '../../../api/generated';
+import { publishReportBatch, readPublishedBatches, readReportAssistants, type BatchAssistant, type PublishedBatch,
+    type PublishRequest, type ReportAssignment, type ReportCandidate } from '../../../api/generated';
 import styles from './publish.module.css';
 
 const options = { baseUrl: process.env.NEXT_PUBLIC_BASE_PATH ?? '', cache: 'no-store' } as const;
@@ -20,6 +20,7 @@ type BatchHistoryChoice = {
     date: string;
     reusable: boolean;
     reason: string;
+    assistant: BatchAssistant | null;
 };
 
 /** 汇总全部历史批次名称；同名记录不唯一或归属不符时只展示，不交给发布请求复用。 */
@@ -32,12 +33,13 @@ function describeBatchHistory(items: PublishedBatch[], assignmentId: string): Ba
     }
     return [...groups.entries()].map(([name, group]) => {
         const item = group[0];
-        if (!item.id) return { name, date: item.date, reusable: false, reason: '历史批次编号缺失' };
-        if (group.length > 1) return { name, date: item.date, reusable: false, reason: '同名历史批次不唯一' };
+        const base = { name, date: item.date, assistant: item.assistant };
+        if (!item.id) return { ...base, reusable: false, reason: '历史批次编号缺失' };
+        if (group.length > 1) return { ...base, reusable: false, reason: '同名历史批次不唯一' };
         if (item.assignmentId !== assignmentId) {
-            return { name, date: item.date, reusable: false, reason: '属于其他作业' };
+            return { ...base, reusable: false, reason: '属于其他作业' };
         }
-        return { name, date: item.date, reusable: true, reason: '' };
+        return { ...base, reusable: true, reason: '' };
     });
 }
 
@@ -54,12 +56,17 @@ export default function PublishForm({ managerId, assignment, selected, onBusy, o
     const [newName, setNewName] = useState('');
     const [newError, setNewError] = useState('');
     const [uncertain, setUncertain] = useState(false);
+    const [assistants, setAssistants] = useState<BatchAssistant[]>();
+    const [assistantId, setAssistantId] = useState('');
+    const [assistantFailed, setAssistantFailed] = useState(false);
     const historyChoices = history ? describeBatchHistory(history, assignment.id) : undefined;
     const matchedHistory = historyChoices?.find(choice => choice.name === batchName);
     const known = matchedHistory?.reusable ? matchedHistory : undefined;
     const historyConflict = matchedHistory && !matchedHistory.reusable ? matchedHistory : undefined;
-    const hasAnyChoice = Boolean(batchName || date || selected.length);
+    const hasAnyChoice = Boolean(batchName || date || selected.length || assistantId);
     const previewCourse = hasAnyChoice ? assignment.courseName : '课程';
+    const selectedAssistant = known?.assistant ?? assistants?.find(item => item.id === assistantId) ?? null;
+    const previewAssistant = selectedAssistant?.name ?? (hasAnyChoice ? '未安排助教' : '助教');
 
     useEffect(() => {
         const controller = new AbortController();
@@ -84,11 +91,30 @@ export default function PublishForm({ managerId, assignment, selected, onBusy, o
         return () => controller.abort();
     }, [assignment.id, managerId, router]);
 
+    useEffect(() => {
+        const controller = new AbortController();
+        async function readAssistants() {
+            const result = await readReportAssistants({ ...options, signal: controller.signal });
+            if (controller.signal.aborted) return;
+            if (result.response?.status === 401) return router.replace('/login');
+            if (result.response?.status === 403 || (result.data && result.data.managerId !== managerId)) {
+                return router.replace('/today');
+            }
+            if (!result.data) throw new Error();
+            setAssistants(result.data.items);
+        }
+        void readAssistants().catch(() => { if (!controller.signal.aborted) setAssistantFailed(true); });
+        return () => controller.abort();
+    }, [managerId, router]);
+
     function choose(name: string) {
         const match = historyChoices?.find(choice => choice.name === name);
         if (match && !match.reusable) return;
         setBatchName(name);
-        if (match) setDate(match.date);
+        if (match) {
+            setDate(match.date);
+            setAssistantId(match.assistant?.id ?? '');
+        }
         setError('');
         pending.current = null;
     }
@@ -96,6 +122,7 @@ export default function PublishForm({ managerId, assignment, selected, onBusy, o
     async function publish() {
         if (saving || !date || !batchName || !selected.length) return;
         const body = pending.current ?? { assignmentId: assignment.id, managerId, date, batchName,
+            assistantId: assistantId || null,
             submissionIds: selected.map(item => item.submissionId), idempotencyKey: crypto.randomUUID() };
         pending.current = body;
         setSaving(true);
@@ -157,6 +184,24 @@ export default function PublishForm({ managerId, assignment, selected, onBusy, o
                     }}>＋ 新建批次</button>
                 </div>
             </div>
+            <div className={styles.assistantField}>
+                <label className={styles.scheduleField}>
+                    <span>助教</span>
+                    <select value={assistantId} disabled={saving || uncertain || !!known || !assistants || assistantFailed}
+                        onChange={event => {
+                            setAssistantId(event.target.value);
+                            setError('');
+                            pending.current = null;
+                        }}>
+                        <option value="">
+                            {assistantFailed ? '助教名单读取失败' : assistants ? '暂不安排' : '正在读取助教…'}
+                        </option>
+                        {assistants?.map(person => <option key={person.id} value={person.id}>{person.name}</option>)}
+                        {assistantId && !assistants?.some(person => person.id === assistantId)
+                            && <option value={assistantId}>{known?.assistant?.name ?? '助教'}</option>}
+                    </select>
+                </label>
+            </div>
             <dialog ref={dialog} className={styles.modal} aria-label="新建汇报批次">
                 <form method="dialog" onSubmit={event => {
                     event.preventDefault();
@@ -184,7 +229,7 @@ export default function PublishForm({ managerId, assignment, selected, onBusy, o
         </section>
         <section className={styles.previewCard}>
             <h2>④ 发布预览</h2>
-            <strong>{previewCourse} · {batchName || '批次'}</strong>
+            <strong>{previewCourse} · {batchName || '批次'} · {previewAssistant}</strong>
             <p>{date || '日期'} · 具体上下午以群内通知为准，名单由培训部确认。</p>
             <p>{selected.map(item => item.studentName).join('、') || '学员'}</p>
             {error && <p role="alert">{error}</p>}
@@ -193,7 +238,7 @@ export default function PublishForm({ managerId, assignment, selected, onBusy, o
             <button disabled={saving} onClick={onCancel}>取消</button>
             <button className={styles.confirm} onClick={publish}
                 disabled={saving || !selected.length || !batchName || !date || !!historyConflict}>
-                {saving ? '正在核对发布结果…' : uncertain ? '使用原请求重试' : '⑤ 确认发布'}
+                {saving ? '正在核对发布结果…' : uncertain ? '使用原请求重试' : '确认发布'}
             </button>
         </footer>
     </>;

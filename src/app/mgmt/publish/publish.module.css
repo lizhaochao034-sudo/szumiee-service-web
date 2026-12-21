@@ -129,6 +129,7 @@
 .scheduleField { display: grid; gap: 6px; min-width: 0; }
 .columns .scheduleField > span { display: block; color: var(--muted); font-size: 12px; line-height: 1.3; }
 .scheduleField input, .scheduleField select { width: 100%; }
+.assistantField { display: grid; min-width: 0; padding-top: 12px; border-top: 1px solid var(--line); }
 .batchColumn { display: grid; gap: 8px; justify-items: start; min-width: 0; }
 .batchColumn .scheduleField { width: 100%; }
 .batchColumn button { padding: 5px 11px; font-size: 12px; }

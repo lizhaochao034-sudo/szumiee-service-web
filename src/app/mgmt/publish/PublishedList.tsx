@@ -7,13 +7,14 @@ import styles from './publish.module.css';
 const pageSize = 6;
 
 /** 查看全部已发布安排。翻页与刷新不改变左侧草选的汇报名单。 */
-export default function PublishedList({ managerId, notifyCount = 0 }: { managerId: string; notifyCount?: number }) {
+export default function PublishedList({ managerId, notifyCount = 0, onNotice }: {
+    managerId: string; notifyCount?: number; onNotice: (message: string) => void;
+}) {
     const router = useRouter();
     const [filter, setFilter] = useState({ page: 1 });
     const [data, setData] = useState<PublishedBatches>();
     const [failed, setFailed] = useState(false);
     const [changing, setChanging] = useState<{ item: PublishedBatch; mode: 'date' | 'assistant' }>();
-    const [notice, setNotice] = useState('');
     const ChangeDialog = changing?.mode === 'date' ? DateDialog : AssistantDialog;
 
     function load(page: number) {
@@ -49,9 +50,8 @@ export default function PublishedList({ managerId, notifyCount = 0 }: { managerI
                 <h2>已发布的安排</h2>
                 {data && <span className={styles.batchCount}>{data.total} 个批次</span>}
             </div>
-            {notice && <p role="status" className={styles.publishedNotice}>{notice}</p>}
             {changing && <ChangeDialog item={changing.item} managerId={managerId} close={() => setChanging(undefined)}
-                refresh={message => { setNotice(message); load(filter.page); }} />}
+                refresh={message => { onNotice(message); load(filter.page); }} />}
             {failed ? <p role="alert" className={styles.publishedNotice}>暂时无法读取已发布安排，请刷新页面重试。</p>
                 : !data ? <p role="status" className={styles.publishedNotice}>正在读取安排…</p>
                 : !data.total ? <p className={styles.publishedNotice}>暂无已发布的安排</p>
@@ -67,10 +67,10 @@ export default function PublishedList({ managerId, notifyCount = 0 }: { managerI
                         <div className={styles.batchActions}>
                             <button disabled={!item.id}
                                 title={!item.id ? '旧批次缺少编号，暂不可改期' : undefined}
-                                onClick={() => { setNotice(''); setChanging({ item, mode: 'date' }); }}>改期</button>
+                                onClick={() => { onNotice(''); setChanging({ item, mode: 'date' }); }}>改期</button>
                             <button disabled={!item.id}
                                 title={!item.id ? '旧批次缺少编号，暂不可安排助教' : undefined}
-                                onClick={() => { setNotice(''); setChanging({ item, mode: 'assistant' }); }}>
+                                onClick={() => { onNotice(''); setChanging({ item, mode: 'assistant' }); }}>
                                 {item.assistant ? '更换助教' : '安排助教'}
                             </button>
                         </div>
