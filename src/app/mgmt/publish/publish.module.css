@@ -6,6 +6,7 @@
     grid-template-areas:
         "work rail"
         "date rail"
+        "assistant rail"
         "preview rail"
         "footer footer";
     gap: 14px 16px;
@@ -14,6 +15,7 @@
 }
 .workflow { grid-area: work; display: grid; gap: 12px; min-width: 0; }
 .dateCard { grid-area: date; }
+.assistantCard { grid-area: assistant; }
 .previewCard { grid-area: preview; }
 .publishFooter { grid-area: footer; }
 
@@ -129,7 +131,7 @@
 .scheduleField { display: grid; gap: 6px; min-width: 0; }
 .columns .scheduleField > span { display: block; color: var(--muted); font-size: 12px; line-height: 1.3; }
 .scheduleField input, .scheduleField select { width: 100%; }
-.assistantField { display: grid; min-width: 0; padding-top: 12px; border-top: 1px solid var(--line); }
+.assistantCard select { width: 100%; }
 .batchColumn { display: grid; gap: 8px; justify-items: start; min-width: 0; }
 .batchColumn .scheduleField { width: 100%; }
 .batchButtons { display: flex; flex-wrap: wrap; gap: 8px; }
@@ -168,7 +170,7 @@
 @media (max-width: 760px) {
     .columns {
         grid-template-columns: minmax(0, 1fr);
-        grid-template-areas: "work" "date" "preview" "rail" "footer";
+        grid-template-areas: "work" "date" "assistant" "preview" "rail" "footer";
     }
 }
 @media (max-width: 430px) {

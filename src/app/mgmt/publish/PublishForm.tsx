@@ -275,24 +275,6 @@ export default function PublishForm({ managerId, assignment, selected, onBusy, o
                     </div>
                 </div>
             </div>
-            <div className={styles.assistantField}>
-                <label className={styles.scheduleField}>
-                    <span>助教</span>
-                    <select value={assistantId} disabled={saving || uncertain || !!known || !assistants || assistantFailed}
-                        onChange={event => {
-                            setAssistantId(event.target.value);
-                            setError('');
-                            pending.current = null;
-                        }}>
-                        <option value="">
-                            {assistantFailed ? '助教名单读取失败' : assistants ? '暂不安排' : '正在读取助教…'}
-                        </option>
-                        {assistants?.map(person => <option key={person.id} value={person.id}>{person.name}</option>)}
-                        {assistantId && !assistants?.some(person => person.id === assistantId)
-                            && <option value={assistantId}>{known?.assistant?.name ?? '助教'}</option>}
-                    </select>
-                </label>
-            </div>
             <dialog ref={dialog} className={styles.modal} aria-label="新建汇报批次">
                 <form method="dialog" onSubmit={event => {
                     event.preventDefault();
@@ -310,8 +292,25 @@ export default function PublishForm({ managerId, assignment, selected, onBusy, o
                 </form>
             </dialog>
         </section>
+        <section className={styles.assistantCard}>
+            <h2>④ 选择评价助教</h2>
+            <select aria-label="评价助教" value={assistantId}
+                disabled={saving || uncertain || !!known || !assistants || assistantFailed}
+                onChange={event => {
+                    setAssistantId(event.target.value);
+                    setError('');
+                    pending.current = null;
+                }}>
+                <option value="">
+                    {assistantFailed ? '助教名单读取失败' : assistants ? '暂不安排' : '正在读取助教…'}
+                </option>
+                {assistants?.map(person => <option key={person.id} value={person.id}>{person.name}</option>)}
+                {assistantId && !assistants?.some(person => person.id === assistantId)
+                    && <option value={assistantId}>{known?.assistant?.name ?? '助教'}</option>}
+            </select>
+        </section>
         <section className={styles.previewCard}>
-            <h2>④ 发布预览</h2>
+            <h2>⑤ 发布预览</h2>
             <strong>{previewCourse} · {batchName || '批次'} · {previewAssistant}</strong>
             <p>{date || '日期'} · 具体上下午以群内通知为准，名单由培训部确认。</p>
             <p>{selected.map(item => item.studentName).join('、') || '学员'}</p>
