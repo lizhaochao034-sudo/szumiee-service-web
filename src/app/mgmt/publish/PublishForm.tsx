@@ -15,19 +15,49 @@ type Props = {
     onCancel: () => void;
 };
 
+type BatchHistoryChoice = {
+    name: string;
+    date: string;
+    reusable: boolean;
+    reason: string;
+};
+
+/** 汇总全部历史批次名称；同名记录不唯一或归属不符时只展示，不交给发布请求复用。 */
+function describeBatchHistory(items: PublishedBatch[], assignmentId: string): BatchHistoryChoice[] {
+    const groups = new Map<string, PublishedBatch[]>();
+    for (const item of items) {
+        const group = groups.get(item.name);
+        if (group) group.push(item);
+        else groups.set(item.name, [item]);
+    }
+    return [...groups.entries()].map(([name, group]) => {
+        const item = group[0];
+        if (!item.id) return { name, date: item.date, reusable: false, reason: '历史批次编号缺失' };
+        if (group.length > 1) return { name, date: item.date, reusable: false, reason: '同名历史批次不唯一' };
+        if (item.assignmentId !== assignmentId) {
+            return { name, date: item.date, reusable: false, reason: '属于其他作业' };
+        }
+        return { name, date: item.date, reusable: true, reason: '' };
+    });
+}
+
 /** 核对名单与通知后发布。响应不确定时以原请求键核对首次回执。 */
 export default function PublishForm({ managerId, assignment, selected, onBusy, onPublished, onCancel }: Props) {
     const router = useRouter();
     const dialog = useRef<HTMLDialogElement>(null);
     const pending = useRef<PublishRequest | null>(null);
-    const [existing, setExisting] = useState<PublishedBatch[]>();
+    const [history, setHistory] = useState<PublishedBatch[]>();
     const [batchName, setBatchName] = useState('');
     const [date, setDate] = useState('');
     const [error, setError] = useState('');
     const [saving, setSaving] = useState(false);
     const [newName, setNewName] = useState('');
+    const [newError, setNewError] = useState('');
     const [uncertain, setUncertain] = useState(false);
-    const known = existing?.find(item => item.name === batchName);
+    const historyChoices = history ? describeBatchHistory(history, assignment.id) : undefined;
+    const matchedHistory = historyChoices?.find(choice => choice.name === batchName);
+    const known = matchedHistory?.reusable ? matchedHistory : undefined;
+    const historyConflict = matchedHistory && !matchedHistory.reusable ? matchedHistory : undefined;
     const hasAnyChoice = Boolean(batchName || date || selected.length);
     const previewCourse = hasAnyChoice ? assignment.courseName : '课程';
 
@@ -37,7 +67,7 @@ export default function PublishForm({ managerId, assignment, selected, onBusy, o
             const items: PublishedBatch[] = [];
             for (let page = 1; ; page++) {
                 const result = await readPublishedBatches({ ...options, signal: controller.signal,
-                    query: { assignmentId: assignment.id, page, pageSize: 100 } });
+                    query: { page, pageSize: 100 } });
                 if (controller.signal.aborted) return;
                 if (result.response?.status === 401) return router.replace('/login');
                 if (result.response?.status === 403 || (result.data && result.data.managerId !== managerId)) {
@@ -48,14 +78,15 @@ export default function PublishForm({ managerId, assignment, selected, onBusy, o
                 if (items.length >= result.data.total) break;
                 if (!result.data.items.length) throw new Error();
             }
-            setExisting(items.filter(item => item.id));
+            setHistory(items);
         }
         void read().catch(() => { if (!controller.signal.aborted) setError('批次读取失败，请刷新页面。'); });
         return () => controller.abort();
     }, [assignment.id, managerId, router]);
 
     function choose(name: string) {
-        const match = existing?.find(item => item.name === name);
+        const match = historyChoices?.find(choice => choice.name === name);
+        if (match && !match.reusable) return;
         setBatchName(name);
         if (match) setDate(match.date);
         setError('');
@@ -109,25 +140,41 @@ export default function PublishForm({ managerId, assignment, selected, onBusy, o
                 <div className={styles.batchColumn}>
                     <label className={styles.scheduleField}>
                         <span>批次</span>
-                        <select value={batchName} disabled={saving || uncertain || !existing}
+                        <select value={batchName} disabled={saving || uncertain || !history}
                             onChange={event => choose(event.target.value)}>
                             <option value="">选择批次</option>
-                            {batchName && !known && <option value={batchName}>{batchName}</option>}
-                            {existing?.map(item => <option key={item.id} value={item.name}>{item.name} · {item.date}</option>)}
+                            {batchName && !known && !historyConflict && <option value={batchName}>{batchName}</option>}
+                            {historyChoices?.map(choice => <option key={choice.name} value={choice.name}
+                                disabled={!choice.reusable}>
+                                {choice.name}{!choice.reusable && `（${choice.reason}，暂不可复用）`}
+                            </option>)}
                         </select>
                     </label>
-                    <button disabled={saving || uncertain || !existing} onClick={() => {
+                    <button disabled={saving || uncertain || !history} onClick={() => {
                         setNewName('');
+                        setNewError('');
                         dialog.current?.showModal();
                     }}>＋ 新建批次</button>
                 </div>
             </div>
             <dialog ref={dialog} className={styles.modal} aria-label="新建汇报批次">
-                <form method="dialog" onSubmit={() => choose(newName.trim())}>
+                <form method="dialog" onSubmit={event => {
+                    event.preventDefault();
+                    const name = newName.trim();
+                    if (!name) return;
+                    const conflict = historyChoices?.find(choice => choice.name === name);
+                    if (conflict && !conflict.reusable) {
+                        setNewError(`已有同名历史批次（${conflict.reason}），请换一个名称。`);
+                        return;
+                    }
+                    choose(name);
+                    dialog.current?.close();
+                }}>
                     <h2>新建汇报批次</h2>
                     <label>批次名称 <input maxLength={40} value={newName}
-                        onChange={event => setNewName(event.target.value)} /></label>
-                    <p>已有同名批次将沿用原日期。新批次在确认发布时保存。</p>
+                        onChange={event => { setNewName(event.target.value); setNewError(''); }} /></label>
+                    <p>已有同名且可复用的批次将沿用原日期。新批次在确认发布时保存。</p>
+                    {newError && <p role="alert">{newError}</p>}
                     <div className={styles.row}>
                         <button type="button" onClick={() => dialog.current?.close()}>取消</button>
                         <button disabled={!newName.trim()}>使用此批次</button>
@@ -145,7 +192,7 @@ export default function PublishForm({ managerId, assignment, selected, onBusy, o
         <footer className={styles.publishFooter}>
             <button disabled={saving} onClick={onCancel}>取消</button>
             <button className={styles.confirm} onClick={publish}
-                disabled={saving || !selected.length || !batchName || !date}>
+                disabled={saving || !selected.length || !batchName || !date || !!historyConflict}>
                 {saving ? '正在核对发布结果…' : uncertain ? '使用原请求重试' : '⑤ 确认发布'}
             </button>
         </footer>

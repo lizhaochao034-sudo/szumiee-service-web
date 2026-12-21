@@ -64,7 +64,7 @@
 .batchList { display: grid; min-width: 0; }
 .columns .published article {
     display: grid;
-    grid-template-columns: minmax(0, .9fr) minmax(0, .8fr) auto auto minmax(0, .95fr) auto;
+    grid-template-columns: minmax(0, max-content) minmax(0, max-content) auto auto minmax(0, max-content) auto;
     grid-template-areas: "course batch date people assistant actions";
     align-items: center;
     gap: 6px;
