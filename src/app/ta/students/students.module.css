@@ -1,0 +1,310 @@
+/* 助教名单与右侧抽屉复用公共色板，窄屏仅表格横向滚动。 */
+.panel {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    box-shadow: 0 1px 3px #1c1b240f;
+    overflow: hidden;
+    --status-warning-bg: #fff2d5;
+    --status-warning-text: #825314;
+    --status-danger-bg: #ffe9ee;
+    --status-danger-text: #a22243;
+    --status-success-bg: #daf6ee;
+    --status-success-text: #116753;
+}
+:global([data-dark='true']) .panel {
+    --status-warning-bg: #351e00;
+    --status-warning-text: #ffc979;
+    --status-danger-bg: #41110f;
+    --status-danger-text: #ffc4b6;
+    --status-success-bg: #082c18;
+    --status-success-text: #91e3ae;
+}
+.panel header, .actions, .actions label, .summary, .drawer h4 {
+    display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+}
+.panel > header { padding: 16px 20px; border-bottom: 1px solid var(--line); }
+.panel h1 { font-size: 17px; }
+.panel small, .filter, .drawer h3 { font-weight: normal; font-size: 12px; color: var(--muted); }
+.actions { margin-left: auto; gap: 8px; }
+.actions label { font-size: 12px; color: var(--muted); gap: 5px; }
+.actions button, .actions select, .drawer button {
+    font: inherit; font-size: 12px; padding: 6px 11px; border: 1px solid var(--line); border-radius: 8px;
+    background: var(--surface); color: var(--text);
+}
+.actions select { max-width: 180px; }
+.filter { border-bottom: 1px solid var(--line); padding: 10px 20px; }
+.filter button { border-radius: 14px; padding: 2px 10px; color: var(--accent); background: var(--tint); }
+.panel > p { padding: 26px 20px; text-align: center; color: var(--muted); }
+.rosterPage > header h1 { line-height: 21px; }
+.rosterPage { overflow: visible; }
+.rosterPage .actions :is(button, select) { padding: 5px 13px; border-radius: 7px; line-height: 15px; }
+.rosterPage .filter { font-size: 11.5px; line-height: 15px; }
+.scroll { overflow-x: auto; }
+.scroll table { width: 100%; min-width: 640px; border-collapse: collapse; text-align: left; font-size: 13px; }
+.scroll th, .scroll td { padding-inline: 20px; }
+.scroll th { padding-block: 11px; color: var(--muted); font-size: 11px; font-weight: 600; line-height: 14.5px;
+    background: color-mix(in srgb, var(--tint) 33.333%, var(--surface)); }
+.scroll td { padding-block: 13px; }
+.scroll td:nth-child(5) { white-space: nowrap; }
+.scroll td { border-top: 1px solid var(--line); }
+.scroll tbody tr { cursor: pointer; }
+.scroll tbody tr:hover, .scroll tbody tr:focus-within { background: var(--tint); }
+.scroll tbody tr.emptyRow { cursor: default; }
+.scroll tbody tr.emptyRow:hover { background: transparent; }
+.scroll .emptyRow td { padding-block: 28px; color: var(--muted); text-align: center; }
+.scroll td button {
+    padding: 0; border: 0; background: transparent; text-align: left; color: var(--accent); font-weight: 600;
+}
+.status { background: var(--bg); color: var(--muted); padding: 4px 9px; border-radius: 12px; white-space: nowrap; }
+.status[data-status='偏慢'] { background: var(--status-warning-bg); color: var(--status-warning-text); }
+.status[data-status='停滞'], .grid span[data-state='进行中'] {
+    background: var(--status-danger-bg); color: var(--status-danger-text);
+}
+.status[data-status='正常'], .grid span[data-state='完成'] {
+    background: var(--status-success-bg); color: var(--status-success-text);
+}
+.status[data-status='更快'] { background: var(--tint); color: var(--accent); }
+.drawer {
+    margin: 0 0 0 auto; inset: 0; width: min(390px, 100vw); max-width: 100vw; height: 100dvh; max-height: 100dvh;
+    color: var(--text); background: var(--surface); border: none; padding: 0; box-shadow: -8px 0 32px #1c1b241f;
+}
+.drawer::backdrop { background: #16132950; }
+.drawer > div { min-height: 100%; padding: 24px; }
+.drawer h2, .drawer h3, .drawer h4 { margin: 0; }
+.drawer h2 { font-size: 16px; }
+.drawer h3 { margin-top: 26px; }
+.drawer h4 { font-size: 14px; }
+.drawer header button, .drawer h4 small { margin-left: auto; }
+.avatar {
+    width: 38px; height: 38px; display: grid; place-items: center; border-radius: 50%;
+    background: #6a53c4; color: white; font-size: 15px; font-weight: 700;
+}
+.drawer section { padding: 15px 0; border-bottom: 1px solid var(--line); }
+.drawer p { color: var(--muted); margin-top: 10px; }
+.grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; margin: 12px 0; }
+.grid span {
+    display: grid; place-items: center; aspect-ratio: 1; background: var(--bg); color: var(--muted);
+    border: 1px solid var(--line); border-radius: 7px; font-weight: 600;
+}
+.summary { margin: 20px 0; justify-content: space-between; }
+.visuallyHidden {
+    position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden;
+    clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
+}
+.panel.attentionPage {
+    overflow: visible; border: 0; border-radius: 0; background: transparent; box-shadow: none;
+    font-family: "Microsoft YaHei UI", "Microsoft YaHei", system-ui, -apple-system, sans-serif;
+    --attention-danger: #d63531;
+    --attention-danger-text: #b22121;
+    --status-danger-bg: #ffedeb;
+    --status-danger-text: #b22121;
+    --status-warning-bg: #fff0db;
+    --status-warning-text: #8d5800;
+    --status-success-bg: #e6f8eb;
+    --status-success-text: #277348;
+    --attention-line: #f1f1f6;
+}
+:global([data-dark='true']) .panel.attentionPage {
+    --attention-danger: #ffc4b6;
+    --attention-danger-text: #ffc4b6;
+    --status-danger-bg: #41110f;
+    --status-danger-text: #ffc4b6;
+    --status-warning-bg: #351e00;
+    --status-warning-text: #ffc979;
+    --status-success-bg: #082c18;
+    --status-success-text: #91e3ae;
+    --attention-line: #2a2933;
+}
+.panel.attentionPage > header { padding: 0 0 14px; border: 0; }
+.panel.attentionPage > header h1 { font-size: 20px; line-height: 25px; }
+.panel.attentionPage > header .actions { gap: 8px; }
+.shortcut {
+    display: inline-flex; align-items: center; padding: 7px 14px; border: 1px solid var(--line); border-radius: 8px;
+    background: var(--surface); color: var(--text); font-size: 13px; text-decoration: none;
+}
+.shortcut:hover, .shortcut:focus-visible { background: var(--tint); border-color: var(--edge); }
+.panel.attentionPage > header .actions :is(button, .shortcut) {
+    padding: 5px 13px;
+    font-size: 12px;
+    line-height: 18px;
+}
+.attentionPage > .attention {
+    margin-bottom: 14px; overflow: hidden; border: 1px solid var(--line); border-radius: 12px;
+    background: var(--surface); box-shadow: 0 1px 3px #1c1b240f;
+}
+.attentionPage > .attention h2 { padding: 13px 18px; background: var(--surface); }
+.attentionPage > .attention h2 small { margin-left: 0; color: var(--muted); font-size: 11.5px; font-weight: 400; }
+.workbench { padding: 0; border: 0; }
+.metrics { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin: 0 0 14px; }
+.metric {
+    display: flex; min-width: 0; min-height: 102px; flex-direction: column; align-items: center;
+    justify-content: center; padding: 13px 16px; text-align: center;
+    border: 1px solid var(--line); border-radius: 12px;
+    background: var(--surface); box-shadow: 0 1px 3px #1c1b240f;
+}
+.metric > span, .metric label { color: var(--muted); font-size: 11.5px; }
+.metric strong { margin-top: 5px; color: var(--text); font-size: 22px; font-weight: 700; line-height: 1.25; overflow-wrap: anywhere; }
+.metric small, .queueHead span, .queueItem small, .queueItem time, .queueEmpty, .rosterEmpty {
+    color: var(--muted); font-size: 12px;
+}
+.metric > small { margin-top: 14px; }
+.metric .progressTrack + small { margin-top: 5px; }
+.metric label { display: grid; gap: 5px; }
+.metricColumns { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; align-items: start; }
+.metricColumn {
+    display: flex; min-width: 0; flex-direction: column; gap: 8px; overflow: visible;
+}
+.metricHeading {
+    position: relative; display: flex; min-height: 112px; flex-direction: column; align-items: center; justify-content: center;
+    gap: 5px; padding: 13px 16px 38px; border: 1px solid var(--line); border-radius: 12px; text-align: center;
+    background: var(--surface); box-shadow: 0 1px 3px #1c1b240f;
+}
+.metricFilter { position: absolute; right: 10px; bottom: 8px; }
+.metricHeading h3 { margin: 0; color: var(--muted); font-size: 11.5px; font-weight: 400; line-height: 1.4; }
+.metricHeading strong { color: var(--text); font-size: 22px; line-height: 1.25; overflow-wrap: anywhere; }
+.metricBody {
+    min-width: 0; flex: 0 0 auto; padding: 10px 0 12px; overflow: visible;
+    border: 1px solid var(--line); border-radius: 12px; background: var(--surface); box-shadow: 0 1px 3px #1c1b240f;
+}
+.columnTools { display: flex; justify-content: flex-end; padding: 0 10px 8px; }
+.metricColumn .rosterList { padding: 0 10px; }
+.metricColumn .rosterItem { flex-wrap: nowrap; gap: 6px; padding: 8px 6px; }
+.metricColumn .rosterIdentity { flex: 1 1 auto; min-width: 0; gap: 6px; overflow: hidden; }
+.metricColumn .courseTags { flex: 1 1 auto; min-width: 0; flex-wrap: nowrap; overflow: hidden; }
+.metricColumn .courseTag { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.metricColumn .rosterItem > .status { flex: 0 0 auto; padding: 3px 7px; font-size: 11px; }
+.metricColumn > .queueAll, .metricColumn > .metricBody > .queueAll { margin: 0 12px 14px; }
+.taskList { display: grid; gap: 8px; margin: 0; padding: 0 10px; list-style: none; }
+.taskLink {
+    display: flex; align-items: center; gap: 6px; min-width: 0; padding: 8px 6px;
+    border-bottom: 1px solid var(--attention-line); border-radius: 0;
+    background: var(--surface); color: var(--text); text-decoration: none;
+}
+.taskLink:hover, .taskLink:focus-visible { border-color: var(--edge); background: var(--tint); }
+.taskLink strong { flex: 0 0 auto; font-size: 11.5px; white-space: nowrap; }
+.taskDetail { min-width: 0; flex: 1; overflow: hidden; color: var(--muted); font-size: 10.5px; white-space: nowrap; text-overflow: ellipsis; }
+.taskList .taskLink .queueStatus { flex: 0 0 auto; padding: 2px 6px; font-size: 10px; }
+.taskList li:last-child .taskLink { border-bottom: 0; }
+.taskTitle { font-size: 12px; font-weight: 600; line-height: 1.5; overflow-wrap: anywhere; }
+.taskMeta { display: flex; flex-wrap: wrap; align-items: center; gap: 5px 7px; color: var(--muted); font-size: 11px; }
+.taskMeta time { white-space: nowrap; }
+.metric select, .workbenchState button, .courseFilter select {
+    max-width: 100%; padding: 6px 8px; border: 1px solid var(--line); border-radius: 6px;
+    background: var(--surface); color: var(--text); font: inherit; font-size: 12px;
+}
+.progressTrack { height: 5px; margin: 9px 0 0; overflow: hidden; border-radius: 3px; background: var(--edge); }
+.progressTrack span { display: block; height: 100%; border-radius: inherit; background: var(--accent); }
+.studentProgress { display: flex; min-width: 76px; flex: 1 1 100px; align-items: center; gap: 8px; }
+.studentProgress .progressTrack { flex: 1; margin: 0; }
+.studentProgress small { min-width: 32px; color: var(--muted); font-size: 12px; text-align: right; }
+.workbenchState { padding: 16px 0 0; color: var(--muted); font-size: 13px; }
+.workbenchState button { color: var(--accent); }
+.workbenchGrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; align-items: start; }
+.rosterCard, .todoCard { min-width: 0; overflow: hidden; border: 1px solid var(--line); border-radius: 12px;
+    background: var(--surface); box-shadow: 0 1px 3px #1c1b240f; }
+.rosterCard { overflow: visible; }
+.cardHead { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.cardHead { min-height: 48px; padding: 12px 16px; border-bottom: 1px solid var(--line); }
+.cardHead h2 { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px; font-size: 13.5px; }
+.cardHead h2 small { color: var(--muted); font-size: 11.5px; font-weight: 400; }
+.courseFilter { display: flex; align-items: center; gap: 6px; color: var(--muted); font-size: 12px; }
+.rosterList { margin: 0; padding: 0 16px; list-style: none; }
+.rosterList li + li { border-top: 1px solid var(--line); }
+.rosterItem { display: flex; width: 100%; min-width: 0; flex-wrap: wrap; align-items: center; gap: 8px; padding: 8px 9px;
+    border: 1px solid transparent !important; border-radius: 8px !important; background: transparent !important; text-align: left; }
+.rosterItem:hover, .rosterItem:focus-visible { color: var(--accent); }
+.rosterIdentity { display: flex; min-width: 0; flex: 1 1 140px; align-items: center; gap: 9px; }
+.rosterIdentity strong { flex: 0 0 auto; font-size: 12.5px; white-space: nowrap; }
+.courseTags { display: flex; min-width: 0; flex: 1 1 auto; flex-wrap: wrap; align-items: center; gap: 5px 8px; }
+.courseTag { color: var(--muted); font-size: 10.5px; line-height: 1.4; overflow-wrap: anywhere; }
+.courseTag[data-state='已完成'] { color: var(--status-success-text); font-weight: 600; }
+.courseTag[data-state='待核对'] { color: var(--status-warning-text); }
+.noCourses { color: var(--muted); font-size: 11px; }
+.rosterEmpty { margin: 0; padding: 18px 16px; }
+.rosterCard > .queueAll { margin: 0 16px 14px; }
+.queueTableWrap { padding: 0 16px; }
+.queueTable { width: 100%; table-layout: fixed; border-collapse: collapse; font-size: 12px; text-align: left; }
+.queueTable th { padding: 8px 5px; color: var(--muted); font-size: 11px; font-weight: 500; }
+.queueTable td { padding: 9px 5px; border-top: 1px solid var(--line); overflow-wrap: anywhere; vertical-align: middle; }
+.queueTable tr > :first-child { width: 43%; }
+.queueTable tr > :nth-child(2) { width: 23%; }
+.queueTable tr > :nth-child(3) { width: 17%; }
+.queueTable tr > :last-child { width: 17%; }
+.queueTable a { color: var(--accent); font-weight: 600; text-decoration: none; }
+.queueTable a:hover, .queueTable a:focus-visible { text-decoration: underline; }
+.queueTable time { display: block; color: var(--muted); font-size: 10.5px; white-space: normal; }
+.queueStatus { display: inline-block; padding: 3px 8px; border-radius: 12px; font-size: 11px; white-space: nowrap; }
+.queueStatus[data-status='review'] { background: var(--status-warning-bg); color: var(--status-warning-text); }
+.queueStatus[data-status='scheduled'] { background: var(--status-danger-bg); color: var(--status-danger-text); }
+.queueAll { display: inline-block; margin-top: 8px; color: var(--accent); font-size: 12px; }
+.queueEmpty { margin: 12px 0; }
+.attention > h2, .attention > p, .attention > .row { padding: 13px 18px; border-bottom: 1px solid var(--attention-line); font-size: 13px; }
+.attention > h2, .attention > .row, .summaryButton { display: flex; align-items: center; gap: 12px; }
+.attention h2::before { content: ''; width: 5px; height: 15px; background: var(--attention-danger); border-radius: 3px; }
+.attention p { color: var(--muted); }
+.attention > :last-child { border-bottom: 0; }
+.attention > .row { flex-wrap: wrap; padding-block: 0; }
+.attention > .row:hover, .attention > .row:focus-within { background: var(--tint); }
+.summaryButton {
+    flex: 1 1 220px; min-width: 0; flex-wrap: wrap; padding: 14px 0; color: var(--text); text-align: left;
+    background: transparent; font: inherit; overflow-wrap: anywhere;
+}
+.row .actions { margin-left: auto; padding-block: 8px; }
+.reminder {
+    margin: auto; width: min(420px, 94vw); border-radius: 14px; padding: 22px; background: var(--surface);
+    color: var(--text); border: 1px solid var(--line); font-size: 13px; overflow-wrap: anywhere;
+}
+.reminder::backdrop { background: #16132950; }
+.reminder h2 { font-size: 17px; margin: 0; }
+.reminder p { margin: 16px 0; }
+.reminder textarea {
+    display: block; width: 100%; resize: vertical; font: inherit; line-height: 1.6; margin: 7px 0;
+    background: var(--bg); color: var(--text); border-radius: 8px; border: 1px solid var(--line); padding: 10px;
+}
+.reminder .actions { margin-top: 20px; justify-content: flex-end; }
+.actions .send { background: #6148bc; color: white; border-color: transparent; }
+.actions .send:disabled { opacity: .6; }
+@media (max-width: 1100px) {
+    .workbenchGrid { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 650px) {
+    .metricColumns { grid-template-columns: minmax(0, 1fr); }
+    .metricColumn { min-height: 0; }
+    .panel > header { padding: 14px; }
+    .actions { margin-left: 0; gap: 6px; }
+    .actions select { max-width: 110px; }
+    .actions button { padding: 6px 9px; }
+    .filter { padding: 10px 14px; }
+    .panel.attentionPage > header { align-items: flex-start; }
+    .panel.attentionPage > header .actions { margin-left: auto; }
+    .metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+    .metric { padding: 11px 12px; }
+    .metric strong { font-size: 20px; }
+    .workbenchGrid { grid-template-columns: 1fr; gap: 0; }
+    .todoCard { margin-top: 10px; }
+    .queueTable, .queueTable tbody, .queueTable tr, .queueTable td { display: block; }
+    .queueTable thead { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden;
+        clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+    .queueTable tr { display: grid; grid-template-columns: minmax(0, 1fr) minmax(88px, auto); gap: 8px 12px;
+        padding: 10px 5px; border-top: 1px solid var(--line); }
+    .queueTable td { display: grid; gap: 3px; min-width: 0; padding: 0; border: 0; }
+    .queueTable td::before { content: attr(data-label); color: var(--muted); font-size: 10.5px; }
+    .queueTable tr > :first-child, .queueTable tr > :nth-child(2), .queueTable tr > :nth-child(3),
+    .queueTable tr > :last-child { width: auto; }
+    .queueTable tr > :nth-child(2) { grid-column: 2; grid-row: 1; }
+    .queueTable tr > :nth-child(3) { grid-column: 1; grid-row: 2; }
+    .queueTable tr > :last-child { grid-column: 2; grid-row: 2; }
+    .queueTable time { white-space: normal; }
+    .rosterUpdated { white-space: nowrap; }
+    .scroll :is(th, td):first-child { position: sticky; left: 0; }
+    .scroll td:first-child { background: var(--surface); }
+}
+@media (max-width: 390px) {
+    .metrics { grid-template-columns: 1fr; }
+    .panel.attentionPage > header { flex-wrap: wrap; }
+    .panel.attentionPage > header .actions { width: 100%; margin-left: 0; }
+    .courseFilter { max-width: 45%; }
+    .courseFilter select { min-width: 0; }
+    .rosterUpdated { white-space: normal; }
+}

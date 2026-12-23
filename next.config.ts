@@ -5,6 +5,12 @@ const basePath = process.env.NEXT_BASE_PATH ?? ''
 
 const nextConfig: NextConfig = {
   output: 'standalone',
+  env: { NEXT_PUBLIC_BASE_PATH: basePath },
+  async redirects() {
+    return ['/learning-progress.html', '/chapter.html'].map(source => ({
+      source, destination: '/learning', permanent: false,
+    }))
+  },
   ...(basePath ? { basePath } : {}),
 }
 

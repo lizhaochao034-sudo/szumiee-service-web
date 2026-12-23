@@ -1,0 +1,25 @@
+.palette {
+    --bg: #f7f8fa;
+    --surface: #fff;
+    --line: #e6e6ee;
+    --text: #1c1b24;
+    --muted: #5c5a6b;
+    --subtle: #7c7a8c;
+    --accent: #5142a3;
+    --tint: #f6f6ff;
+    --edge: #e6e6ff;
+    --content: 1120px;
+}
+.palette[data-dark='true'] {
+    color-scheme: dark;
+    --bg: #14141b;
+    --surface: #202028;
+    --line: #393943;
+    --text: #f0eff9;
+    --muted: #c2c0d2;
+    --subtle: #a5a3b6;
+    --accent: #cfceff;
+    --tint: #302d49;
+    --edge: #43405b;
+}
+.palette[data-wide='true'] { --content: 1480px; }

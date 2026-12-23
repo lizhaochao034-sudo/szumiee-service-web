@@ -1,4 +1,6 @@
-import ProtectedPage from '../../ProtectedPage'
+import Today from '../../today/Today';
 
-/** 助教登录后的工作台占位。 */
-export default function AttentionPage() { return <ProtectedPage title="待关注学员" /> }
+export const metadata = { title: '需要关注 · 卓工协会' };
+
+/** 使用当前助教的日常分配读取关注学员，不从其他职责扩大范围。 */
+export default function AttentionPage() { return <Today section="attention" />; }

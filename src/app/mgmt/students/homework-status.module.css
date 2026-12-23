@@ -1,0 +1,186 @@
+.panel {
+    width: 100%;
+    max-width: 1080px;
+    min-width: 0;
+    margin: 0 auto;
+    padding: 12px 18px 14px;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: var(--surface);
+    box-shadow: 0 1px 3px #1c1b240f;
+    display: grid;
+    align-content: start;
+    gap: 8px;
+    color: var(--text);
+}
+
+.header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px 12px;
+    min-width: 0;
+}
+
+.header h3 { margin: 0; font-size: 13.5px; }
+.header button { cursor: pointer; }
+
+.filterControls {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 8px;
+    margin-inline-start: auto;
+}
+
+.note, .loading, .error { margin: 0; font-size: 12px; line-height: 1.5; }
+.note, .loading { color: var(--muted); }
+.error { color: var(--status-danger-text); }
+.loading, .error { padding: 10px 0; }
+
+.list { min-width: 0; border-top: 1px solid var(--line); }
+
+.row, .columnHead {
+    display: grid;
+    grid-template-columns: minmax(64px, .45fr) minmax(0, 1fr) minmax(68px, auto);
+    gap: 12px;
+    border-bottom: 1px solid var(--line);
+}
+
+.columnHead {
+    padding: 6px 0;
+    color: var(--muted);
+    font-size: 11px;
+}
+
+.columnHead span:last-child { padding-inline-end: 4px; text-align: right; }
+
+.row {
+    align-items: start;
+    padding: 12px 0;
+    font-size: 13px;
+}
+.row:last-child { border-bottom: 0; }
+
+.student { min-width: 0; padding-top: 1px; overflow-wrap: anywhere; }
+.progress { min-width: 0; }
+.course {
+    margin: 0;
+    color: var(--muted);
+    font-size: 12.5px;
+    font-weight: 500;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+}
+
+.flow {
+    display: flex;
+    align-items: center;
+    width: 178px;
+    max-width: 100%;
+    margin: 7px 0 5px;
+    padding: 0;
+    list-style: none;
+    counter-reset: step;
+}
+
+.flow li {
+    display: flex;
+    flex: 1 1 auto;
+    align-items: center;
+    min-width: 0;
+    color: var(--subtle);
+    font-size: 10px;
+    font-weight: 700;
+    counter-increment: step;
+}
+
+.flow li > span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+}
+
+.flow li::before {
+    display: grid;
+    flex: 0 0 18px;
+    place-items: center;
+    width: 18px;
+    height: 18px;
+    border: 1.4px solid var(--line);
+    border-radius: 50%;
+    background: var(--surface);
+    color: var(--subtle);
+    content: counter(step);
+    font-size: 10px;
+    font-variant-numeric: tabular-nums;
+    line-height: 1;
+}
+
+.flow li::after {
+    flex: 1;
+    min-width: 10px;
+    height: 1.4px;
+    background: var(--line);
+    content: '';
+}
+
+.flow li:last-child { flex: 0 0 auto; }
+.flow li:last-child::after { display: none; }
+.flow li[data-state='done']::before {
+    border-color: var(--accent);
+    background: var(--accent);
+    color: var(--surface);
+    content: '✓';
+}
+.flow li[data-state='done']::after { background: var(--accent); }
+.flow li[data-state='current']::before {
+    border-color: var(--accent);
+    background: var(--tint);
+    color: var(--accent);
+    font-weight: 700;
+}
+
+.meta { margin: 0; color: var(--muted); font-size: 12px; line-height: 1.5; }
+.meta time { font-variant-numeric: tabular-nums; }
+
+.badge {
+    justify-self: end;
+    max-width: 100%;
+    padding: 3px 9px;
+    border-radius: 999px;
+    background: var(--tint);
+    color: var(--accent);
+    font-size: 11px;
+    font-weight: 650;
+    line-height: 1.5;
+    text-align: center;
+    white-space: nowrap;
+}
+
+.badge[data-status='pendingSchedule'] { background: #fff4df; color: #8b5700; }
+.badge[data-status='pendingPresentation'] { background: #e9f2fb; color: #245e91; }
+.badge[data-status='passed'] { background: #edf7f1; color: #18794e; }
+
+@media (max-width: 720px) {
+    .columnHead { display: none; }
+    .row {
+        grid-template-columns: minmax(0, 1fr) auto;
+        grid-template-areas:
+            "student badge"
+            "progress progress";
+        gap: 8px 12px;
+    }
+
+    .student { grid-area: student; }
+    .progress { grid-area: progress; }
+    .badge { grid-area: badge; }
+}
+
+@media (max-width: 430px) {
+    .header { gap: 8px; }
+    .filterControls { width: 100%; justify-content: flex-start; }
+}

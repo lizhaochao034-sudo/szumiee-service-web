@@ -1,4 +1,6 @@
-import ProtectedPage from '../ProtectedPage'
+import Today from './Today';
 
-/** 学员登录后的首页占位。 */
-export default function TodayPage() { return <ProtectedPage title="今日学习" /> }
+export const metadata = { title: '首页 · 卓工协会' };
+
+/** 学员、助教和部长共用本人首页。 */
+export default function TodayPage() { return <Today />; }
