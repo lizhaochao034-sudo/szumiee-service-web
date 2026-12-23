@@ -1,133 +1,104 @@
-﻿# 卓工协会服务平台前端
+# 卓工协会服务平台前端
 
-React 19 + Next.js 16（App Router）+ TypeScript。
+培养服务平台（学员 / 助教 / 部长）的 Web 前端，React 19 + Next.js 16 App Router + TypeScript。
+**交接基线：2026-12-21 20:14（上海时间）**。与后端 [winwin52/szumiee-service-api](https://github.com/winwin52/szumiee-service-api) 配套；本仓库可独立启动构建，但真实业务数据来自 API，不内置真实课程/人员数据。
 
-## 现状
+设计说明见 [DESIGN.md](DESIGN.md)，历史部署记录见 [DEPLOY.md](DEPLOY.md)。
 
-| 项 | 值 |
+## 当前状态
+
+| 范围 | 当前状态 |
 | --- | --- |
-| 本地运行 | Node 24，`npm ci && npm run dev`，`http://localhost:3000` |
-| 线上运行 | `/opt/szumiee-service-web`，127.0.0.1:18767，systemd `szumiee-service-web`，子路径 `/servicesys` |
-| 后端 | `szumiee-service-api`，本地 127.0.0.1:8002，线上 127.0.0.1:8011 |
-| 已实现 | 登录、统一个人首页、职责菜单、助教与部长最小名单、React 学习进度及章节详情、本人草稿。直传、首次提交和助教审核限隔离样本 |
-| 本机隔离 | 本人待办、我的规划、等级条件、申请、必做锁定、部长初审、终审与发证样本、重提和改期。正式映射待核实 |
-| 未接入 | 正式消息适配、成就、完整档案、Agent、完整六列名单等。论坛仅预览，待办候选仅本地匹配 |
+| 登录与角色 | 同源登录页；Cookie 会话、`menu_scopes` 决定学员/助教/部长菜单；按角色进入统一页面壳。 |
+| 学员端 | 首页与阶段进度、学习进度/章节/任务、等级与申请、我的规划、待办、消息、档案、成就、历史聊天记录、设置。 |
+| 助教端 | 需要关注工作台（三列汇总、**三列上方指标卡右下角筛选**，有数据才显示列表，一行一名成员）、我负责的学员（阶段/在学课程/当前章节/状态）、大作业审核、大作业汇报。 |
+| 部长端 | 学生情况、汇报发布（大作业→学员→日期/时段→评价助教→预览/已发布）、等级认定。 |
+| 视觉与全局布局 | 支持标准/宽屏、浅色/深色；页面主内容居中留白；**所有已登录页面底部都有对话栏**，展开层/底部栏与主内容同宽（不再把内部内容挤窄）。 |
+| 对话栏 | 目前仅为**本地预览**：输入示例、收起即清除、不调用模型、不保存；这不是已接通的 Agent 产品功能。 |
 
-## 页面
+### 已实现并在本地副本核对的主要行为
 
-| 路由 | 类型 | 内容 |
-| --- | --- | --- |
-| `/login` | Next 页面 | 用户名密码登录，成功后统一进入 `/today` |
-| `/learning` | Next 页面 | 等级 / 课程 / 章节三栏；整章勾选；课程资料 |
-| `/learning?courseId=<id>&chapter=<id>` | Next 页面 | 本章进度、任务名称与说明、单任务勾选、上一/下一章 |
-| `/today` | Next 页面 | 本人阶段进度、更新我的进度、按职责叠加菜单与分范围读取名单 |
-| `/achievements` | Next 页面 | 本人奖章总数、获得明细与项目；仅隔离样本，证书在我的等级 |
-| `/settings` | Next 页面 | 公共侧栏外观、通知本机偏好、本人资料入口、帮助、清理与退出；不对接推送 |
-| `/ta/attention` | Next 页面 | 助教关注名单与工作台；D008 统计按课程筛选，待检验／待评价各预览最多 3 份 |
-| `/mgmt/students` | Next 页面 | 部长概览、阶段课程矩阵和当前汇报申请列表；仅本机合成名册适配 |
-| `/ta/review` | Next 页面 | 负责范围内的待审队列、材料和审核意见 |
-| `/ta/homework` | Next 页面 | 当场指派的汇报队列、材料及后台评分细则，暂不写入成绩 |
-| `/mgmt/publish` | Next 页面 | 部长选择学员、预览通知、发布批次及指派或更换评审，写入限隔离样本 |
+- **汇报时间统一**：发布/已发布安排/改期/学员学习与申请历史/助教详情统一展示日期 + 上午/下午，不显示具体时分；旧零点只显示日期。改期复用发布的上午/下午按钮，已经确认的时段保留锁定。实现位于 `src/app/report-period.ts`、`src/app/report-period.css`、`src/app/mgmt/publish/ReportPeriodPicker.tsx`。
+- **原型化选择器**：`BatchPicker` 用按钮 + 浮层替代原生批次下拉，支持未选择、已保存批次、已发布历史、底部新建批次、保存项确认删除；缺编号旧批次用独立 key，**初始必须为“未选择”**。`AssistantPicker` 同样把“评价助教”的原生 select 替换为白底浮层，支持鼠标与键盘（方向键、Home/End、Enter/Space、Esc）。
+- **助教关注页**：三张上方指标卡右下角各一个筛选（共用同一课程筛选、三处同步高亮）；负责人名单按总人数取齐、待审核自动分页取齐、待评价不再限 3 条；非空才渲染 `.metricBody`，行列高度随内容收紧。姓名/学时阶段/状态保持一行；刚完成且暂无在学课程的学员回退显示最近已完成课程。
+- **我负责的学员**：阶段/在学课程/当前章节由 API 返回；没有在学课程时后端保留已完成课程的学习位置，不再整行显示横线。
+- **等级认定**：不完整/虚拟数据不作为可办申请展示；没有「刷新队列」按钮；姓名可点选、支持批量确认；确认按钮紫色在普通/悬停/按下均保持紫底白字（模块样式覆盖全局 hover）。**页面只是界面，不会替用户自动提交或审批**。
+- **全局对话栏**：文字精简（移除“本机预览”等提示小字、发送箭头、唤出技能占位、铺满图标）；右上为带边框的「收起」按钮。展开层外框居中与内容同宽，内部使用普通 24px 边距，不再用大块居中内边距压缩内容。
+- **接口数据防护**：读回包做严格校验，不符合范围/结构/统计一致时不会被当成空数据；401/403 按会话处理；写操作保留幂等/回执，不把失败当成功。
 
-## 本地复现
+### 已知限制与交接注意
+
+- 最新代码在本地真实副本 + API 联调验证，**尚未部署到共享/生产环境**；部署与迁移审批由数据库/运维负责人另行确认。服务器记录见 [DEPLOY.md](DEPLOY.md)，以本 README 状态为准。
+- 等级最终后台终审、证书签发仍不是本前端能独立完成的能力；申请提交后显示“待部长初审”，部长初审后显示“待后台终审”。
+- 真实作业 PDF 正文与完整评分细则在本机数据中缺失，不能把名称/摘要当全文；界面不伪造。其它真实业务样例缺口见 API README。
+- 历史聊天记录接口可能因外部适配/旧数据不可用；底部 Agent 输入为纯本地预览，不保存、不外发。
+- 本仓库不含数据库 dump、真实密钥、业务人员私人文件或自动化浏览器测试脚本的运行证据；本地 `.next*`、`node_modules`、截图等不入版本库。
+- 旧 `DEPLOY.md` 和 `scripts/check_home.*` 包含早期隔离预览/端口记录，不能替代当前 `main` 状态或当作最新验收结果。
+
+## 本地启动
+
+要求 Node **24.x**（见 `package.json`）；`npm ci` 安装锁定依赖。
+
+先启动对应 API（推荐本地地址 `http://127.0.0.1:8010`，完整配置见 API README）：
 
 ```bash
 npm ci
-SERVICE_API_URL=http://127.0.0.1:8002 npm run dev
+export SERVICE_API_URL=http://127.0.0.1:8010
+export NEXT_BASE_PATH=/servicesys
+export NEXT_TELEMETRY_DISABLED=1
+npm run build
+npm run start -- -H 127.0.0.1 -p 3301
 ```
 
-后端先启动，并在数据库执行过 `0002` 迁移、创建过联调账号（见后端 README）。
+打开 <http://127.0.0.1:3301/servicesys/login>。Windows PowerShell 用 `$env:NAME='value'` 设置同名变量。`NEXT_BASE_PATH` 是 **构建期常量**；`SERVICE_API_URL` 是运行期上游。`npm run dev -- -p 3301` 可用于开发热更新，若要保留 `/servicesys` 子路径需同样在启动前设置 `NEXT_BASE_PATH`；本地不带子路径时可不设置它，并相应调整 API 的 `COOKIE_PATH`/`AUTH_ORIGINS`。
 
-登录账号：
+**仅本地预览演示账号**（由本地副本数据设置，不要用于公开/生产）：`xueyuan / xueyuan`（学员）、`zhujiao / zhujiao`（助教）、`buzhang / buzhang`（部长）。真实密码、令牌和数据库数据不在仓库中；API 重启/改密后旧会话可能失效，请重新登录。
 
-| 用户名 | 密码 | 角色 | 侧边栏 |
-| --- | --- | --- | --- |
-| `xueyuan` | `xueyuan` | student | 无额外分组 |
-| `zhujiao` | `zhujiao` | ta | 助教：需要关注 / 我负责的学员 / 大作业审核 / 大作业汇报 |
-| `buzhang` | `buzhang` | mgmt | 管理：学生情况 / 汇报发布 / 等级认定 |
+## 配置
 
-助教与管理已有本机隔离实现；剩余页面及正式数据接入范围以项目进度和各验收记录为准。当前未接共享数据库、真实消息或生产服务。
-
-## 接口
-
-浏览器只访问同源地址，由 Route Handler 转发到 `SERVICE_API_URL`。
-
-| 方法 | 路径 | 说明 |
+| 变量 | 生效时机 | 说明 |
 | --- | --- | --- |
-| POST | `/api/auth/login` | `{username,password}` → `{id,name,role,menu_scopes}`，下发 `service_session` |
-| GET | `/api/auth/me` | 当前身份；未登录 401 |
-| POST | `/api/auth/logout` | 204 |
-| GET | `/api/v1/me/learning-progress` | 进度快照 |
-| POST | `/api/v1/me/uploads/ticket` | 申请本课作业的单文件直传地址；平台只收元数据 |
-| GET、PUT | `/api/v1/me/courses/{courseId}/homework-draft` | 本人草稿与文件回读，仅隔离样本开启直传 |
-| POST | `/api/v1/me/homework-submissions` | 按已保存草稿版本首次提交，提交后从学习进度回读审核状态 |
-| GET | `/api/v1/mgmt/homework-assignments` | 部长读取已发布的作业选项与说明 |
-| GET | `/api/v1/mgmt/homework-submissions` | 获取指定作业下已审核通过、尚未排期的申请 |
-| GET、POST | `/api/v1/mgmt/report-batches` | 查看或发布批次，重试沿用原请求键和内容 |
-| GET | `/api/v1/mgmt/report-assistants` | 部长查看可指派的在任助教 |
-| PUT | `/api/v1/mgmt/report-batches/{id}/assistant` | 按原评审编号校验后变更一场的评审 |
-| GET | `/api/v1/ta/homework-submissions` | 助教待审队列、课程筛选与去重人数 |
-| GET | `/api/v1/ta/homework-submissions/{id}` | 当次待审材料摘要与通过条件 |
-| GET | `/api/v1/ta/homework-submissions/{id}/materials/{kind}` | 重新核对权限后获取文件或仓库地址 |
-| POST | `/api/v1/ta/homework-submissions/{id}/review` | 办理材料审核，结果不明时回读原申请 |
-| GET | `/api/v1/me/learning-progress/staff/{scope}/roster` | `ta` 或 `department_head` 的 `items` 名单。403 时清除旧名单并重新读取本人职责 |
-| GET | `/api/v1/mgmt/students/overview` | 部长阶段人数概览；Q8 未定时关注人数为 `null` |
-| GET | `/api/v1/mgmt/students/matrix` | 部长阶段 × 课程状态矩阵 |
-| GET | `/api/v1/mgmt/homework-status` | 部长当前汇报申请及四步状态；课程和状态由页面独立筛选 |
-| PUT | `/api/v1/me/learning-progress/chapters/{id}/completion` | 整章，`{completed,expectedVersion}` |
-| PUT | `/api/v1/me/learning-progress/chapters/{id}/tasks/{taskId}/completion` | 单任务 |
+| `SERVICE_API_URL` | 运行期 | Next 同源代理的上游 API 地址，例如 `http://127.0.0.1:8010`。 |
+| `NEXT_BASE_PATH` | 构建期 | 子路径部署前缀，例如 `/servicesys`；本地可为空。注入为 `NEXT_PUBLIC_BASE_PATH`。 |
+| `NEXT_TELEMETRY_DISABLED` | 构建/运行 | 可选，本地可设为 `1`。 |
 
-409 表示版本冲突，页面重读；401 表示未登录，跳 `/login`。
+示例见 [.env.example](.env.example)。浏览器只访问同源 `/api/*`，由 `src/app/api/**/route.ts` 转发到 `SERVICE_API_URL`；无需浏览器直连 API/CORS。Cookie 的 `Path` 必须覆盖子路径，例如 API 用 `/servicesys/api`。
 
-## 代码组织
+## 验证与契约
 
-| 路径 | 内容 |
-| --- | --- |
-| `src/app/learning/` | React 学习进度页和章节详情；旧静态页仅作迁移对照 |
-| `src/app/level/` | 按当前版本核对本人资格、申请状态与证书 |
-| `src/app/plan/` | 本人四层规划、目标日期与冲突回读 |
-| `src/app/todos/` | 本人待办筛选、增改、删除撤销、计划完成度及双向勾选。本地候选确认后逐条保存，不调用模型 |
-| `src/app/messages/` | 本人消息列表、未读角标、详情、全部已读与移除个人副本。仅本机隔离数据 |
-| `src/app/learning/ReportSteps.tsx` | 学员和助教共用的四步汇报条 |
-| `src/app/ta/review/` | 助教审核页面、申请切换、材料核对和意见提交 |
-| `src/app/learning/HomeworkDraft.tsx` | HW-02 保存时核对分区与版本。文件服务启用后按本课必做和材料条件开放 HW-03，结果不明时先刷新核对 |
-| `src/app/session-change.ts` | 登录和退出后提醒同部署的首页及学习页重读本人数据，不广播身份或草稿 |
-| `src/app/today/` | 首页、职责菜单、名单与原型导航图标 |
-| `scripts/check_home.py`、`scripts/check_home.mjs` | 在 T1/T2 入口执行，使用同目录试点工具和外部六组样本验证生产构建 |
-
-同视口视觉对照可用 `HOME_CASES=student`、`HOME_VISUAL=1` 运行首页脚本，配合 `SCREENSHOT_DIR` 将四门课、十四章合成样本的双视口截图和几何写到独立目录。默认六种身份回归仍用原样本；两种模式均只使用脚本自建的临时 PostgreSQL。
-| `public/learning.css` | 旧静态页面样式，旧链接临时跳转 `/learning` 并保留查询参数 |
-| `src/app/login/` | 登录页、表单、角色跳转 |
-| `src/app/api/auth/` | 认证代理 |
-| `src/app/api/v1/[...path]/route.ts` | 进度接口代理 |
-| `src/api/generated/` | 从后端学习进度、大作业历史与等级 OpenAPI 生成的 TypeScript SDK |
-| `next.config.ts` | `output: 'standalone'`，`NEXT_BASE_PATH` 控制子路径 |
-| `scripts/check-api.mjs` | 在临时文件夹重新生成并与本仓 SDK 比对，可传入另一仓的快照路径 |
-
-同步契约时先在 API 工作树运行 `python -m scripts.export_openapi`，将 `docs/learning.openapi.json` 更新到本仓的 `api/learning.openapi.json`，再运行 `npm run api:generate` 和 `npm run api:check -- <后端快照路径>`。业务规则先维护接口原稿。生成目录不手改。
-
-## 子路径约束
-
-`basePath` 是编译期常量，构建时注入：`NEXT_BASE_PATH=/servicesys npm run build`。
-
-页面内所有地址跟随当前路径：
-
-```js
-const BASE = location.pathname.indexOf('/servicesys') === 0 ? '/servicesys' : '';
-fetch(BASE + '/api/v1/me/learning-progress');
+```bash
+node node_modules/typescript/bin/tsc --noEmit -p tsconfig.json
+npm run build
+npm run api:check -- ../szumiee-service-api/docs/learning.openapi.json
 ```
 
-页面中不得出现写死的 `/api/...`、`/login`、绝对路径样式表；静态资源用相对路径。写死会在子路径部署时返回 404 或 405。
+- 交接基线：TypeScript、Next 生产构建通过；API 单测 **309 项通过**（API 仓）。最新构建/验证针对本地副本，不是线上巡检。
+- 契约快照为 `api/learning.openapi.json`；它应与 API 仓 `docs/learning.openapi.json` 一致。
+- 更新契约：在 API 仓执行 `python -B -m scripts.export_openapi` → 复制到本仓 `api/learning.openapi.json` → `npm run api:generate` → `npm run api:check -- <API仓/docs/learning.openapi.json>`。**不要手改** `src/api/generated/`。
+- 目前提交的自动化测试主要是后端单元/契约测试 + 前端类型/构建/SDK 一致性检查；交互与截图核对在本地浏览器进行，仓库不附带可保证复跑当前真实数据的 E2E 环境。后续协作者应补 Playwright 等端到端回归前先准备隔离数据。
 
-## 部署
+## 代码地图
 
-见 [DEPLOY.md](DEPLOY.md)。设计取舍见 [DESIGN.md](DESIGN.md)。
-
-## 常见错误
-
-| 现象 | 原因 |
+| 路径 | 作用 |
 | --- | --- |
-| 页面 404 | 前端服务未启动，或产物缺 `public` |
-| 样式丢失 | 产物缺 `.next/static` |
-| 登录失败、接口返回 405 | 请求落到同机器的管理后台，nginx location 缺失 |
-| 登录成功但刷新 401 | 后端 `COOKIE_PATH` 与部署路径不一致 |
+| `src/app/today/Today.tsx`、`today.module.css` | 统一页面壳、菜单、路由状态、底部对话入口；主题/宽屏由 `usePreferences` + `appearance.module.css` 提供 `--content`、色板。 |
+| `src/app/history/ChatSheet.tsx`、`history.module.css` | 历史会话/本地预览的展开层与底部栏样式（同宽规则）。 |
+| `src/app/learning/`、`src/app/level/`、`src/app/plan/`、`src/app/todos/`、`src/app/messages/`、`src/app/profile/`、`src/app/achievements/`、`src/app/settings/` | 学员与通用功能。 |
+| `src/app/ta/students/StudentsPanel.tsx`、`students.module.css` | 负责学员六列、工作台三列/筛选、抽屉与提醒；助教工作台与名册读取严格校验。 |
+| `src/app/ta/review/ReviewPanel.tsx`、`ScorePreview.tsx` | 助教大作业审核、汇报队列、材料/评分与现场汇报评价。 |
+| `src/app/mgmt/publish/PublishForm.tsx`、`CandidatePanel.tsx`、`PublishedList.tsx`、`BatchPicker.tsx`、`AssistantPicker.tsx`、`ReportPeriodPicker.tsx`、`publish.module.css` | 部长汇报发布、改期、批次目录、评价助教选择、预览与已发布安排。 |
+| `src/app/mgmt/cert/MinisterPanel.tsx`、`minister.module.css` | 部长等级认定队列与批量/单条确认。 |
+| `src/app/mgmt/students/` | 部长学生概览、课程矩阵、汇报进展、只读学习详情。 |
+| `src/app/report-period.ts`、`report-period.css` | 全站共用日期+时段显示与选择控件。 |
+| `src/api/generated/` | 由 OpenAPI 生成的类型/SDK；禁止手工改。 `src/app/api/` 为同源认证/接口代理。 |
+| `scripts/check-api.mjs` | 在临时目录重新生成 SDK 并比对当前生成产物。 |
+| `scripts/check_home.*` | 历史隔离场景验证脚本，使用自建临时库/样本；不是当前真实副本的日常回归，可能需适配。 |
+| `api/learning.openapi.json` | API 契约快照。 |
+
+## 协作约定
+
+1. 从 `main`（最新协作基线）拉短期分支；提交前运行类型检查/构建；改接口先同步 OpenAPI 并重新生成 SDK，不手改生成文件。
+2. 业务口径变化（尤其课程完成、等级资格、汇报时间、审批权限）先确认再改代码，并同步 API 与页面。
+3. 不提交 `.env*` 真实密钥、数据库转储、个人材料、构建产物或浏览器临时证据；模板只留占位符。
+4. 不把“本地构建通过/本地真实副本联调”写成“已上线/已验收”；最终发证、写共享库、发布上线需单独授权和责任人确认。不要强推公共 `main`。
+5. 允许的提交前缀：`feat|fix|docs(scope): ...`，一次提交一个主题；历史演练记录只追加更正，不覆盖原始证据。
