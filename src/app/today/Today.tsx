@@ -96,7 +96,7 @@ export default function Today({ section = 'today', managementStudentId, learning
     const settings = section === 'settings';
     const history = section === 'history';
     const learning = section === 'learning';
-    const personal = achievements || profile || settings || history;
+    const personal = achievements || settings || history;
     const grading = section === 'level';
     const review = section === 'review';
     const onsite = section === 'onsite';
@@ -454,7 +454,8 @@ export default function Today({ section = 'today', managementStudentId, learning
                 : learning ? <Learning key={`${identity.id}:${learningSelection?.courseId ?? ''}:${learningSelection?.chapterId ?? ''}`}
                     accountId={identity.id} dark={dark} {...learningSelection} />
                 : planning ? <PlanPanel key={identity.id} accountId={identity.id} />
-                : profile ? <ProfilePanel key={identity.id} accountId={identity.id} />
+                : profile ? <ProfilePanel key={identity.id} accountId={identity.id}
+                    progress={progress} progressPending={loadingProgress} />
                 : achievements ? <AchievementPanel key={identity.id} accountId={identity.id} />
                 : history ? <HistoryPanel key={`${identity.id}:${historyVersion}`} accountId={identity.id}
                     open={openChat} expired={() => setNotice(expiredMessage)} />
@@ -509,10 +510,6 @@ function Dashboard({ accountId, loading, progress, granted, retry, show }: Dashb
                     </span></div>
                 </div>)}
             {granted && <p className={styles.granted}>已认证等级：{granted}</p>}
-            <div className={styles.links}>
-                <Link href="/level">我的等级 ›</Link>
-                <Link href="/profile">我的档案 ›</Link>
-            </div>
         </section>
         <div className={styles.columns}>
             {accountId ? <HomeTodos key={accountId} accountId={accountId} refreshProgress={retry} />
