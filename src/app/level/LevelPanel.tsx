@@ -18,6 +18,7 @@ const statusLabels = {
     pendingMinister: '待部长初审', pendingAdmin: '待后台终审', granted: '已认定', rejected: '未通过',
     unknown: '申请状态待核对',
 };
+const chapterNumerals = ['一', '二', '三', '四', '五', '六', '七', '八', '九', '十'];
 const levelSelectionListeners = new Map<string, Set<() => void>>();
 const levelSelectionFallback = new Map<string, EligibilityLevel['id']>();
 
@@ -232,7 +233,7 @@ export default function LevelPanel({ eligibility, applications, certificates, pr
                 if (!course) return <p key={item.id}>{name} · 暂无本人学习记录</p>;
                 const chapters = course.chapters.map((chapter, index) => {
                     const required = chapter.totalRequiredTasks > 0;
-                    return { ...chapter, index, required,
+                    return { ...chapter, required, label: `第${chapterNumerals[index] ?? index + 1}章`,
                         percent: required ? Math.min(100, Math.max(0, chapter.progressPercent)) : 0 };
                 });
                 return <article key={item.id} className={styles.detail}>
@@ -244,13 +245,19 @@ export default function LevelPanel({ eligibility, applications, certificates, pr
                     </div>
                     {!!chapters.length && <div className={styles.chapterOverview}>
                         <div className={styles.chapterHeading}><span>章节进度</span><span>共 {chapters.length} 章</span></div>
-                        <div className={styles.chapterBar} role="img"
-                            aria-label={`${name}章节进度：共 ${chapters.length} 章；${chapters.map(chapter =>
-                                chapter.required ? `第${chapter.index + 1}章 ${chapter.percent}%` : `第${chapter.index + 1}章无必做任务`).join('，')}`}>
-                            {chapters.map(chapter => <span key={chapter.id}>
-                                <span style={{ width: `${chapter.percent}%` }} />
-                            </span>)}
-                        </div>
+                        <ol className={styles.chapterBlocks} aria-label={`${name}章节必做任务进度，共 ${chapters.length} 章`}>
+                            {chapters.map(chapter => <li key={chapter.id}>
+                                <span className={styles.chapterBlock} role="progressbar" aria-label={chapter.label}
+                                    aria-valuemin={chapter.required ? 0 : undefined} aria-valuemax={chapter.required ? 100 : undefined}
+                                    aria-valuenow={chapter.required ? chapter.percent : undefined}
+                                    aria-valuetext={chapter.required ? `必做任务进度 ${chapter.percent}%` : '无必做任务'}>
+                                    <span className={styles.chapterLabel} aria-hidden="true">{chapter.label}</span>
+                                    <span className={styles.chapterFill} style={{ width: `${chapter.percent}%` }} aria-hidden="true">
+                                        <span>{chapter.label}</span>
+                                    </span>
+                                </span>
+                            </li>)}
+                        </ol>
                     </div>}
                 </article>;
             })}
