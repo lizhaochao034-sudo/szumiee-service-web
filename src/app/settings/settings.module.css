@@ -7,7 +7,7 @@
 }
 .settings :is(h2, summary) { font-size: 13.5px; font-weight: 700; }
 .settings summary { cursor: pointer; }
-.settings p { color: var(--muted); line-height: 1.7; }
+.settings p { color: var(--muted); line-height: 1.7; overflow-wrap: anywhere; }
 .settings :is(section, details) > :not(:first-child) { margin-top: 10px; }
 .row { display: flex; align-items: center; gap: 6px; font-size: 12.5px; }
 .row > span { margin-right: auto; }
@@ -58,7 +58,13 @@
 .settings .modelActions button { min-height: 34px; padding: 6px 12px; font-size: 12px; }
 .settings .modelActions .modelSave:enabled { border-color: var(--accent); color: var(--surface); background: var(--accent); }
 .settings .modelActions button:disabled { cursor: not-allowed; opacity: .58; }
-.modelFeedback { padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; font-size: 12px; }
+.modelFeedback, .settingsFeedback { padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; font-size: 12px; }
+.associationName { color: var(--text); font-weight: 600; }
+.associationDetails { display: grid; gap: 12px; color: var(--text); line-height: 1.8; }
+.associationDetails p { margin: 0; color: var(--text); white-space: pre-wrap; overflow-wrap: anywhere; }
+.associationContact { display: grid; gap: 4px; margin: 0; padding-top: 12px; border-top: 1px solid var(--line); }
+.associationContact dt { color: var(--muted); font-size: 12px; }
+.associationContact dd { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
 .profileDialog {
     width: min(820px, calc(100vw - 32px));
     max-width: none;

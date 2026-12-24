@@ -3,21 +3,22 @@
 import { useEffect, useRef, useState } from 'react';
 import styles from './model-provider.module.css';
 
-export type ModelProvider = 'openai' | 'deepseek' | 'custom';
+export type ModelProvider = 'openai' | 'deepseek' | 'openai_compatible';
 
 const options: { value: ModelProvider; label: string }[] = [
     { value: 'openai', label: 'OpenAI' },
     { value: 'deepseek', label: 'DeepSeek' },
-    { value: 'custom', label: '自定义兼容接口（OpenAI-compatible）' },
+    { value: 'openai_compatible', label: '自定义兼容接口（OpenAI-compatible）' },
 ];
 
 /**
  * 用与筛选器一致的自定义浮层选择模型服务商，支持键盘、点击外部和 Escape 收起。
  * @param value 当前选择的服务商；空字符串表示尚未选择。
  * @param onChange 用户明确选中某一项时回调。
+ * @param disabled 请求处理中禁止更改。
  */
-export default function ModelProviderPicker({ value, onChange }: {
-    value: ModelProvider | ''; onChange: (value: ModelProvider) => void;
+export default function ModelProviderPicker({ value, onChange, disabled = false }: {
+    value: ModelProvider | ''; onChange: (value: ModelProvider) => void; disabled?: boolean;
 }) {
     const [open, setOpen] = useState(false);
     const root = useRef<HTMLDivElement>(null);
@@ -43,7 +44,7 @@ export default function ModelProviderPicker({ value, onChange }: {
             document.removeEventListener('pointerdown', closeOutside);
             document.removeEventListener('keydown', closeByKey);
         };
-    }, [open, value]);
+    }, [open, value, disabled]);
 
     function moveTo(index: number) {
         choices.current[(index + options.length) % options.length]?.focus();
@@ -60,8 +61,10 @@ export default function ModelProviderPicker({ value, onChange }: {
     }}>
         <button type="button" ref={trigger} className={styles.trigger} data-placeholder={!value}
             aria-labelledby="model-provider-label model-provider-value" aria-haspopup="listbox"
-            aria-expanded={open} aria-controls="model-provider-options" onClick={() => setOpen(visible => !visible)}
+            aria-expanded={open && !disabled} aria-controls="model-provider-options" disabled={disabled}
+            onClick={() => { if (!disabled) setOpen(visible => !visible); }}
             onKeyDown={event => {
+                if (disabled) return;
                 if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
                     event.preventDefault();
                     setOpen(true);
@@ -69,9 +72,9 @@ export default function ModelProviderPicker({ value, onChange }: {
             }}>
             <span id="model-provider-value">{current?.label ?? '请选择服务商'}</span>
         </button>
-        {open && <div className={styles.menu} id="model-provider-options" role="listbox" aria-labelledby="model-provider-label">
+        {open && !disabled && <div className={styles.menu} id="model-provider-options" role="listbox" aria-labelledby="model-provider-label">
             {options.map((option, index) => <button type="button" role="option" key={option.value}
-                ref={element => { choices.current[index] = element; }} aria-selected={option.value === value}
+                ref={element => { choices.current[index] = element; }} aria-selected={option.value === value} disabled={disabled}
                 className={styles.option} onClick={() => choose(option.value)} onKeyDown={event => {
                     if (event.key === 'ArrowDown') { event.preventDefault(); moveTo(index + 1); }
                     else if (event.key === 'ArrowUp') { event.preventDefault(); moveTo(index - 1); }
