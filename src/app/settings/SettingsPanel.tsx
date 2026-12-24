@@ -75,7 +75,7 @@ export default function SettingsPanel({ accountId, logout }: { accountId: string
         </details>
         <details>
             <summary>关于应用</summary>
-            <p>卓工协会服务平台 · Web 应用 v{version}</p>
+            <p>培养服务平台 · Web 应用 v{version}</p>
             <button onClick={confirmClear}>清理本机偏好缓存</button>
             <p>仅清理本机的主题、内容宽度和通知偏好。</p>
             {feedback && <p role="status">{feedback}</p>}

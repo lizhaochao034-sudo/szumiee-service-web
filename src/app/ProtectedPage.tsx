@@ -12,5 +12,5 @@ export default function ProtectedPage({ title }: { title: string }) {
   useEffect(() => { fetch('/api/auth/me', { credentials: 'same-origin' }).then(async (response) => { if (!response.ok) throw new Error('未登录'); return response.json() as Promise<Identity> }).then(setIdentity).catch(() => router.replace('/login')).finally(() => setStatus('')) }, [router])
   async function logout() { await fetch('/api/auth/logout', { method: 'POST', credentials: 'same-origin' }); router.replace('/login') }
   if (!identity) return <main className={styles.page}><section className={styles.card}><p>{status}</p></section></main>
-  return <main className={styles.page}><section className={styles.card}><p className={styles.brand}>卓工协会 · 学习管理系统</p><h1>{title}</h1><p>你好，{identity.name}。</p><p>当前身份：{identity.role}</p><button type="button" className={styles.submit} onClick={logout}>退出登录</button></section></main>
+  return <main className={styles.page}><section className={styles.card}><p className={styles.brand}>卓工协会 · 培养服务平台</p><h1>{title}</h1><p>你好，{identity.name}。</p><p>当前身份：{identity.role}</p><button type="button" className={styles.submit} onClick={logout}>退出登录</button></section></main>
 }
