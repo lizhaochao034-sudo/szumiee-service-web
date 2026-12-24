@@ -404,7 +404,7 @@ export default function Today({ section = 'today', managementStudentId, learning
                         <NavIcon name="taLevel" />等级认定</Link>
                 </>}
                 <hr />
-                <button onClick={() => openChat()}><NavIcon name="dialog" />新建对话</button>
+                <button disabled={!identity} onClick={() => openChat()}><NavIcon name="dialog" />新建对话</button>
                 <Link href="/history" aria-current={history && !roster ? 'page' : undefined}
                     onClick={() => { closeChat(); setMenu(false); if (history && roster) void home(); }}>
                     <NavIcon name="history" />历史聊天记录</Link>
@@ -428,9 +428,29 @@ export default function Today({ section = 'today', managementStudentId, learning
             </div>}
             {notice && <p role="status" className={styles.notice}>{notice}</p>}
             {warning && <p role="status" className={styles.notice}>{warning}</p>}
+            {!identity && error && <p role="alert" className={styles.notice}>{error}，正在自动重试。
+                <button type="button" onClick={() => void home()}>立即重试</button></p>}
             {!identity && settings ? <SettingsPanel key="pending-settings" />
             : !identity && section === 'today' ? <Dashboard loading granted="" retry={() => home()} show={showPreview} />
             : !identity && learning ? <LearningPlaceholder dark={dark} />
+            : !identity && profile ? <ProfilePanel key="pending-profile" progress={progress} progressPending />
+            : !identity && achievements ? <AchievementPanel key="pending-achievements" />
+            : !identity && grading ? <LevelPanel key="pending-level" retry={() => home()} />
+            : !identity && planning ? <PlanPanel key="pending-plan" />
+            : !identity && todos ? <TodoPanel key="pending-todos" />
+            : !identity && messages ? <MessagePanel key="pending-messages" report={setInbox} />
+            : !identity && history ? <HistoryPanel key="pending-history" open={openChat}
+                expired={() => setNotice(expiredMessage)} canCreate={false} />
+            : !identity && (review || onsite) ? <ReviewPanel key="pending-review" onsite={onsite} />
+            : !identity && publishing ? <CandidatePanel key="pending-publish"
+                onCancel={() => router.push('/mgmt/students')} />
+            : !identity && minister ? <MinisterPanel key="pending-minister" />
+            : !identity && managementStudents ? managementDetail ? <ManagementLearningPanel
+                key={`pending-learning:${managementStudentId}`} studentId={managementStudentId ?? ''} /> : <>
+                    <ManagementOverviewPanel key="pending-overview" />
+                    <ManagementHomeworkStatusPanel key="pending-homework" />
+                </>
+            : !identity && (students || attention) ? <StudentsPanel key="pending-students" attention={attention} />
             : !identity ? <PendingPanel section={section} />
             : roster ? <section className={styles.roster}>
                 {roster.failed ? <p role="alert">读取失败，请刷新名单。</p>
@@ -459,13 +479,12 @@ export default function Today({ section = 'today', managementStudentId, learning
                 : profile ? <ProfilePanel key={identity.id} accountId={identity.id}
                     progress={progress} progressPending={loadingProgress} />
                 : achievements ? <AchievementPanel key={identity.id} accountId={identity.id} />
-                : history ? <HistoryPanel key={`${identity.id}:${historyVersion}`} accountId={identity.id}
+                : history ? <HistoryPanel key={`${identity.id}:${historyVersion}`} accountId={identity.id} canCreate
                     open={openChat} expired={() => setNotice(expiredMessage)} />
                 : settings ? <SettingsPanel key={identity.id} accountId={identity.id} />
                 : todos ? <TodoPanel key={identity.id} accountId={identity.id} />
                 : publishing ? <CandidatePanel key={identity.id} managerId={identity.id}
                     onCancel={() => router.push('/mgmt/students')} />
-                : grading && loadingProgress ? <p role="status">正在读取等级信息…</p>
                 : grading ? <LevelPanel key={identity.id} eligibility={eligibility} applications={applications} progress={progress}
                     certificates={certificates} retry={() => home()} />
                 : <Dashboard loading={loadingProgress} accountId={identity.id} progress={progress} granted={granted}
@@ -515,7 +534,8 @@ function Dashboard({ accountId, loading, progress, granted, retry, show }: Dashb
         </section>
         <div className={styles.columns}>
             {accountId ? <HomeTodos key={accountId} accountId={accountId} refreshProgress={retry} />
-                : <section className={styles.homeTodos}><h2>我的待办</h2><p role="status">正在读取待办…</p></section>}
+                : <section className={styles.homeTodos}><h2>我的待办<Link href="/todos">全部 ›</Link></h2>
+                    <p role="status">正在读取待办…</p></section>}
             <section><h2>论坛<button onClick={() => show('论坛')}>全部 ›</button></h2>
                 <p>交流区暂未开放。</p>
                 <button onClick={() => show('论坛')}>查看交流区预览</button></section>

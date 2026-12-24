@@ -17,15 +17,17 @@ function localDay() {
     return `${now.getFullYear()}-${month}-${String(now.getDate()).padStart(2, '0')}`;
 }
 
-/** 每层使用独立表单，正常保存时不清空其他层尚未提交的输入。 */
+/** 每层使用独立表单；未取得规划时仍保留计数位、日期和操作骨架但不可提交。 */
 function PlanCard({ title, scope, items, busy, save }: {
-    title: string; scope: Scope; items: PlanItem[]; busy: boolean; save: (change: Change) => Promise<boolean>;
+    title: string; scope: Scope; items?: PlanItem[]; busy: boolean; save: (change: Change) => Promise<boolean>;
 }) {
     const [edit, setEdit] = useState<PlanItem>();
     const [content, setContent] = useState('');
     const [date, setDate] = useState(localDay);
     const [error, setError] = useState('');
     const input = useRef<HTMLInputElement>(null);
+    const rows = items ?? [];
+    const locked = busy || !items;
 
     function fill(item?: PlanItem) {
         setEdit(item);
@@ -45,21 +47,21 @@ function PlanCard({ title, scope, items, busy, save }: {
     }
 
     return <section className={styles.card} aria-label={title}>
-        <h2>{title}<span>{items.length} 项</span></h2>
-        {items.map(item => <div className={styles.row} key={item.id}>
+        <h2>{title}<span>{items ? `${items.length} 项` : '—'}</span></h2>
+        {rows.map(item => <div className={styles.row} key={item.id}>
             <div>{item.content}<small>目标日期：<time dateTime={item.date}>{item.date}</time></small></div>
-            <button disabled={busy} onClick={() => fill(item)}>编辑</button>
-            <button disabled={busy} onClick={async () => {
+            <button disabled={locked} onClick={() => fill(item)}>编辑</button>
+            <button disabled={locked} onClick={async () => {
                 if (await save({ remove: item }) && edit?.id === item.id) fill();
             }}>删除</button>
         </div>)}
         <form noValidate onSubmit={event => { event.preventDefault(); void submit(); }}>
             <input ref={input} aria-label={`${title}规划内容`} placeholder={`${title}目标或安排`} value={content}
-                disabled={busy} onChange={event => setContent(event.target.value)} />
-            <input type="date" aria-label={`${title}目标日期`} value={date} disabled={busy}
+                disabled={locked} onChange={event => setContent(event.target.value)} />
+            <input type="date" aria-label={`${title}目标日期`} value={date} disabled={locked}
                 onChange={event => setDate(event.target.value)} />
-            <button disabled={busy}>{edit ? '保存修改' : '添加规划'}</button>
-            {edit && <button type="button" disabled={busy} onClick={() => fill()}>取消</button>}
+            <button disabled={locked}>{edit ? '保存修改' : '添加规划'}</button>
+            {edit && <button type="button" disabled={locked} onClick={() => fill()}>取消</button>}
             {error && <p role="alert">{error}</p>}
         </form>
     </section>;
@@ -69,7 +71,7 @@ function PlanCard({ title, scope, items, busy, save }: {
  * 办理本人规划，写入结果不明时先回读，不自动重放。
  * @param props 外层已确认的身份，换号时由外层卸载旧面板。
  */
-export default function PlanPanel({ accountId }: { accountId: string }) {
+export default function PlanPanel({ accountId }: { accountId?: string }) {
     const router = useRouter();
     const pending = useRef<AbortController | null>(null);
     const [items, setItems] = useState<PlanItem[]>();
@@ -82,6 +84,7 @@ export default function PlanPanel({ accountId }: { accountId: string }) {
         pending.current = controller;
         setError('');
         setItems(undefined);
+        if (!accountId) return;
         try {
             const result = await readMyPlans({ ...options, signal: controller.signal });
             if (controller.signal.aborted) return;
@@ -107,7 +110,7 @@ export default function PlanPanel({ accountId }: { accountId: string }) {
     }, [load]);
 
     async function save(change: Change) {
-        if (!items || pending.current) return false;
+        if (!items || pending.current || !accountId) return false;
         const controller = new AbortController();
         pending.current = controller;
         const request = { ...options, signal: controller.signal };
@@ -153,8 +156,10 @@ export default function PlanPanel({ accountId }: { accountId: string }) {
         }
     }
 
-    if (error) return <div role="alert">{error} <button onClick={() => void load()}>重新读取</button></div>;
-    if (!items) return <p role="status">正在读取规划…</p>;
-    return <>{cards.map(([scope, title]) => <PlanCard key={scope} scope={scope} title={title}
-        items={items.filter(item => item.scope === scope)} busy={busy} save={save} />)}</>;
+    return <>
+        {error ? <div role="alert">{error} <button onClick={() => void load()}>重新读取</button></div>
+            : !items && <p role="status">正在读取规划…</p>}
+        {cards.map(([scope, title]) => <PlanCard key={scope} scope={scope} title={title}
+            items={items?.filter(item => item.scope === scope)} busy={busy} save={save} />)}
+    </>;
 }

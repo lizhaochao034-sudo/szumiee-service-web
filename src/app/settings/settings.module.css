@@ -43,6 +43,7 @@
     font-size: 12.5px;
 }
 .modelField input::placeholder { color: var(--subtle); }
+.modelField input:disabled { color: var(--subtle); background: var(--bg); cursor: not-allowed; }
 .modelField input:focus-visible, .modelToggle:focus-visible {
     outline: 2px solid var(--accent);
     outline-offset: 2px;

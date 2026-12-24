@@ -85,52 +85,52 @@ function valueText(value: unknown) {
     return text(value) ?? '待补充';
 }
 
-/** 只读本人资料；归属单位及其状态由后端真实来源返回，切换账号时丢弃旧请求。 */
+/** 只读本人资料；未取得数据时保留档案结构与字段标签，仅值位显示占位。 */
 export default function ProfilePanel({ accountId, progress, progressPending }: {
-    accountId: string; progress?: Progress; progressPending: boolean;
+    accountId?: string; progress?: Progress; progressPending: boolean;
 }) {
     const { data: profile, retry } = usePersonalRead<MyProfile>(accountId, readMyProfile);
-
-    if (profile === undefined) return <p role="status">正在读取个人资料…</p>;
-    if (!profile) return <div role="alert">个人资料暂不可用。{' '}
-        <button onClick={retry}>重新读取</button>
-    </div>;
-
-    const details = profile as ProfileDetails;
+    const loaded = Boolean(profile);
+    const details = (profile ?? {}) as ProfileDetails;
     const affiliation = affiliationOf(details.affiliation);
     const history = campHistory(details.campPeriods);
     const seat = affiliation === 'camp' ? seatOf(details) : null;
-    const name = profile.name?.trim();
-    const course = currentCourses(progress, progressPending);
+    const name = profile?.name?.trim();
+    const course = profile ? currentCourses(progress, progressPending) : '—';
+    const shown = (value: unknown) => loaded ? valueText(value) : '—';
     const base = [
-        ['学校', valueText(profile.school)],
-        ['专业', valueText(profile.major)],
-        ['年级', valueText(profile.grade)],
-        ['部门', valueText(profile.department)],
-        ['身份', valueText(profile.identity)],
+        ['学校', shown(profile?.school)],
+        ['专业', shown(profile?.major)],
+        ['年级', shown(profile?.grade)],
+        ['部门', shown(profile?.department)],
+        ['身份', shown(profile?.identity)],
     ] as const;
     const fields = affiliation === 'association' ? [
         ...base,
-        ['协会状态', associationState(details.associationStatus) ?? '待核对'],
-        ['培训状态', valueText(profile.trainingStatus)],
+        ['协会状态', associationState(details.associationStatus) ?? (loaded ? '待核对' : '—')],
+        ['培训状态', shown(profile?.trainingStatus)],
         ['当前课程', course],
-        ['工程师等级', levelText(profile.engineerLevels)],
+        ['工程师等级', loaded ? levelText(profile?.engineerLevels ?? null) : '—'],
     ] : [
         ...base,
-        [affiliation === 'camp' ? '参训状态' : '培训状态', valueText(profile.trainingStatus)],
+        [affiliation === 'camp' ? '参训状态' : '培训状态', shown(profile?.trainingStatus)],
         ['当前课程', course],
-        ['工程师等级', levelText(profile.engineerLevels)],
+        ['工程师等级', loaded ? levelText(profile?.engineerLevels ?? null) : '—'],
     ];
 
     return <section className={styles.profile} aria-label="本人档案">
         <div className={styles.header}>
-            <span className={styles.avatar} aria-hidden="true">{name ? Array.from(name)[0] : '—'}</span>
-            <h2>{name || '待补充'}</h2>
+            <span className={styles.avatar} aria-hidden="true">{name ? Array.from(name)[0] : loaded ? '—' : '…'}</span>
+            <h2>{name || (loaded ? '待补充' : '—')}</h2>
             <span className={styles.unit} data-affiliation={affiliation ?? 'unknown'}
-                aria-label={`归属单位：${affiliation ? camps[affiliation] : '待核对'}`}>
-                {affiliation ? camps[affiliation] : '归属单位待核对'}
+                aria-label={`归属单位：${affiliation ? camps[affiliation] : loaded ? '待核对' : '待连接'}`}>
+                {affiliation ? camps[affiliation] : loaded ? '归属单位待核对' : '归属单位待连接'}
             </span>
         </div>
+        {profile === undefined && <p className={styles.state} role="status">正在读取个人资料…</p>}
+        {profile === null && <p className={styles.state} role="alert">个人资料暂不可用。{' '}
+            <button onClick={retry}>重新读取</button>
+        </p>}
         <div className={styles.details}>
             <dl className={styles.fields}>
                 {fields.map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}
@@ -145,7 +145,7 @@ export default function ProfilePanel({ accountId, progress, progressPending }: {
             </section>}
             <section className={styles.experience} aria-label="培训经历">
                 <h3>培训经历</h3>
-                {history === null ? <p>待核对</p> : history.length
+                {!loaded ? <p>—</p> : history === null ? <p>待核对</p> : history.length
                     ? <ul>{history.map(item => <li key={item}>{item}</li>)}</ul>
                     : <p>暂无记录</p>}
             </section>

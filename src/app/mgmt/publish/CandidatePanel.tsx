@@ -11,7 +11,7 @@ import styles from './publish.module.css';
 const options = { baseUrl: process.env.NEXT_PUBLIC_BASE_PATH ?? '', cache: 'no-store' } as const;
 
 /** 选择已发布的大作业。切换作业或刷新会废弃旧名单、旧选择以及尚未返回的请求。 */
-export default function CandidatePanel({ managerId, onCancel }: { managerId: string; onCancel: () => void }) {
+export default function CandidatePanel({ managerId, onCancel }: { managerId?: string; onCancel: () => void }) {
     const router = useRouter();
     const [works, setWorks] = useState<ReportAssignment[]>();
     const [filter, setFilter] = useState({ assignmentId: '' });
@@ -31,6 +31,7 @@ export default function CandidatePanel({ managerId, onCancel }: { managerId: str
     }
 
     useEffect(() => {
+        if (!managerId) return;
         const controller = new AbortController();
         const signal = controller.signal;
         function allowed(status?: number, account?: string) {
@@ -88,14 +89,15 @@ export default function CandidatePanel({ managerId, onCancel }: { managerId: str
                         </button>)}</div>
                     {!failed && works?.length === 0 && <p>暂无已发布的大作业</p>}
                 </section>
-                {failed ? <p role="alert">未能取得完整名单，请刷新页面重试。</p>
-                    : !works || (active && !people) ? <p role="status">正在读取候选名单…</p>
-                    : people && <section>
-                        <div className={styles.row}>
-                            <h2>② 选择汇报学员</h2>
-                            <button disabled={busy || !people.length} onClick={selectAll}>全选</button>
-                        </div>
-                        {!people.length ? <p>该作业暂无待排期学员</p> :
+                <section>
+                    <div className={styles.row}>
+                        <h2>② 选择汇报学员</h2>
+                        <button disabled={busy || !people?.length} onClick={selectAll}>全选</button>
+                    </div>
+                    {failed ? <p role="alert">未能取得完整名单，请刷新页面重试。</p>
+                        : !works || (active && !people) ? <p role="status">正在读取候选名单…</p>
+                        : !people ? <p>—</p>
+                        : !people.length ? <p>该作业暂无待排期学员</p> :
                             <div className={styles.grid}>{people.map(({ submissionId, studentName }) =>
                                 <label key={submissionId}>
                                     <input type="checkbox" disabled={busy} checked={selected.includes(submissionId)}
@@ -103,9 +105,9 @@ export default function CandidatePanel({ managerId, onCancel }: { managerId: str
                                             : selected.filter(id => id !== submissionId))} />
                                     <strong>{studentName}</strong>
                                 </label>)}</div>}
-                    </section>}
+                </section>
             </div>
-            {active && people && <PublishForm key={active.id} managerId={managerId} assignment={active}
+            {active && people && managerId && <PublishForm key={active.id} managerId={managerId} assignment={active}
                 selected={people.filter(person => selected.includes(person.submissionId))}
                 onBusy={setBusy} onCancel={onCancel} onPublished={message => {
                     setBusy(false);
@@ -113,6 +115,31 @@ export default function CandidatePanel({ managerId, onCancel }: { managerId: str
                     setRevision(value => value + 1);
                     refresh(active.id);
                 }} />}
+            {!(active && people) && <>
+                <section className={styles.dateCard}>
+                    <h2>③ 选择汇报日期</h2>
+                    <div className={styles.scheduleFields}>
+                        <div className={styles.dateRow}>
+                            <label className={styles.scheduleField}><span>日期</span>
+                                <input type="date" disabled value="" readOnly /></label>
+                            <div role="group" aria-label="汇报时段">
+                                <button type="button" disabled>上午</button><button type="button" disabled>下午</button>
+                            </div>
+                        </div>
+                        <div className={styles.batchRow}><button type="button" disabled>未选择</button></div>
+                    </div>
+                </section>
+                <section className={styles.assistantCard}>
+                    <h2>④ 选择评价助教</h2><button type="button" disabled>暂不安排</button>
+                </section>
+                <section className={styles.previewCard}>
+                    <h2>⑤ 发布预览</h2><strong>— · — · —</strong><p>—</p>
+                </section>
+                <footer className={styles.publishFooter}>
+                    <button type="button" onClick={onCancel}>取消</button>
+                    <button type="button" className={styles.confirm} disabled>确认发布</button>
+                </footer>
+            </>}
             <PublishedList key={revision} managerId={managerId} notifyCount={selected.length} onNotice={setNotice} />
         </div>
     </div>;

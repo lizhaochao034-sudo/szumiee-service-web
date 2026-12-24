@@ -8,7 +8,7 @@ import { deleteMyMessage, markAllMyMessagesRead, markMyMessageRead, readMyMessag
 import styles from './messages.module.css';
 
 type Scope = 'all' | 'today' | 'week' | 'custom';
-type Props = { accountId: string; counts?: InboxCount; report: (counts?: InboxCount) => void };
+type Props = { accountId?: string; counts?: InboxCount; report: (counts?: InboxCount) => void };
 type Range = { startMs?: number; endMs?: number; error?: string };
 type Action = { kind: 'open' | 'delete'; item: InboxItem } | { kind: 'all' };
 const filters: [Scope, string][] = [['all', '全部'], ['today', '今天'], ['week', '本周'], ['custom', '自定义时间范围']];
@@ -59,7 +59,7 @@ export default function MessagePanel({ accountId, counts, report }: Props) {
 
     useEffect(() => () => active.current?.abort(), []);
     useEffect(() => {
-        if (error) return;
+        if (error || !accountId) return;
         const controller = new AbortController();
         void readMyMessages({ ...options, signal: controller.signal, query: { startMs, endMs } }).then(response => {
             if (controller.signal.aborted) return;
@@ -83,7 +83,7 @@ export default function MessagePanel({ accountId, counts, report }: Props) {
     }
 
     async function act(action: Action) {
-        if (active.current || !page || (action.kind === 'open' && !action.item.unread)) return;
+        if (!accountId || active.current || !page || (action.kind === 'open' && !action.item.unread)) return;
         const controller = new AbortController();
         active.current = controller;
         setBusy(true);

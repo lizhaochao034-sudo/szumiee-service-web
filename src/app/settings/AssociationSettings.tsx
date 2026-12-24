@@ -15,14 +15,14 @@ export default function AssociationSettings({ accountId }: { accountId?: string 
 
     return <section aria-label="关于协会">
         <h2>关于协会</h2>
+        {hasProfile && <>
+            <p className={styles.associationName}>{data.name?.trim() || '协会资料'}</p>
+            {data.summary?.trim() && <p>{data.summary}</p>}
+        </>}
+        <button type="button" disabled={!hasProfile} onClick={() => setOpen(true)}>查看协会资料</button>
         {data === undefined ? <p role="status">正在读取协会资料…</p>
             : data === null ? <p role="alert">协会资料暂不可用。 <button type="button" onClick={retry}>重新读取</button></p>
-            : !hasProfile ? <p>协会资料暂未发布。</p>
-            : <>
-                <p className={styles.associationName}>{data.name?.trim() || '协会资料'}</p>
-                {data.summary?.trim() && <p>{data.summary}</p>}
-                <button type="button" onClick={() => setOpen(true)}>查看协会资料</button>
-            </>}
+            : !hasProfile && <p>协会资料暂未发布。</p>}
         {open && hasProfile && <AssociationDialog profile={data} onClose={() => setOpen(false)} />}
     </section>;
 }

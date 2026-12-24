@@ -18,6 +18,8 @@ const statusLabels = {
     pendingMinister: '待部长初审', pendingAdmin: '待后台终审', granted: '已认定', rejected: '未通过',
     unknown: '申请状态待核对',
 };
+const pendingLevels = [{ id: 'basic', name: '初阶' }, { id: 'mid', name: '中阶' },
+    { id: 'high', name: '高阶' }, { id: 'top', name: '卓越' }] as const;
 const chapterNumerals = ['一', '二', '三', '四', '五', '六', '七', '八', '九', '十'];
 const levelSelectionListeners = new Map<string, Set<() => void>>();
 const levelSelectionFallback = new Map<string, EligibilityLevel['id']>();
@@ -149,7 +151,36 @@ export default function LevelPanel({ eligibility, applications, certificates, pr
     const gaps = useRef<HTMLDialogElement>(null);
     const current = eligibility?.levels.find(level => level.id === selected);
     if (!current || !eligibility || eligibility.levels.length !== 4) {
-        return <div role="alert" className={styles.card}>暂时无法读取等级条件。 <button onClick={retry}>重新读取</button></div>;
+        return <div className={styles.panel} aria-busy={!eligibility}>
+            <p role="status">{eligibility ? '等级条件不完整。' : '正在读取等级信息…'}{' '}
+                <button type="button" onClick={() => void retry()}>重新读取</button></p>
+            <section className={styles.card}>
+                <h2>四阶阶梯</h2>
+                <div role="group" aria-label="查看等级条件" className={styles.switches}>
+                    {pendingLevels.map(level => <button key={level.id} aria-label={level.name} disabled>
+                        {level.name}<span>待连接</span></button>)}
+                </div>
+                <ol className={styles.steps} aria-label="认定流程">
+                    <li>学习进度推进</li><li>达到资格</li><li>完成认定</li>
+                </ol>
+            </section>
+            <div className={styles.columns}>
+                <section className={styles.card}>
+                    <h2>认定条件</h2>
+                    <p>—</p>
+                    <button className={styles.apply} disabled>提交工程师等级认定申请</button>
+                    <section className={styles.guide} aria-label="工程师等级认定要求及出处">
+                        <h3>认定要求</h3><p>—</p>
+                    </section>
+                </section>
+                <section className={styles.card} aria-label="我的证书">
+                    <h2>我的证书</h2><div className={styles.certificate}>—</div>
+                </section>
+            </div>
+            <section className={styles.card}>
+                <h2>课程进度明细 <small>必做任务进度</small></h2><p>—</p>
+            </section>
+        </div>;
     }
     const catalogue = new Map(progress?.levels.flatMap(level => level.courses).map(course => [course.id, course]));
     const done = current.courses.filter(course => course.completed === true).length;
@@ -204,13 +235,15 @@ export default function LevelPanel({ eligibility, applications, certificates, pr
                     <strong>{course.name || '课程名称待核对'}</strong>
                     <span>{course.completed === null ? '待核对' : course.completed ? '已完成' : '未完成'}</span>
                 </div>)}
-                {!current.applicationScope ? <p>该等级本期仅供查看。</p>
-                    : !applications ? <p role="alert">申请状态读取失败。 <button onClick={retry}>重新读取</button></p>
-                    : !applications.available ? <p>申请服务尚未接入。</p>
-                    : <button className={styles.apply} data-pending={pending}
-                        disabled={sending || !!(existing && existing !== 'rejected')} onClick={submit}>
+                {!current.applicationScope ? <p>该等级本期仅供查看。</p> : <>
+                    {!applications ? <p role="alert">申请状态读取失败。 <button onClick={retry}>重新读取</button></p>
+                        : !applications.available && <p>申请服务尚未接入。</p>}
+                    <button className={styles.apply} data-pending={pending}
+                        disabled={sending || !applications?.available || applications.accountId !== applicant
+                            || !!(existing && existing !== 'rejected')} onClick={submit}>
                         {sending ? '正在核对申请…' : existing === 'rejected' ? '重新提交认定申请' : buttonLabel}
-                    </button>}
+                    </button>
+                </>}
                 {existing === 'rejected' && <p role="status">{current.qualified === true
                     ? '申请未通过，可按当前条件重新提交。'
                     : '申请未通过；请先重新满足课程条件后再提交。'}</p>}

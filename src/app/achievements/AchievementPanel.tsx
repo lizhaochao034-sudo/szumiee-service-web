@@ -22,28 +22,30 @@ function MedalRow({ total }: { total: number }) {
     </div>;
 }
 
-/** 只读本人的有效奖章和项目，空列表不代表数据源未接入。 */
-export default function AchievementPanel({ accountId }: { accountId: string }) {
+/** 只读本人的有效奖章和项目；未取得数据时保留三块结构与数据占位。 */
+export default function AchievementPanel({ accountId }: { accountId?: string }) {
     const { data, retry } = usePersonalRead<MyAchievements>(accountId, readMyAchievements);
 
-    if (data === undefined) return <p role="status">正在读取成就…</p>;
-    if (!data) return <div role="alert">成就暂不可用。 <button onClick={retry}>重新读取</button></div>;
-
-    return <div className={styles.layout}>
+    return <div className={styles.layout} aria-busy={data === undefined}>
+        {data === undefined && <p className={styles.state} role="status">正在读取成就…</p>}
+        {data === null && <p className={`${styles.state} ${styles.error}`} role="alert">成就暂不可用。{' '}
+            <button onClick={retry}>重新读取</button>
+        </p>}
         <section className={styles.summary} aria-label="全部成就">
-            <h2>全部成就 <span>共 {data.total} 枚</span></h2>
-            {data.total > 0 ? <MedalRow total={data.total} />
-                : <div className={styles.emptyMedals} role="status">暂无</div>}
+            <h2>全部成就 <span>{data ? `共 ${data.total} 枚` : '—'}</span></h2>
+            {!data ? <div className={styles.emptyMedals} aria-hidden="true">—</div>
+                : data.total > 0 ? <MedalRow total={data.total} />
+                    : <div className={styles.emptyMedals} role="status">暂无</div>}
         </section>
         <section aria-label="奖章明细">
             <h2>奖章明细</h2>
-            {data.badges.length ? <ul>{data.badges.map(badge => <li key={badge.id}>
+            {!data ? <p>—</p> : data.badges.length ? <ul>{data.badges.map(badge => <li key={badge.id}>
                 <b>{badge.name}</b><span>{badge.reason ?? '原因待补充'}</span><small>{badge.count} 枚</small>
             </li>)}</ul> : <p>暂无</p>}
         </section>
         <section aria-label="我的项目">
             <h2>我的项目</h2>
-            {data.projects === null ? <p>暂无</p> : data.projects.length ? <ul>
+            {!data ? <p>—</p> : data.projects === null ? <p>暂无</p> : data.projects.length ? <ul>
                 {data.projects.map(project => <li key={project.id}>
                     <b>{project.name}</b><small>{statusNames[project.status] ?? '待核对'}</small>
                 </li>)}

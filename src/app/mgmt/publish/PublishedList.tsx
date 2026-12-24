@@ -11,7 +11,7 @@ const pageSize = 6;
 
 /** 查看全部已发布安排。翻页与刷新不改变左侧草选的汇报名单。 */
 export default function PublishedList({ managerId, notifyCount = 0, onNotice }: {
-    managerId: string; notifyCount?: number; onNotice: (message: string) => void;
+    managerId?: string; notifyCount?: number; onNotice: (message: string) => void;
 }) {
     const router = useRouter();
     const [filter, setFilter] = useState({ page: 1 });
@@ -28,6 +28,7 @@ export default function PublishedList({ managerId, notifyCount = 0, onNotice }: 
     }
 
     useEffect(() => {
+        if (!managerId) return;
         const controller = new AbortController();
         async function read() {
             const result = await readPublishedBatches({
@@ -53,7 +54,7 @@ export default function PublishedList({ managerId, notifyCount = 0, onNotice }: 
                 <h2>已发布的安排</h2>
                 {data && <span className={styles.batchCount}>{data.total} 个批次</span>}
             </div>
-            {changing && <ChangeDialog item={changing.item} managerId={managerId} close={() => setChanging(undefined)}
+            {changing && <ChangeDialog item={changing.item} managerId={managerId ?? ''} close={() => setChanging(undefined)}
                 refresh={message => { onNotice(message); load(filter.page); }} />}
             {failed ? <p role="alert" className={styles.publishedNotice}>暂时无法读取已发布安排，请刷新页面重试。</p>
                 : !data ? <p role="status" className={styles.publishedNotice}>正在读取安排…</p>

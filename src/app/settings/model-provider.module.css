@@ -31,6 +31,7 @@
 }
 .picker .trigger[aria-expanded='true']::after { margin-bottom: -2px; transform: rotate(-135deg); }
 .picker .trigger[data-placeholder='true'] { color: var(--subtle); }
+.picker .trigger:disabled { color: var(--subtle); background: var(--bg); cursor: not-allowed; }
 .picker .trigger:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .menu {
     position: absolute;

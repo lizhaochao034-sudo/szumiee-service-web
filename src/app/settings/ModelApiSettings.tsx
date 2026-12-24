@@ -24,6 +24,7 @@ type Draft = {
 };
 type Busy = '' | 'test' | 'save' | 'delete';
 type Feedback = { text: string; failed: boolean };
+const emptyDraft: Draft = { provider: '', model: '', baseUrl: '', apiKey: '', keyVisible: false };
 
 function draftOf(config: ModelApiConfig): Draft {
     return {
@@ -50,12 +51,13 @@ export default function ModelApiSettings({ accountId }: { accountId?: string }) 
     const [busy, setBusy] = useState<Busy>('');
     const [feedback, setFeedback] = useState<Feedback | null>(null);
     const config = data && data.available && data.status !== 'unavailable' ? data : null;
-    const form = config ? draft ?? draftOf(config) : null;
-    const provider = form?.provider ?? '';
+    const form = config ? draft ?? draftOf(config) : emptyDraft;
+    const editable = Boolean(config) && !busy;
+    const provider = form.provider;
     const sameDestination = Boolean(config && provider === config.provider &&
-        (provider !== 'openai_compatible' || (form?.baseUrl.trim() ?? '') === (config.baseUrl ?? '').trim()));
+        (provider !== 'openai_compatible' || form.baseUrl.trim() === (config.baseUrl ?? '').trim()));
     const canReuseKey = Boolean(config?.configured && config.apiKeyConfigured && sameDestination);
-    const ready = Boolean(form && provider && form.model.trim() &&
+    const ready = Boolean(config && provider && form.model.trim() &&
         (provider !== 'openai_compatible' || form.baseUrl.trim()) && (form.apiKey.trim() || canReuseKey));
     const keyPlaceholder = canReuseKey
         ? config?.apiKeyMasked?.trim() ? `已保存 ${config.apiKeyMasked.trim()}` : '已保存，输入新 Key 可替换'
@@ -154,59 +156,57 @@ export default function ModelApiSettings({ accountId }: { accountId?: string }) 
 
     return <section aria-label="我的大模型 API" aria-busy={data === undefined || Boolean(busy)}>
         <h2>我的大模型 API</h2>
+        <div className={styles.modelStatus}><strong>{config ? config.configured ? '已配置' : '未配置' : '待连接'}</strong></div>
+
+        <div className={styles.modelField}>
+            <span id="model-provider-label">服务商</span>
+            <ModelProviderPicker value={form.provider} onChange={updateProvider} disabled={!editable} />
+        </div>
+
+        <label className={styles.modelField}>
+            <span>模型名称</span>
+            <input value={form.model} disabled={!editable} autoComplete="off"
+                onChange={event => edit({ model: event.target.value })}
+                placeholder={form.provider === 'deepseek' ? '例如 deepseek-chat'
+                    : form.provider === 'openai' ? '例如 gpt-4.1-mini' : '请输入模型名称'} />
+        </label>
+
+        {form.provider === 'openai_compatible' && <label className={styles.modelField}>
+            <span>接口地址</span>
+            <input value={form.baseUrl} disabled={!editable} onChange={event => edit({ baseUrl: event.target.value })}
+                type="url" inputMode="url" autoComplete="url" placeholder="https://api.example.com/v1" />
+        </label>}
+
+        <label className={styles.modelField}>
+            <span>API Key</span>
+            <span className={styles.modelSecret}>
+                <input value={form.apiKey} disabled={!editable}
+                    onChange={event => edit({ apiKey: event.target.value })}
+                    type={form.keyVisible ? 'text' : 'password'} aria-label="API Key" autoComplete="new-password"
+                    spellCheck={false} placeholder={keyPlaceholder} />
+                <button type="button" className={styles.modelToggle} disabled={!editable}
+                    aria-label={form.keyVisible ? '隐藏 API Key' : '显示 API Key'}
+                    aria-pressed={form.keyVisible}
+                    onClick={() => { if (editable) setDraft({ ...form, keyVisible: !form.keyVisible }); }}>
+                    {form.keyVisible ? '隐藏' : '显示'}
+                </button>
+            </span>
+        </label>
+
+        <div className={styles.modelActions}>
+            <button type="button" disabled={!ready || Boolean(busy)} onClick={() => void testConnection()}>
+                {busy === 'test' ? '测试中…' : '测试连接'}
+            </button>
+            <button type="button" className={styles.modelSave} disabled={!ready || Boolean(busy)}
+                onClick={() => void saveConfig()}>
+                {busy === 'save' ? '保存中…' : '保存配置'}
+            </button>
+            <button type="button" disabled={!config?.configured || Boolean(busy)} onClick={() => void removeConfig()}>
+                {busy === 'delete' ? '删除中…' : '删除配置'}
+            </button>
+        </div>
         {data === undefined ? <p role="status">正在读取模型 API 配置…</p>
             : !config ? <p role="alert">模型 API 配置暂不可用。 <button type="button" onClick={retry}>重新读取</button></p>
-            : form && <>
-                <div className={styles.modelStatus}><strong>{config.configured ? '已配置' : '未配置'}</strong></div>
-
-                <div className={styles.modelField}>
-                    <span id="model-provider-label">服务商</span>
-                    <ModelProviderPicker value={form.provider} onChange={updateProvider} disabled={Boolean(busy)} />
-                </div>
-
-                <label className={styles.modelField}>
-                    <span>模型名称</span>
-                    <input value={form.model} disabled={Boolean(busy)} autoComplete="off"
-                        onChange={event => edit({ model: event.target.value })}
-                        placeholder={form.provider === 'deepseek' ? '例如 deepseek-chat'
-                            : form.provider === 'openai' ? '例如 gpt-4.1-mini' : '请输入模型名称'} />
-                </label>
-
-                {form.provider === 'openai_compatible' && <label className={styles.modelField}>
-                    <span>接口地址</span>
-                    <input value={form.baseUrl} disabled={Boolean(busy)} onChange={event => edit({ baseUrl: event.target.value })}
-                        type="url" inputMode="url" autoComplete="url" placeholder="https://api.example.com/v1" />
-                </label>}
-
-                <label className={styles.modelField}>
-                    <span>API Key</span>
-                    <span className={styles.modelSecret}>
-                        <input value={form.apiKey} disabled={Boolean(busy)}
-                            onChange={event => edit({ apiKey: event.target.value })}
-                            type={form.keyVisible ? 'text' : 'password'} aria-label="API Key" autoComplete="new-password"
-                            spellCheck={false} placeholder={keyPlaceholder} />
-                        <button type="button" className={styles.modelToggle} disabled={Boolean(busy)}
-                            aria-label={form.keyVisible ? '隐藏 API Key' : '显示 API Key'}
-                            aria-pressed={form.keyVisible}
-                            onClick={() => setDraft({ ...form, keyVisible: !form.keyVisible })}>
-                            {form.keyVisible ? '隐藏' : '显示'}
-                        </button>
-                    </span>
-                </label>
-
-                <div className={styles.modelActions}>
-                    <button type="button" disabled={!ready || Boolean(busy)} onClick={() => void testConnection()}>
-                        {busy === 'test' ? '测试中…' : '测试连接'}
-                    </button>
-                    <button type="button" className={styles.modelSave} disabled={!ready || Boolean(busy)}
-                        onClick={() => void saveConfig()}>
-                        {busy === 'save' ? '保存中…' : '保存配置'}
-                    </button>
-                    <button type="button" disabled={!config.configured || Boolean(busy)} onClick={() => void removeConfig()}>
-                        {busy === 'delete' ? '删除中…' : '删除配置'}
-                    </button>
-                </div>
-                {feedback && <p className={styles.modelFeedback} role={feedback.failed ? 'alert' : 'status'}>{feedback.text}</p>}
-            </>}
+            : feedback && <p className={styles.modelFeedback} role={feedback.failed ? 'alert' : 'status'}>{feedback.text}</p>}
     </section>;
 }

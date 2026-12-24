@@ -97,7 +97,7 @@ function isRecord(value: unknown): value is Record<string, unknown> {
  * 前置检查只用于工程师等级认定，不阻止大作业流程；课程和状态筛选互不依赖阶段矩阵。
  * @param props 当前部长账号，用于核对申请快照归属。
  */
-export default function ManagementHomeworkStatusPanel({ managerId }: { managerId: string }) {
+export default function ManagementHomeworkStatusPanel({ managerId }: { managerId?: string }) {
     const router = useRouter();
     const [result, setResult] = useState<ManagementHomeworkStatus>();
     const [status, setStatus] = useState<StatusFilter>('all');
@@ -106,6 +106,8 @@ export default function ManagementHomeworkStatusPanel({ managerId }: { managerId
     const [loading, setLoading] = useState(true);
 
     useEffect(() => {
+        const manager = managerId ?? '';
+        if (!manager) return;
         const controller = new AbortController();
 
         async function load() {
@@ -116,7 +118,7 @@ export default function ManagementHomeworkStatusPanel({ managerId }: { managerId
             if (controller.signal.aborted) return;
             if (response?.status === 401) return router.replace('/login');
             if (response?.status === 403) return router.replace('/today');
-            if (!data || !validHomeworkStatus(data, managerId)) throw new Error();
+            if (!data || !validHomeworkStatus(data, manager)) throw new Error();
             setCourseId(current => data.courses.some(course => course.id === current) ? current : null);
             setResult(data);
         }
@@ -151,14 +153,13 @@ export default function ManagementHomeworkStatusPanel({ managerId }: { managerId
             </div>
         </header>
 
-        {failed ? <p className={styles.error} role="alert">暂时无法读取汇报情况。</p>
-            : !result ? <p className={styles.loading} role="status">正在读取汇报情况…</p>
-                : <>
-                    <div className={styles.list}>
-                        <div className={styles.columnHead} aria-hidden="true">
-                            <span>姓名</span><span>汇报进度</span><span>状态</span>
-                        </div>
-                        {visibleItems.map(item => {
+        {failed && <p className={styles.error} role="alert">暂时无法读取汇报情况。</p>}
+        {!failed && loading && <p className={styles.loading} role="status">正在读取汇报情况…</p>}
+        <div className={styles.list}>
+            <div className={styles.columnHead} aria-hidden="true">
+                <span>姓名</span><span>汇报进度</span><span>状态</span>
+            </div>
+            {result && visibleItems.map(item => {
                                     return <article className={styles.row} key={item.submissionId}>
                                         <strong className={styles.student}>{item.studentName}</strong>
                                         <div className={styles.progress}>
@@ -183,8 +184,7 @@ export default function ManagementHomeworkStatusPanel({ managerId }: { managerId
                                             {statusLabels[item.status]}
                                         </span>
                                     </article>;
-                            })}
-                    </div>
-                </>}
+            })}
+        </div>
     </section>;
 }
