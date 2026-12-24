@@ -237,9 +237,24 @@ export default function LevelPanel({ eligibility, applications, certificates, pr
                         <b>{course.progressPercent}%</b>
                         {course.homework && <span>大作业 · {reportStage(course.homework).label}</span>}
                     </div>
-                    <div className={styles.chapters}>{course.chapters.map(chapter => <span key={chapter.id}>
-                        {chapter.name} · {chapter.totalRequiredTasks ? `${chapter.progressPercent}%` : '无必做任务'}
-                    </span>)}</div>
+                    {!!course.chapters.length && <div className={styles.chapterOverview}>
+                        <div className={styles.chapterHeading}><span>章节进度</span><span>共 {course.chapters.length} 章</span></div>
+                        <ol className={styles.chapters} aria-label={`${name}章节必做任务进度，共 ${course.chapters.length} 章`}>
+                            {course.chapters.map((chapter, index) => {
+                                const required = chapter.totalRequiredTasks > 0;
+                                const complete = required && chapter.progressPercent === 100;
+                                return <li key={chapter.id} data-state={!required ? 'optional' : complete ? 'done' : 'progress'}>
+                                    <div className={styles.chapterLine}>
+                                        <span>第{index + 1}章</span>
+                                        <span>{required ? `${complete ? '✓ ' : ''}${chapter.progressPercent}%` : '无必做任务'}</span>
+                                    </div>
+                                    {required && <div className={styles.chapterTrack} aria-hidden="true">
+                                        <span style={{ width: `${chapter.progressPercent}%` }} />
+                                    </div>}
+                                </li>;
+                            })}
+                        </ol>
+                    </div>}
                 </article>;
             })}
         </section>}
