@@ -101,13 +101,12 @@
 .chapterOverview { margin-top: 10px; }
 .chapterHeading { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; color: var(--muted); font-size: 12px; }
 .chapterHeading span + span { padding-left: 8px; border-left: 1px solid var(--line); color: var(--text); font-weight: 600; }
-.chapters { display: flex; flex-wrap: wrap; gap: 6px 8px; margin: 0; padding: 0; list-style: none; }
-.chapters li { display: grid; flex: 0 1 156px; gap: 5px; min-width: 112px; padding: 6px 9px; border-radius: 7px; background: var(--bg); }
-.chapterLine { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; color: var(--muted); font-size: 11px; line-height: 1.5; }
-.chapterLine span:last-child { color: var(--accent); font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
-.chapters li[data-state='optional'] .chapterLine span:last-child { color: var(--muted); font-weight: 400; }
-.chapterTrack { height: 4px; overflow: hidden; border-radius: 999px; background: var(--line); }
-.chapterTrack span { display: block; height: 100%; border-radius: inherit; background: var(--accent); }
+.chapterBar { display: flex; gap: 3px; height: 8px; }
+.chapterBar > span { flex: 1; overflow: hidden; background: var(--line); }
+.chapterBar > span:first-child { border-radius: 999px 0 0 999px; }
+.chapterBar > span:last-child { border-radius: 0 999px 999px 0; }
+.chapterBar > span:only-child { border-radius: 999px; }
+.chapterBar > span > span { display: block; height: 100%; border-radius: inherit; background: var(--accent); }
 @media (max-width: 940px) {
     .columns { grid-template-columns: minmax(0, 1fr); }
     .switches span { display: block; margin: 3px 0 0; }
