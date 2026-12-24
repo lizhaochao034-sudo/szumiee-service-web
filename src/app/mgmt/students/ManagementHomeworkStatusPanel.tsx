@@ -93,8 +93,8 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 }
 
 /**
- * 展示当前已提交的汇报申请、四步进度与等级认证前置检查。
- * 前置检查只用于等级认证，不阻止大作业流程；课程和状态筛选互不依赖阶段矩阵。
+ * 展示当前已提交的汇报申请、四步进度与工程师等级认定前置检查。
+ * 前置检查只用于工程师等级认定，不阻止大作业流程；课程和状态筛选互不依赖阶段矩阵。
  * @param props 当前部长账号，用于核对申请快照归属。
  */
 export default function ManagementHomeworkStatusPanel({ managerId }: { managerId: string }) {

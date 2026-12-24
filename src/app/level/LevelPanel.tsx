@@ -15,9 +15,10 @@ type PanelProps = {
     retry: () => Promise<void>;
 };
 const statusLabels = {
-    pendingMinister: '待部长初审', pendingAdmin: '待后台终审', granted: '已认证', rejected: '未通过',
+    pendingMinister: '待部长初审', pendingAdmin: '待后台终审', granted: '已认定', rejected: '未通过',
     unknown: '申请状态待核对',
 };
+const chapterNumerals = ['一', '二', '三', '四', '五', '六', '七', '八', '九', '十'];
 const levelSelectionListeners = new Map<string, Set<() => void>>();
 const levelSelectionFallback = new Map<string, EligibilityLevel['id']>();
 
@@ -57,9 +58,9 @@ function applicationStatus(applications: MyApplications | undefined, level: Elig
     return records.length > 1 ? 'unknown' : records[0]?.status;
 }
 
-/** 四阶卡片沿用原型口径：已认证或待认定优先，其余显示阶段进度，零进度显示未开始。 */
+/** 四阶卡片沿用原型口径：已认定或待认定优先，其余显示阶段进度，零进度显示未开始。 */
 function levelBadge(level: EligibilityLevel, applications: MyApplications | undefined, progress: Progress | undefined) {
-    if (applicationStatus(applications, level) === 'granted') return '已认证';
+    if (applicationStatus(applications, level) === 'granted') return '已认定';
     if (level.qualified === true) return '待认定';
     const percent = progress?.levels.find(item => item.id === level.id)?.progressPercent;
     if (percent === undefined) return '待核对';
@@ -74,7 +75,7 @@ function CertificationSteps({ level, applications }: { level: EligibilityLevel; 
     return <ol className={styles.steps} aria-label="认定流程">
         <li aria-current={step === 1 ? 'step' : undefined} data-done={step > 1}>学习进度推进</li>
         <li aria-current={step === 2 ? 'step' : undefined} data-done={step > 2}>达到资格</li>
-        <li aria-current={step === 3 ? 'step' : undefined}>完成认证</li>
+        <li aria-current={step === 3 ? 'step' : undefined}>完成认定</li>
     </ol>;
 }
 
@@ -82,16 +83,16 @@ function CertificationSteps({ level, applications }: { level: EligibilityLevel; 
 function Guide({ level }: { level: EligibilityLevel }) {
     const guide = level.guide;
     const showMetrics = !!guide?.metrics.length || level.id === 'mid' || level.id === 'top';
-    return <section className={styles.guide} aria-label="认证要求及出处">
+    return <section className={styles.guide} aria-label="工程师等级认定要求及出处">
         {showMetrics && <>
             <h3>关键验收指标</h3>
             {guide?.metrics.length ? <dl>{guide.metrics.map((item, index) =>
                 <div key={index}><dt>{item.name}</dt><dd>{item.description}</dd></div>
             )}</dl> : <p>暂无</p>}
         </>}
-        <h3>认证要求</h3>
+        <h3>认定要求</h3>
         {guide ? <>
-            {guide.provisional && <p>认证要求待细化，以下内容供参考。</p>}
+            {guide.provisional && <p>认定要求待细化，以下内容供参考。</p>}
             <ol>{guide.requirements.map((text, index) => <li key={index}>{text}</li>)}</ol>
             <p>出处：{guide.source}</p>
         </> : <p>暂无</p>}
@@ -120,7 +121,7 @@ function CertificatePanel({ level, applications, certificates, retry }: Pick<Pan
     }
     if (!certificates.available) return <>证书查询尚未接入</>;
     const matches = certificates.items.filter(item => item.level === level.id || item.applicationId === active.id);
-    if (!matches.length) return <>已认证，暂无证书</>;
+    if (!matches.length) return <>已认定，暂无证书</>;
     const issued = matches[0];
     if (matches.length !== 1 || issued.applicationId !== active.id || issued.level !== level.id) return <>证书记录待核对</>;
     return <div className={styles.issued}>
@@ -155,7 +156,7 @@ export default function LevelPanel({ eligibility, applications, certificates, pr
     const records = applications?.items.filter(item => item.level === selected) ?? [];
     const existing = applicationStatus(applications, current);
     const pending = existing === 'pendingMinister' || existing === 'pendingAdmin';
-    const buttonLabel = existing ? statusLabels[existing] : '提交等级认证申请';
+    const buttonLabel = existing ? statusLabels[existing] : '提交工程师等级认定申请';
     const applicant = eligibility.accountId;
 
     async function submit() {
@@ -196,7 +197,7 @@ export default function LevelPanel({ eligibility, applications, certificates, pr
         </section>
         <div className={styles.columns}>
             <section className={styles.card}>
-                <h2>{current.name}认证条件 {!!current.courses.length && <small>已完成 {done}/{current.courses.length} 门课</small>}</h2>
+                <h2>{current.name}认定条件 {!!current.courses.length && <small>已完成 {done}/{current.courses.length} 门课</small>}</h2>
                 {!current.courses.length ? <p>暂无</p> : current.courses.map(course => <div key={course.id} className={styles.row}>
                     <span aria-hidden="true" className={styles.mark} data-done={course.completed === true}>
                         {course.completed === null ? '?' : course.completed ? '✓' : ''}</span>
@@ -230,6 +231,11 @@ export default function LevelPanel({ eligibility, applications, certificates, pr
                 const course = catalogue.get(item.id);
                 const name = item.name || course?.name || '课程名称待核对';
                 if (!course) return <p key={item.id}>{name} · 暂无本人学习记录</p>;
+                const chapters = course.chapters.map((chapter, index) => {
+                    const required = chapter.totalRequiredTasks > 0;
+                    return { ...chapter, required, label: `第${chapterNumerals[index] ?? index + 1}章`,
+                        percent: required ? Math.min(100, Math.max(0, chapter.progressPercent)) : 0 };
+                });
                 return <article key={item.id} className={styles.detail}>
                     <div className={styles.row}>
                         <Link href={{ pathname: '/learning', query: { courseId: item.id } }}>{name}</Link>
@@ -237,9 +243,22 @@ export default function LevelPanel({ eligibility, applications, certificates, pr
                         <b>{course.progressPercent}%</b>
                         {course.homework && <span>大作业 · {reportStage(course.homework).label}</span>}
                     </div>
-                    <div className={styles.chapters}>{course.chapters.map(chapter => <span key={chapter.id}>
-                        {chapter.name} · {chapter.totalRequiredTasks ? `${chapter.progressPercent}%` : '无必做任务'}
-                    </span>)}</div>
+                    {!!chapters.length && <div className={styles.chapterOverview}>
+                        <div className={styles.chapterHeading}><span>章节进度</span><span>共 {chapters.length} 章</span></div>
+                        <ol className={styles.chapterBlocks} aria-label={`${name}章节必做任务进度，共 ${chapters.length} 章`}>
+                            {chapters.map(chapter => <li key={chapter.id}>
+                                <span className={styles.chapterBlock} role="progressbar" aria-label={chapter.label}
+                                    aria-valuemin={chapter.required ? 0 : undefined} aria-valuemax={chapter.required ? 100 : undefined}
+                                    aria-valuenow={chapter.required ? chapter.percent : undefined}
+                                    aria-valuetext={chapter.required ? `必做任务进度 ${chapter.percent}%` : '无必做任务'}>
+                                    <span className={styles.chapterLabel} aria-hidden="true">{chapter.label}</span>
+                                    <span className={styles.chapterFill} style={{ width: `${chapter.percent}%` }} aria-hidden="true">
+                                        <span>{chapter.label}</span>
+                                    </span>
+                                </span>
+                            </li>)}
+                        </ol>
+                    </div>}
                 </article>;
             })}
         </section>}

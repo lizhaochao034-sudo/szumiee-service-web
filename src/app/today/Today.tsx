@@ -45,7 +45,7 @@ function validRoster(items?: RosterMember[]): items is RosterMember[] {
         && new Set(items.map(item => item.id)).size === items.length;
 }
 
-/** 仅列出本人各级唯一且已生效的记录，待终审和重复记录均不推断为已认证。 */
+/** 仅列出本人各级唯一且已生效的记录，待终审和重复记录均不推断为已认定。 */
 function grantedLevels(applications?: MyApplications) {
     if (!applications?.available) return '';
     return Object.entries(levelNames).flatMap(([level, name]) => {
@@ -96,7 +96,7 @@ export default function Today({ section = 'today', managementStudentId, learning
     const settings = section === 'settings';
     const history = section === 'history';
     const learning = section === 'learning';
-    const personal = achievements || profile || settings || history;
+    const personal = achievements || settings || history;
     const grading = section === 'level';
     const review = section === 'review';
     const onsite = section === 'onsite';
@@ -218,7 +218,7 @@ export default function Today({ section = 'today', managementStudentId, learning
                 : settings ? '暂时无法读取设置。' : achievements ? '暂时无法读取成就。'
                 : profile ? '暂时无法读取个人资料。' : messages ? '暂时无法读取消息。'
                 : todos ? '暂时无法读取待办。' : planning ? '暂时无法读取我的规划。'
-                : grading ? '暂时无法读取我的等级。' : learning ? '暂时无法读取学习进度。' : '暂时无法读取首页。');
+                : grading ? '暂时无法读取工程师等级。' : learning ? '暂时无法读取学习进度。' : '暂时无法读取首页。');
         }
     }, [router, staffScope, grading, planning, todos, messages, profile, achievements, settings, history, personal,
         students, attention, learning]);
@@ -311,7 +311,7 @@ export default function Today({ section = 'today', managementStudentId, learning
         : managementStudents ? '学生情况'
         : students ? titles.ta : messages ? '消息'
         : learning ? '学习进度' : planning ? '我的规划' : todos ? '待办' : reviewing ? '大作业审核'
-        : onsite ? '大作业汇报' : publishing ? '汇报发布' : minister ? '等级认定' : grading ? '我的等级' : '首页';
+        : onsite ? '大作业汇报' : publishing ? '汇报发布' : minister ? '等级认定' : grading ? '工程师等级' : '首页';
     function openProfile() {
         dialog.current?.close();
         setMenu(false);
@@ -353,7 +353,7 @@ export default function Today({ section = 'today', managementStudentId, learning
                     <NavIcon name="learning" />学习进度</Link>
                 <Link href="/level" aria-current={grading && !roster ? 'page' : undefined}
                     onClick={() => { setMenu(false); if (grading && roster) void home(); }}>
-                    <NavIcon name="level" />我的等级</Link>
+                    <NavIcon name="level" />工程师等级</Link>
                 <Link href="/achievements" aria-current={achievements && !roster ? 'page' : undefined}
                     onClick={() => { setMenu(false); if (achievements && roster) void home(); }}>
                     <NavIcon name="achievements" />我的成就</Link>
@@ -454,7 +454,8 @@ export default function Today({ section = 'today', managementStudentId, learning
                 : learning ? <Learning key={`${identity.id}:${learningSelection?.courseId ?? ''}:${learningSelection?.chapterId ?? ''}`}
                     accountId={identity.id} dark={dark} {...learningSelection} />
                 : planning ? <PlanPanel key={identity.id} accountId={identity.id} />
-                : profile ? <ProfilePanel key={identity.id} accountId={identity.id} />
+                : profile ? <ProfilePanel key={identity.id} accountId={identity.id}
+                    progress={progress} progressPending={loadingProgress} />
                 : achievements ? <AchievementPanel key={identity.id} accountId={identity.id} />
                 : history ? <HistoryPanel key={`${identity.id}:${historyVersion}`} accountId={identity.id}
                     open={openChat} expired={() => setNotice(expiredMessage)} />
@@ -508,11 +509,7 @@ function Dashboard({ accountId, loading, progress, granted, retry, show }: Dashb
                             href={{ pathname: '/learning', query: { courseId: course.id } }}>{course.name}</Link>)}
                     </span></div>
                 </div>)}
-            {granted && <p className={styles.granted}>已认证等级：{granted}</p>}
-            <div className={styles.links}>
-                <Link href="/level">我的等级 ›</Link>
-                <Link href="/profile">我的档案 ›</Link>
-            </div>
+            {granted && <p className={styles.granted}>已认定工程师等级：{granted}</p>}
         </section>
         <div className={styles.columns}>
             {accountId ? <HomeTodos key={accountId} accountId={accountId} refreshProgress={retry} />

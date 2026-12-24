@@ -171,13 +171,12 @@
 .level small { font-size: 13px; }
 .level span { color: var(--muted); font-size: 12px; }
 .level a { margin-right: 10px; }
-.level a:hover, .links :is(a, button):hover { text-decoration: underline; }
+.level a:hover { text-decoration: underline; }
 .level progress { display: block; width: 100%; height: 9px; margin: 12px 0; border: none; appearance: none; }
 .level progress::-webkit-progress-bar { background: var(--line); border-radius: 5px; }
 .level progress::-webkit-progress-value { background: linear-gradient(90deg, #735fe2, #634fc8); border-radius: 5px; }
 .level > div:last-child, .progress p { padding-right: 170px; }
-.links { position: absolute; bottom: 18px; right: 24px; display: flex; gap: 16px; }
-.links :is(a, button), .columns h2 button { border: none; padding: 0; color: var(--accent); font-size: 12.5px; font-weight: 600; }
+.columns h2 button { border: none; padding: 0; color: var(--accent); font-size: 12.5px; font-weight: 600; }
 .columns { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
 .columns section { padding: 14px 18px 16px; display: flex; flex-direction: column; min-height: 164px; }
 .columns h2, .roster h2 { display: flex; align-items: center; justify-content: space-between; font-size: 13.5px; }
@@ -225,7 +224,6 @@
     .hero a { padding: 10px 16px; }
     .progress { padding: 16px 18px; }
     .level > div:last-child, .progress p { padding-right: 0; }
-    .links { position: static; margin-top: 12px; }
     .columns { grid-template-columns: 1fr; gap: 12px; }
     .columns section { min-height: auto; }
     .columns p { padding: 18px 0 6px; }
