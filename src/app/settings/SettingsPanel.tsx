@@ -1,13 +1,13 @@
 /** 设置中的个人资料只读服务端回包，外观和通知选择仅在本机保存。 */
 'use client';
 
-import Link from 'next/link';
 import { useState } from 'react';
 import { version } from '../../../package.json';
 import { readMyProfile, type MyProfile } from '../../api/generated';
 import { usePersonalRead } from '../usePersonalRead';
 import { usePreferences } from './usePreferences';
 import ModelApiSettings from './ModelApiSettings';
+import ProfileDialog from './ProfileDialog';
 import styles from './settings.module.css';
 
 const channels = [
@@ -19,6 +19,7 @@ export default function SettingsPanel({ accountId, logout }: { accountId: string
     const { data: profile, retry } = usePersonalRead<MyProfile>(accountId, readMyProfile);
     const { dark, wide, setDark, setWide, notifications, toggle, clearPreferences } = usePreferences();
     const [feedback, setFeedback] = useState('');
+    const [profileOpen, setProfileOpen] = useState(false);
 
     function confirmClear() {
         if (window.confirm('仅删除本机的主题、内容宽度、通知偏好缓存？不会删除学习、规划、待办、工程师等级认定或聊天记录。')) {
@@ -26,7 +27,8 @@ export default function SettingsPanel({ accountId, logout }: { accountId: string
         }
     }
 
-    return <div className={styles.settings}>
+    return <>
+        <div className={styles.settings}>
         <section aria-label="外观">
             <h2>外观</h2>
             <div className={styles.row} role="group" aria-label="主题">
@@ -59,7 +61,7 @@ export default function SettingsPanel({ accountId, logout }: { accountId: string
             {profile === undefined ? <p role="status">正在读取个人资料…</p> : profile
                 ? <p>{profile.name?.trim() || '待补充'} · {profile.identity?.trim() || '待补充'}</p>
                 : <p role="alert">个人资料暂不可用。 <button onClick={retry}>重新读取</button></p>}
-            <Link href="/profile">查看个人资料</Link>
+            <button type="button" className={styles.profileOpen} onClick={() => setProfileOpen(true)}>查看个人资料</button>
         </section>
         <section aria-label="关于协会">
             <h2>关于协会</h2>
@@ -85,5 +87,7 @@ export default function SettingsPanel({ accountId, logout }: { accountId: string
         <button className={styles.exit} onClick={() => {
             if (window.confirm('确认退出当前账号？')) void logout();
         }}>退出登录</button>
-    </div>;
+        </div>
+        {profileOpen && <ProfileDialog accountId={accountId} onClose={() => setProfileOpen(false)} />}
+    </>;
 }
