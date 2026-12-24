@@ -20,6 +20,12 @@
     border-color: var(--edge);
     font-weight: 600;
 }
+.settings .row button[data-pending='true'] {
+    background: var(--bg);
+    color: var(--subtle);
+    border-color: var(--line);
+    cursor: not-allowed;
+}
 .modelStatus { display: flex; align-items: center; min-height: 18px; font-size: 12.5px; }
 .modelStatus strong { color: var(--muted); font-size: 12px; font-weight: 600; }
 .modelField { display: grid; gap: 6px; margin-top: 14px; color: var(--text); font-size: 12.5px; }

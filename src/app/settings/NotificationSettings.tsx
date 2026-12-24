@@ -49,23 +49,24 @@ export default function NotificationSettings({ accountId }: { accountId?: string
         }
     }
 
-    return <section aria-label="通知" aria-busy={!data || saving}>
+    return <section aria-label="通知" aria-busy={data === undefined || saving}>
         <h2>通知</h2>
+        {channels.map(([key, label]) => {
+            const pending = !data;
+            const lockedByMaster = Boolean(data && key !== 'master' && !data.master);
+            const disabled = pending || saving || lockedByMaster;
+            const enabled = data ? !lockedByMaster && data[key] : false;
+
+            return <div key={key} className={styles.row} data-muted={lockedByMaster}>
+                <span>{label}</span>
+                <button type="button" role="switch" aria-label={label} aria-checked={enabled} disabled={disabled}
+                    data-pending={pending} onClick={() => void change(key)}>
+                    {pending ? '待连接' : lockedByMaster ? '总推送已关闭' : data[key] ? '已开启' : '已关闭'}
+                </button>
+            </div>;
+        })}
         {data === undefined ? <p role="status">正在读取通知偏好…</p>
             : data === null ? <p role="alert">通知偏好暂不可用。 <button type="button" onClick={retry}>重新读取</button></p>
-            : <>
-                {channels.map(([key, label]) => {
-                    const lockedByMaster = key !== 'master' && !data.master;
-                    const disabled = saving || lockedByMaster;
-                    const enabled = !lockedByMaster && data[key];
-
-                    return <div key={key} className={styles.row} data-muted={lockedByMaster}>
-                        <span>{label}</span>
-                        <button type="button" role="switch" aria-label={label} aria-checked={enabled} disabled={disabled}
-                            onClick={() => void change(key)}>{lockedByMaster ? '总推送已关闭' : data[key] ? '已开启' : '已关闭'}</button>
-                    </div>;
-                })}
-                {feedback && <p className={styles.settingsFeedback} role={feedback.failed ? 'alert' : 'status'}>{feedback.text}</p>}
-            </>}
+            : feedback && <p className={styles.settingsFeedback} role={feedback.failed ? 'alert' : 'status'}>{feedback.text}</p>}
     </section>;
 }
