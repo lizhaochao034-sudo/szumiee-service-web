@@ -28,6 +28,7 @@ import ManagementHomeworkStatusPanel from '../mgmt/students/ManagementHomeworkSt
 import ManagementOverviewPanel from '../mgmt/students/ManagementOverviewPanel';
 import ManagementLearningPanel from '../mgmt/students/ManagementLearningPanel';
 import { notifySessionChange, watchSessionChange } from '../session-change';
+import PendingPanel from './PendingPanel';
 import NavIcon from './NavIcon';
 import styles from './today.module.css';
 
@@ -214,14 +215,9 @@ export default function Today({ section = 'today', managementStudentId, learning
         } catch {
             if (version !== request.current) return;
             setIdentity(undefined);
-            setError(students || attention ? '暂时无法读取学员名单。' : history ? '暂时无法读取历史会话。'
-                : settings ? '暂时无法读取设置。' : achievements ? '暂时无法读取成就。'
-                : profile ? '暂时无法读取个人资料。' : messages ? '暂时无法读取消息。'
-                : todos ? '暂时无法读取待办。' : planning ? '暂时无法读取我的规划。'
-                : grading ? '暂时无法读取工程师等级。' : learning ? '暂时无法读取学习进度。' : '暂时无法读取首页。');
+            setError('服务暂不可用');
         }
-    }, [router, staffScope, grading, planning, todos, messages, profile, achievements, settings, history, personal,
-        students, attention, learning]);
+    }, [router, staffScope, grading, planning, todos, messages, personal, learning]);
 
     useEffect(() => {
         const generation = request;
@@ -247,6 +243,12 @@ export default function Today({ section = 'today', managementStudentId, learning
             window.removeEventListener('pageshow', refresh);
         };
     }, [home]);
+
+    useEffect(() => {
+        if (identity || !error) return;
+        const timer = window.setTimeout(() => { if (!document.hidden) void home(); }, 4000);
+        return () => window.clearTimeout(timer);
+    }, [error, identity, home]);
 
     async function loadRoster(scope: Scope) {
         const version = ++request.current;
@@ -332,7 +334,7 @@ export default function Today({ section = 'today', managementStudentId, learning
             <Link href="/profile" className={styles.person} onClick={openProfile}
                 aria-current={profile && !roster ? 'page' : undefined}>
                 <span>{identity?.name.slice(0, 1)}</span><span><b>{identity?.name ?? '个人资料'}</b>
-                    <small>{identity ? roles : error ? '读取失败' : '加载中…'}</small></span>›
+                    <small>{identity ? roles : '加载中…'}</small></span>›
             </Link>
             <nav aria-label="功能导航">
                 <Link href="/today" aria-current={!roster && section === 'today' ? 'page' : undefined}
@@ -402,7 +404,7 @@ export default function Today({ section = 'today', managementStudentId, learning
                         <NavIcon name="taLevel" />等级认定</Link>
                 </>}
                 <hr />
-                <button onClick={() => openChat()}><NavIcon name="dialog" />新建对话</button>
+                <button disabled={!identity} onClick={() => openChat()}><NavIcon name="dialog" />新建对话</button>
                 <Link href="/history" aria-current={history && !roster ? 'page' : undefined}
                     onClick={() => { closeChat(); setMenu(false); if (history && roster) void home(); }}>
                     <NavIcon name="history" />历史聊天记录</Link>
@@ -411,7 +413,7 @@ export default function Today({ section = 'today', managementStudentId, learning
                 <Link href="/settings" aria-current={settings && !roster ? 'page' : undefined}
                     onClick={() => { setMenu(false); if (settings && roster) void home(); }}>
                     <NavIcon name="settings" />设置</Link>
-                {identity && (!settings || roster) && <button onClick={logout}>退出登录</button>}
+                <button onClick={logout}>退出登录</button>
             </div>
         </aside>
         <main className={styles.body} data-learning={learning && !roster || undefined} inert={!!chat}>
@@ -426,10 +428,30 @@ export default function Today({ section = 'today', managementStudentId, learning
             </div>}
             {notice && <p role="status" className={styles.notice}>{notice}</p>}
             {warning && <p role="status" className={styles.notice}>{warning}</p>}
-            {!identity && error ? <p role="alert">{error}<button onClick={() => void home()}>重新读取</button></p>
+            {!identity && error && <p role="alert" className={styles.notice}>{error}，正在自动重试。
+                <button type="button" onClick={() => void home()}>立即重试</button></p>}
+            {!identity && settings ? <SettingsPanel key="pending-settings" />
             : !identity && section === 'today' ? <Dashboard loading granted="" retry={() => home()} show={showPreview} />
             : !identity && learning ? <LearningPlaceholder dark={dark} />
-            : !identity ? <p role="status">正在读取账户信息…</p>
+            : !identity && profile ? <ProfilePanel key="pending-profile" progress={progress} progressPending />
+            : !identity && achievements ? <AchievementPanel key="pending-achievements" />
+            : !identity && grading ? <LevelPanel key="pending-level" retry={() => home()} />
+            : !identity && planning ? <PlanPanel key="pending-plan" />
+            : !identity && todos ? <TodoPanel key="pending-todos" />
+            : !identity && messages ? <MessagePanel key="pending-messages" report={setInbox} />
+            : !identity && history ? <HistoryPanel key="pending-history" open={openChat}
+                expired={() => setNotice(expiredMessage)} canCreate={false} />
+            : !identity && (review || onsite) ? <ReviewPanel key="pending-review" onsite={onsite} />
+            : !identity && publishing ? <CandidatePanel key="pending-publish"
+                onCancel={() => router.push('/mgmt/students')} />
+            : !identity && minister ? <MinisterPanel key="pending-minister" />
+            : !identity && managementStudents ? managementDetail ? <ManagementLearningPanel
+                key={`pending-learning:${managementStudentId}`} studentId={managementStudentId ?? ''} /> : <>
+                    <ManagementOverviewPanel key="pending-overview" />
+                    <ManagementHomeworkStatusPanel key="pending-homework" />
+                </>
+            : !identity && (students || attention) ? <StudentsPanel key="pending-students" attention={attention} />
+            : !identity ? <PendingPanel section={section} />
             : roster ? <section className={styles.roster}>
                 {roster.failed ? <p role="alert">读取失败，请刷新名单。</p>
                     : !roster.members ? <p role="status">正在读取名单…</p>
@@ -457,20 +479,19 @@ export default function Today({ section = 'today', managementStudentId, learning
                 : profile ? <ProfilePanel key={identity.id} accountId={identity.id}
                     progress={progress} progressPending={loadingProgress} />
                 : achievements ? <AchievementPanel key={identity.id} accountId={identity.id} />
-                : history ? <HistoryPanel key={`${identity.id}:${historyVersion}`} accountId={identity.id}
+                : history ? <HistoryPanel key={`${identity.id}:${historyVersion}`} accountId={identity.id} canCreate
                     open={openChat} expired={() => setNotice(expiredMessage)} />
-                : settings ? <SettingsPanel key={identity.id} accountId={identity.id} logout={logout} />
+                : settings ? <SettingsPanel key={identity.id} accountId={identity.id} />
                 : todos ? <TodoPanel key={identity.id} accountId={identity.id} />
                 : publishing ? <CandidatePanel key={identity.id} managerId={identity.id}
                     onCancel={() => router.push('/mgmt/students')} />
-                : grading && loadingProgress ? <p role="status">正在读取等级信息…</p>
                 : grading ? <LevelPanel key={identity.id} eligibility={eligibility} applications={applications} progress={progress}
                     certificates={certificates} retry={() => home()} />
                 : <Dashboard loading={loadingProgress} accountId={identity.id} progress={progress} granted={granted}
                     retry={() => home()} show={showPreview} />}
-            {identity && <button className={styles.dock} onClick={() => openChat()}>
+            <button className={styles.dock} disabled={!identity} onClick={() => openChat()}>
                 <span>✦</span>跟 Agent 说点什么…
-            </button>}
+            </button>
         </main>
         {identity && chat && <ChatSheet key={`${identity.id}:${chat.key}`} id={chat.id} accountId={identity.id}
             close={closeChat} expire={expireChat} />}
@@ -513,7 +534,8 @@ function Dashboard({ accountId, loading, progress, granted, retry, show }: Dashb
         </section>
         <div className={styles.columns}>
             {accountId ? <HomeTodos key={accountId} accountId={accountId} refreshProgress={retry} />
-                : <section className={styles.homeTodos}><h2>我的待办</h2><p role="status">正在读取待办…</p></section>}
+                : <section className={styles.homeTodos}><h2>我的待办<Link href="/todos">全部 ›</Link></h2>
+                    <p role="status">正在读取待办…</p></section>}
             <section><h2>论坛<button onClick={() => show('论坛')}>全部 ›</button></h2>
                 <p>交流区暂未开放。</p>
                 <button onClick={() => show('论坛')}>查看交流区预览</button></section>

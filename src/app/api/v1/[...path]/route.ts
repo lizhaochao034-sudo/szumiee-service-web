@@ -60,11 +60,13 @@ export async function DELETE(request: NextRequest, context: Context) {
   const { path } = await context.params
   const batchCatalog = path.length === 4 && path.slice(0, 3).join('/') === 'mgmt/report-batches/catalog' &&
     !!path[3] && !/[\\/]/.test(path[3]) && !['.', '..'].includes(path[3])
-  if (!isPersonalItem(path) && !batchCatalog) return new Response(null, { status: 405 })
+  const modelApiConfig = path.join('/') === 'me/model-api-config'
+  if (!isPersonalItem(path) && !batchCatalog && !modelApiConfig) return new Response(null, { status: 405 })
   try {
     return await forward(request, path, 'DELETE')
   } catch {
-    return Response.json({ detail: batchCatalog ? '汇报批次服务暂不可用'
+    return Response.json({ detail: modelApiConfig ? '模型 API 配置服务暂不可用'
+      : batchCatalog ? '汇报批次服务暂不可用'
       : path[1] === 'messages' ? '消息服务暂不可用' : '个人安排服务暂不可用' },
       { status: 503, headers: { 'Cache-Control': 'no-store' } })
   }
@@ -89,8 +91,9 @@ export async function POST(request: NextRequest, context: Context) {
     !!path[2] && !/[\\/]/.test(path[2]) && !['.', '..'].includes(path[2])
   const managementReminder = path.length === 4 && path[0] === 'mgmt' && path[1] === 'students' &&
     path[3] === 'reminders' && !!path[2] && !/[\\/]/.test(path[2]) && !['.', '..'].includes(path[2])
+  const modelApiTest = path.join('/') === 'me/model-api-config/test'
   if (!submission && !publish && !batchCatalog && !certification && !confirm && !todo && !message && !reminder &&
-    !managementReminder &&
+    !managementReminder && !modelApiTest &&
     !['me/uploads/ticket', 'me/homework-submissions', 'me/plans'].includes(path.join('/'))) {
     return new Response(null, { status: 405 })
   }
@@ -100,7 +103,7 @@ export async function POST(request: NextRequest, context: Context) {
   try {
     return await forward(request, path, 'POST')
   } catch {
-    return Response.json({ detail: message || reminder || managementReminder ? '消息服务暂不可用' : todo ? '待办服务暂不可用' : (publish || batchCatalog) ? '汇报服务暂不可用' : '作业服务暂不可用' },
+    return Response.json({ detail: modelApiTest ? '模型 API 测试服务暂不可用' : message || reminder || managementReminder ? '消息服务暂不可用' : todo ? '待办服务暂不可用' : (publish || batchCatalog) ? '汇报服务暂不可用' : '作业服务暂不可用' },
       { status: 503, headers: { 'Cache-Control': 'no-store' } })
   }
 }
@@ -126,6 +129,15 @@ export async function GET(request: NextRequest, context: Context) {
     if (path.join('/') === 'me/profile') {
       return Response.json({ detail: '个人资料暂不可用' }, { status: 503, headers: { 'Cache-Control': 'no-store' } })
     }
+    if (path.join('/') === 'me/association-profile') {
+      return Response.json({ detail: '协会资料暂不可用' }, { status: 503, headers: { 'Cache-Control': 'no-store' } })
+    }
+    if (path.join('/') === 'me/notification-preferences') {
+      return Response.json({ detail: '通知偏好服务暂不可用' }, { status: 503, headers: { 'Cache-Control': 'no-store' } })
+    }
+    if (path.join('/') === 'me/model-api-config') {
+      return Response.json({ detail: '模型 API 配置服务暂不可用' }, { status: 503, headers: { 'Cache-Control': 'no-store' } })
+    }
     if (path[0] === 'me' && path[1] === 'messages') {
       return Response.json({ detail: '消息服务暂不可用' }, { status: 503, headers: { 'Cache-Control': 'no-store' } })
     }
@@ -145,11 +157,15 @@ export async function PUT(request: NextRequest, context: Context) {
   if (materialUpload && !request.headers.get('content-type')) {
     return Response.json({ detail: '缺少文件媒体类型' }, { status: 415 })
   }
+  const settingsPreference = ['me/notification-preferences', 'me/model-api-config'].includes(path.join('/'))
   if (path[0] === 'me' && ['plans', 'todos'].includes(path[1])) {
     if (!isPersonalItem(path)) return new Response(null, { status: 405 })
     if (request.headers.get('content-type')?.split(';')[0].trim() !== 'application/json') {
       return Response.json({ detail: '只接收 JSON 参数' }, { status: 415 })
     }
+  }
+  if (settingsPreference && request.headers.get('content-type')?.split(';')[0].trim() !== 'application/json') {
+    return Response.json({ detail: '只接收 JSON 参数' }, { status: 415 })
   }
   if (path[0] === 'mgmt') {
     if (path.length !== 4 || path[1] !== 'report-batches' || !['assistant', 'date'].includes(path[3]) ||
@@ -161,6 +177,10 @@ export async function PUT(request: NextRequest, context: Context) {
   try {
     return await forward(request, path, 'PUT')
   } catch {
+    if (settingsPreference) {
+      return Response.json({ detail: path[1] === 'model-api-config' ? '模型 API 配置服务暂不可用'
+        : '通知偏好服务暂不可用' }, { status: 503, headers: { 'Cache-Control': 'no-store' } })
+    }
     if (path[1] === 'todos') {
       return Response.json({ detail: '待办服务暂不可用' }, { status: 503, headers: { 'Cache-Control': 'no-store' } })
     }

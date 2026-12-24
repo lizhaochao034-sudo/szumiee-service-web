@@ -11,9 +11,10 @@ export type Choice = { label: string; task: TaskReference };
  * @param accountId 由本人待办面板核对，换号时面板重新挂载。
  * @returns 加载中为 undefined，服务不可用为 null，空数组表示本人没有任务。
  */
-export function useTaskChoices(accountId: string) {
+export function useTaskChoices(accountId: string | undefined) {
     const [choices, setChoices] = useState<Choice[] | null>();
     useEffect(() => {
+        if (!accountId) return;
         const controller = new AbortController();
         void readProgress({ baseUrl: process.env.NEXT_PUBLIC_BASE_PATH ?? '', cache: 'no-store',
             signal: controller.signal }).then(({ data }) => {

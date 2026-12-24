@@ -87,7 +87,7 @@ function validLearningProgress(
  * 切换部长账号或学员时丢弃旧请求；此页没有任何写入控件。
  */
 export default function ManagementLearningPanel({ managerId, studentId }: {
-    managerId: string;
+    managerId?: string;
     studentId: string;
 }) {
     const router = useRouter();
@@ -98,6 +98,8 @@ export default function ManagementLearningPanel({ managerId, studentId }: {
     const [revision, setRevision] = useState(0);
 
     useEffect(() => {
+        const manager = managerId ?? '';
+        if (!manager) return;
         const controller = new AbortController();
 
         async function load() {
@@ -119,7 +121,7 @@ export default function ManagementLearningPanel({ managerId, studentId }: {
                 setNotFound(true);
                 return;
             }
-            if (!response?.ok || !data || !validLearningProgress(data, managerId, studentId)) {
+            if (!response?.ok || !data || !validLearningProgress(data, manager, studentId)) {
                 throw new Error('部长学员学习响应无效');
             }
             setResult(data);
@@ -147,7 +149,7 @@ export default function ManagementLearningPanel({ managerId, studentId }: {
             <div>
                 <p className={styles.eyebrow}>管理 / 学生情况</p>
                 <h2 id="management-learning-title">{result?.studentName ?? '学员学习进度'}</h2>
-                {result && <p className={styles.note}>当前选课版本 · 只读</p>}
+                <p className={styles.note}>当前选课版本 · 只读</p>
             </div>
             <button type="button" disabled={loading} onClick={retry}>重新读取</button>
         </header>

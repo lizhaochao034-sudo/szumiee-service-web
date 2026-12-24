@@ -168,10 +168,9 @@ function matrixCell(student: ManagementStudentMatrix['students'][number], course
  * @param managerId 当前登录部长的账号标识，用于校验回包归属。
  * @returns 数据库支持的学生概览、关注名单及阶段课程矩阵。
  */
-export default function ManagementOverviewPanel({ managerId }: { managerId: string }) {
+export default function ManagementOverviewPanel({ managerId }: { managerId?: string }) {
     const router = useRouter();
     const [phase, setPhase] = useState<PhaseFilter>('basic');
-    const [result, setResult] = useState<ManagementStudentOverview>();
     const [matrix, setMatrix] = useState<ManagementStudentMatrix>();
     const [attention, setAttention] = useState<ManagementAttentionList>();
     const [failed, setFailed] = useState(false);
@@ -186,7 +185,6 @@ export default function ManagementOverviewPanel({ managerId }: { managerId: stri
     function choosePhase(next: PhaseFilter) {
         if (next === phase) return;
         setPhase(next);
-        setResult(undefined);
         setMatrix(undefined);
         setFailed(false);
         setLoading(true);
@@ -200,6 +198,8 @@ export default function ManagementOverviewPanel({ managerId }: { managerId: stri
     }
 
     useEffect(() => {
+        const manager = managerId ?? '';
+        if (!manager) return;
         const controller = new AbortController();
 
         async function load() {
@@ -225,7 +225,6 @@ export default function ManagementOverviewPanel({ managerId }: { managerId: stri
             }
             if (!overviewData || !validOverview(overviewData, selectedPhase)
                 || !matrixData || !validMatrix(matrixData, selectedPhase)) throw new Error();
-            setResult(overviewData);
             setMatrix(matrixData);
         }
 
@@ -235,9 +234,11 @@ export default function ManagementOverviewPanel({ managerId }: { managerId: stri
             if (!controller.signal.aborted) setLoading(false);
         });
         return () => controller.abort();
-    }, [router, selectedPhase]);
+    }, [managerId, router, selectedPhase]);
 
     useEffect(() => {
+        const manager = managerId ?? '';
+        if (!manager) return;
         const controller = new AbortController();
 
         async function loadAttention() {
@@ -245,7 +246,7 @@ export default function ManagementOverviewPanel({ managerId }: { managerId: stri
             if (controller.signal.aborted) return;
             if (response?.status === 401) return router.replace('/login');
             if (response?.status === 403) return router.replace('/today');
-            if (!data || !validAttention(data, managerId)) throw new Error();
+            if (!data || !validAttention(data, manager)) throw new Error();
             setAttention(data);
         }
 
@@ -313,7 +314,7 @@ export default function ManagementOverviewPanel({ managerId }: { managerId: stri
                     </>}
         </section>
 
-        <section className={styles.matrixSection} aria-labelledby="management-matrix-title">
+        <section className={styles.matrixSection} aria-labelledby="management-matrix-title" aria-busy={loading}>
             <header className={styles.matrixHeader}>
                 <h2 id="management-matrix-title">② 学员情况</h2>
                 <span>✓ 已完成 · ● 在学 · ○ 未开始</span>
@@ -322,20 +323,19 @@ export default function ManagementOverviewPanel({ managerId }: { managerId: stri
                 {phases.map(item => <button key={item.id} type="button" aria-pressed={phase === item.id}
                     onClick={() => choosePhase(item.id)}>{item.label}</button>)}
             </div>
-        {failed ? <p className={styles.error} role="alert">暂时无法读取学生情况。</p>
-            : !result || !matrix ? <p className={styles.loading} role="status">正在读取学生情况…</p>
-                : <>
-                        <div className={styles.matrixScroll}>
-                            <table className={styles.matrix} aria-label="阶段课程矩阵">
-                                <thead>
-                                    <tr>
-                                        <th scope="col">姓名</th>
-                                        {matrixColumns.map(course => <th scope="col" key={course.id}>{course.name}</th>)}
-                                        <th scope="col">状态</th><th scope="col">担任职务</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    {matrix.students.map(student => {
+            {failed && <p className={styles.error} role="alert">暂时无法读取学生情况。</p>}
+            {!failed && loading && <p className={styles.loading} role="status">正在读取学生情况…</p>}
+            <div className={styles.matrixScroll}>
+                <table className={styles.matrix} aria-label="阶段课程矩阵">
+                    <thead>
+                        <tr>
+                            <th scope="col">姓名</th>
+                            {matrixColumns.map(course => <th scope="col" key={course.id}>{course.name}</th>)}
+                            <th scope="col">状态</th><th scope="col">担任职务</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {matrix?.students.map(student => {
                                         const learningHref = `/mgmt/students/${encodeURIComponent(student.studentId)}/learning`;
                                         return <tr key={student.studentId} className={styles.studentRow}
                                             onClick={event => {
@@ -363,16 +363,15 @@ export default function ManagementOverviewPanel({ managerId }: { managerId: stri
                                             </td>
                                             <td className={styles.dutyCell}>{student.duties.join('、')}</td>
                                         </tr>;
-                                    })}
-                                </tbody>
-                            </table>
-                        </div>
-                </>}
+                        })}
+                    </tbody>
+                </table>
+            </div>
         </section>
         </section>
         {reminding && <ManagementReminderDialog
             key={`${managerId}:${reminding.studentId}`}
-            managerId={managerId}
+            managerId={managerId ?? ''}
             recipient={reminding}
             close={() => setReminding(null)}
             removed={() => {

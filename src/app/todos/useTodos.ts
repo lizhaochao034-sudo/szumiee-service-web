@@ -44,7 +44,7 @@ function submit(accountId: string, change: Change, signal: AbortSignal) {
  * @param date 指定日期筛选时使用的日历日。
  * @param refreshProgress 首页关联勾选后重新读取本人学习进度；仅首页传入并取前四项。
  */
-export function useTodos(accountId: string, scope: Scope, date: string, refreshProgress?: () => void) {
+export function useTodos(accountId: string | undefined, scope: Scope, date: string, refreshProgress?: () => void) {
     const router = useRouter();
     const [loaded, setLoaded] = useState<Snapshot>();
     const [revision, setRevision] = useState(0);
@@ -57,7 +57,7 @@ export function useTodos(accountId: string, scope: Scope, date: string, refreshP
 
     useEffect(() => () => writing.current?.abort(), []);
     useEffect(() => {
-        if (scope === 'date' && !date) return;
+        if (!accountId || (scope === 'date' && !date)) return;
         const controller = new AbortController();
         void readMyTodos({ ...options, signal: controller.signal, query: {
             scope, ...(scope === 'date' ? { date } : {}), ...(home ? { pageSize: 4 } : {}),
@@ -78,7 +78,7 @@ export function useTodos(accountId: string, scope: Scope, date: string, refreshP
 
     /** 按确认顺序写入；仅计入有成功回执的行，遇到首个失败即停。 */
     async function save(change: Change | Creation[]) {
-        if (!current?.result || writing.current) return 0;
+        if (!accountId || !current?.result || writing.current) return 0;
         const controller = new AbortController();
         writing.current = controller;
         setBusy(true);

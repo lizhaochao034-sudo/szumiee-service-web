@@ -1,0 +1,66 @@
+.picker { position: relative; font-size: 12.5px; }
+.picker .trigger {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    box-sizing: border-box;
+    width: 100%;
+    min-height: 38px;
+    padding: 8px 10px;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    color: var(--text);
+    background: var(--surface);
+    font: inherit;
+    font-size: 12.5px;
+    text-align: left;
+    cursor: pointer;
+}
+.picker .trigger span { min-width: 0; overflow-wrap: anywhere; }
+.picker .trigger::after {
+    content: '';
+    flex: 0 0 auto;
+    width: 6px;
+    height: 6px;
+    margin: 0 3px 3px;
+    border-right: 1.5px solid var(--muted);
+    border-bottom: 1.5px solid var(--muted);
+    transform: rotate(45deg);
+    transition: transform .12s;
+}
+.picker .trigger[aria-expanded='true']::after { margin-bottom: -2px; transform: rotate(-135deg); }
+.picker .trigger[data-placeholder='true'] { color: var(--subtle); }
+.picker .trigger:disabled { color: var(--subtle); background: var(--bg); cursor: not-allowed; }
+.picker .trigger:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.menu {
+    position: absolute;
+    z-index: 80;
+    top: calc(100% + 6px);
+    right: 0;
+    left: 0;
+    display: grid;
+    gap: 1px;
+    padding: 6px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: var(--surface);
+    box-shadow: 0 12px 34px rgba(18, 14, 44, .18);
+}
+.picker .option {
+    display: flex;
+    align-items: center;
+    width: 100%;
+    padding: 8px 11px;
+    border: 0;
+    border-radius: 7px;
+    color: var(--muted);
+    background: transparent;
+    font: inherit;
+    font-size: 12.5px;
+    text-align: left;
+    white-space: nowrap;
+    cursor: pointer;
+}
+.picker .option:hover, .picker .option:focus-visible { color: var(--text); background: var(--tint); outline: none; }
+.picker .option[aria-selected='true'] { color: var(--accent); background: var(--tint); font-weight: 700; }

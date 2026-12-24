@@ -19,7 +19,7 @@ const date = new Intl.DateTimeFormat('zh-CN', {
     timeZone: 'Asia/Shanghai', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit',
 });
 const pageSize = 20;
-type PanelProps = { reviewerId: string; onsite: boolean; onCount?: (count?: number) => void };
+type PanelProps = { reviewerId?: string; onsite: boolean; onCount?: (count?: number) => void };
 
 /** 核对刷新后的队列身份、状态和分页数据，再允许打开申请详情。 */
 function validQueuePage(data: ReviewQueue, reviewerId: string, status: ReviewItem['status']) {
@@ -63,6 +63,8 @@ export default function ReviewPanel({ reviewerId, onsite, onCount }: PanelProps)
     }, []);
 
     useEffect(() => {
+        const reviewer = reviewerId ?? '';
+        if (!reviewer) return;
         const controller = new AbortController();
         const { courseId, page } = filter;
         async function load() {
@@ -70,12 +72,12 @@ export default function ReviewPanel({ reviewerId, onsite, onCount }: PanelProps)
                 query: { status: onsite ? 'scheduled' : 'review', courseId: courseId || undefined, page, pageSize } });
             if (controller.signal.aborted) return;
             if (result.response?.status === 401) return router.replace('/login');
-            if (result.response?.status === 403 || (result.data && result.data.reviewerId !== reviewerId)) {
+            if (result.response?.status === 403 || (result.data && result.data.reviewerId !== reviewer)) {
                 return router.replace('/today');
             }
             if (!result.data) return setFailed(true);
             const data = result.data;
-            if (!validQueuePage(data, reviewerId, onsite ? 'scheduled' : 'review')) return setFailed(true);
+            if (!validQueuePage(data, reviewer, onsite ? 'scheduled' : 'review')) return setFailed(true);
             if (courseId && !data.courses.some(course => course.id === courseId)) {
                 return setFilter({ courseId: '', page: 1 });
             }
@@ -125,7 +127,7 @@ export default function ReviewPanel({ reviewerId, onsite, onCount }: PanelProps)
                         </div>}
                     </>}
             </section>
-            {active && <Application key={active.submissionId} item={active} reviewerId={reviewerId}
+            {active && reviewerId && <Application key={active.submissionId} item={active} reviewerId={reviewerId}
                 onRefresh={refresh} setWriting={setWriting} />}
             {!active && <ReviewPlaceholder onsite={onsite} />}
         </div>
@@ -137,6 +139,7 @@ function ReviewPlaceholder({ onsite }: { onsite: boolean }) {
     return <section className={styles.detail} aria-label="当次申请">
         <div className={styles.line}><h2>— · —</h2><span className={styles.tag}>{onsite ? '待评价' : '待审核'}</span></div>
         <p>{onsite ? '汇报时间 —' : '提交材料 · —'}</p>
+        <article className={styles.steps}><h3>汇报流程</h3><ReportSteps /></article>
         {onsite ? <>
             <article><h3>评分细则</h3><p>暂无</p></article>
             <article><h3>答辩记录</h3><p>暂无</p></article>
@@ -269,7 +272,7 @@ function Application({ item, reviewerId, onRefresh, setWriting }: ApplicationPro
     /** 无评分细则时保存汇报评价和通过结论；不通过必须先留下原因。 */
     async function decidePresentation(result: 'pass' | 'reject') {
         const signal = request.current?.signal;
-        if (busy || !signal || signal.aborted || onsite === false) return;
+        if (busy || !signal || signal.aborted || onsite === false || !detail) return;
         const trimmedComment = comment.trim();
         setError('');
         if (result === 'reject' && !trimmedComment) {
@@ -312,7 +315,7 @@ function Application({ item, reviewerId, onRefresh, setWriting }: ApplicationPro
     /** 通过可留空；退回必须先写明原因，校验失败不发送办理请求。 */
     async function decide(result: 'pass' | 'reject') {
         const signal = request.current?.signal;
-        if (busy || !signal || signal.aborted) return;
+        if (busy || !signal || signal.aborted || !detail) return;
         const trimmedComment = comment.trim();
         setError('');
         if (result === 'reject' && !trimmedComment) {
@@ -358,71 +361,71 @@ function Application({ item, reviewerId, onRefresh, setWriting }: ApplicationPro
             <p>{onsite ? `汇报时间 ${reportTime(item.date, item.period)}` : `${item.assignmentName} · 提交材料于 ${date.format(new Date(item.submittedAt))}`}</p>
         </header>
         {error && <p role="alert">{error}</p>}
-        {!detail ? !error && <p role="status">正在读取材料…</p> : <>
-            <article className={styles.steps}><h3>汇报流程</h3><ReportSteps step={onsite ? 4 : 2} /></article>
-            <article><h3>汇报材料</h3>
-                {(['ppt', 'repo', 'video'] as const).map(kind => {
-                    const [title, value] = kind === 'ppt' ? ['大作业报告', detail.pptName]
-                        : kind === 'repo' ? ['代码仓库', detail.repoUrl] : ['演示视频', detail.videoName];
-                    const action = kind === 'repo' ? '打开' : '下载';
+        {!detail && !error && <p role="status">正在读取材料…</p>}
+        <article className={styles.steps}><h3>汇报流程</h3><ReportSteps step={detail ? (onsite ? 4 : 2) : undefined} /></article>
+        <article><h3>汇报材料</h3>
+            {(['ppt', 'repo', 'video'] as const).map(kind => {
+                const [title, value] = kind === 'ppt' ? ['大作业报告', detail?.pptName ?? '']
+                    : kind === 'repo' ? ['代码仓库', detail?.repoUrl ?? ''] : ['演示视频', detail?.videoName ?? ''];
+                const action = kind === 'repo' ? '打开' : '下载';
 
-                    return <div key={kind} className={styles.material}>
-                        <b>{title}</b><span>{value || '暂无可用材料'}</span>
-                        <button disabled={busy || !value} aria-label={action + title}
-                            onClick={() => void open(kind)}>{action}</button>
-                    </div>;
-                })}
-            </article>
-            {onsite ? <>
-                <ScorePreview key={detail.rubricVersion} criteria={detail.criteria ?? []} busy={busy}
-                    canConfirm={detail.canConfirmScore && !!detail.rubricVersion} onConfirm={confirmScore} />
-                {(detail.criteria?.length ?? 0) === 0 && <>
-                    <article>
-                        <div className={styles.opinionTitle}>
-                            <h3><label htmlFor="presentation-comment">汇报评价</label></h3>
-                            <span id="presentation-comment-hint">通过时选填，不通过时必填</span>
-                        </div>
-                        <textarea ref={commentInput} id="presentation-comment" rows={3} maxLength={1000}
-                            placeholder="记录现场答辩情况，或填写不通过的原因" value={comment}
-                            disabled={busy} aria-invalid={commentMissing || undefined}
-                            aria-describedby={commentMissing
-                                ? 'presentation-comment-hint presentation-comment-error' : 'presentation-comment-hint'}
-                            onChange={event => {
-                                const value = event.target.value;
-                                setComment(value);
-                                if (value.trim()) setCommentMissing(false);
-                                setError('');
-                            }} />
-                        {commentMissing && <p id="presentation-comment-error" role="alert">请填写不通过的原因</p>}
-                    </article>
-                    <div className={styles.actions}>
-                        <button disabled={busy} onClick={() => void decidePresentation('reject')}>不通过</button>
-                        <button disabled={busy} onClick={() => void decidePresentation('pass')}>通过</button>
+                return <div key={kind} className={styles.material}>
+                    <b>{title}</b><span>{!detail ? '—' : value || '暂无可用材料'}</span>
+                    <button disabled={busy || !detail || !value} aria-label={action + title}
+                        onClick={() => void open(kind)}>{action}</button>
+                </div>;
+            })}
+        </article>
+        {onsite ? <>
+            {detail ? <ScorePreview key={detail.rubricVersion} criteria={detail.criteria ?? []} busy={busy}
+                canConfirm={detail.canConfirmScore && !!detail.rubricVersion} onConfirm={confirmScore} />
+                : <article><h3>评分细则</h3><p>暂无</p></article>}
+            {(!detail || (detail.criteria?.length ?? 0) === 0) && <>
+                <article>
+                    <div className={styles.opinionTitle}>
+                        <h3><label htmlFor="presentation-comment">汇报评价</label></h3>
+                        <span id="presentation-comment-hint">通过时选填，不通过时必填</span>
                     </div>
-                </>}
-            </> : <>
-            <article>
-                <div className={styles.opinionTitle}>
-                    <h3><label htmlFor="review-comment">审核意见</label></h3>
-                    <span id="review-comment-hint">通过时选填，不通过时必填</span>
+                    <textarea ref={commentInput} id="presentation-comment" rows={3} maxLength={1000}
+                        placeholder="记录现场答辩情况，或填写不通过的原因" value={comment}
+                        disabled={busy || !detail} aria-invalid={commentMissing || undefined}
+                        aria-describedby={commentMissing
+                            ? 'presentation-comment-hint presentation-comment-error' : 'presentation-comment-hint'}
+                        onChange={event => {
+                            const value = event.target.value;
+                            setComment(value);
+                            if (value.trim()) setCommentMissing(false);
+                            setError('');
+                        }} />
+                    {commentMissing && <p id="presentation-comment-error" role="alert">请填写不通过的原因</p>}
+                </article>
+                <div className={styles.actions}>
+                    <button disabled={busy || !detail} onClick={() => void decidePresentation('reject')}>不通过</button>
+                    <button disabled={busy || !detail} onClick={() => void decidePresentation('pass')}>通过</button>
                 </div>
-                <textarea ref={commentInput} id="review-comment" rows={3} maxLength={500} placeholder="（可选）" value={comment}
-                    disabled={busy} aria-invalid={commentMissing || undefined}
-                    aria-describedby={commentMissing ? 'review-comment-hint review-comment-error' : 'review-comment-hint'}
-                    onChange={event => {
-                        const value = event.target.value;
-                        setComment(value);
-                        if (value.trim()) setCommentMissing(false);
-                        setError('');
-                    }} />
-                {commentMissing && <p id="review-comment-error" role="alert">请填写不通过的原因</p>}
-                {detail.passBlocked && <p>暂不能通过。{detail.passBlocked}</p>}
-            </article>
-            <div className={styles.actions}>
-                <button disabled={busy} onClick={() => void decide('reject')}>不通过</button>
-                <button disabled={busy || !!detail.passBlocked} onClick={() => void decide('pass')}>通过</button>
-            </div>
             </>}
+        </> : <>
+        <article>
+            <div className={styles.opinionTitle}>
+                <h3><label htmlFor="review-comment">审核意见</label></h3>
+                <span id="review-comment-hint">通过时选填，不通过时必填</span>
+            </div>
+            <textarea ref={commentInput} id="review-comment" rows={3} maxLength={500} placeholder="（可选）" value={comment}
+                disabled={busy || !detail} aria-invalid={commentMissing || undefined}
+                aria-describedby={commentMissing ? 'review-comment-hint review-comment-error' : 'review-comment-hint'}
+                onChange={event => {
+                    const value = event.target.value;
+                    setComment(value);
+                    if (value.trim()) setCommentMissing(false);
+                    setError('');
+                }} />
+            {commentMissing && <p id="review-comment-error" role="alert">请填写不通过的原因</p>}
+            {detail?.passBlocked && <p>暂不能通过。{detail.passBlocked}</p>}
+        </article>
+        <div className={styles.actions}>
+            <button disabled={busy || !detail} onClick={() => void decide('reject')}>不通过</button>
+            <button disabled={busy || !detail || !!detail?.passBlocked} onClick={() => void decide('pass')}>通过</button>
+        </div>
         </>}
     </section>;
 }

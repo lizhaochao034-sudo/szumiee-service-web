@@ -13,12 +13,15 @@ type PersonalReader<Result> = (options: { baseUrl: string; cache: 'no-store'; si
  * @param read 稳定的只读 SDK 函数，不传入账号作为查询条件。
  * @returns data 为 undefined 时加载中，为 null 时应显示错误和手动重读入口。
  */
-export function usePersonalRead<Result extends { accountId: string }>(accountId: string, read: PersonalReader<Result>) {
+export function usePersonalRead<Result extends { accountId: string }>(accountId: string | undefined, read: PersonalReader<Result>) {
     const router = useRouter();
     const [result, setResult] = useState<Result | null>();
     const [revision, setRevision] = useState(0);
 
     useEffect(() => {
+        if (!accountId) {
+            return;
+        }
         const controller = new AbortController();
         const { signal } = controller;
 
@@ -36,5 +39,5 @@ export function usePersonalRead<Result extends { accountId: string }>(accountId:
         setRevision(value => value + 1);
     }
 
-    return { data: result && result.accountId !== accountId ? null : result, retry };
+    return { data: accountId && result && result.accountId !== accountId ? null : result, retry };
 }

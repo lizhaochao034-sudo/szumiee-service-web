@@ -6,7 +6,7 @@ import { readMyChats, type ChatItem, type ChatPage } from '../../api/generated';
 import { usePersonalRead } from '../usePersonalRead';
 import styles from './history.module.css';
 
-type Props = { accountId: string; open: (id?: string) => void; expired: () => void };
+type Props = { accountId?: string; open: (id?: string) => void; expired: () => void; canCreate?: boolean };
 
 /** 按本机日历的零点划分昨天，避免换月和夏令时导致分组错位。 */
 function grouped(items: ChatItem[]) {
@@ -23,7 +23,7 @@ function grouped(items: ChatItem[]) {
 }
 
 /** 只显示当前检索的结果；标题筛选不改变本人全量计数。 */
-export default function HistoryPanel({ accountId, open, expired }: Props) {
+export default function HistoryPanel({ accountId, open, expired, canCreate = true }: Props) {
     const [search, setSearch] = useState('');
     const keyword = useDeferredValue(search.trim());
     const read = useCallback(async (options: { baseUrl: string; cache: 'no-store'; signal: AbortSignal }) => {
@@ -36,7 +36,7 @@ export default function HistoryPanel({ accountId, open, expired }: Props) {
         <header>
             <h1>历史聊天记录</h1>
             {data && <span>共 {data.total} 个会话 · {data.continuable} 个可继续（保留 7 天）</span>}
-            <button className={styles.primary} onClick={() => open()}>＋ 新建对话</button>
+            <button className={styles.primary} disabled={!canCreate} onClick={() => open()}>＋ 新建对话</button>
         </header>
         <label className={styles.search}>⌕
             <input type="search" placeholder="搜索会话…" aria-label="搜索会话" value={search}
