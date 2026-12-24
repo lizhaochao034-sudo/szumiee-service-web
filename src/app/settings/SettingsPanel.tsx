@@ -2,7 +2,6 @@
 'use client';
 
 import { useState } from 'react';
-import { version } from '../../../package.json';
 import { readMyProfile, type MyProfile } from '../../api/generated';
 import { usePersonalRead } from '../usePersonalRead';
 import { usePreferences } from './usePreferences';
@@ -17,15 +16,8 @@ const channels = [
 /** 个人设置不承担资料修改、密码管理或实际推送；退出由统一侧栏入口处理。 */
 export default function SettingsPanel({ accountId }: { accountId?: string }) {
     const { data: profile, retry } = usePersonalRead<MyProfile>(accountId, readMyProfile);
-    const { dark, wide, setDark, setWide, notifications, toggle, clearPreferences } = usePreferences();
-    const [feedback, setFeedback] = useState('');
+    const { dark, wide, setDark, setWide, notifications, toggle } = usePreferences();
     const [profileOpen, setProfileOpen] = useState(false);
-
-    function confirmClear() {
-        if (window.confirm('仅删除本机的主题、内容宽度、通知偏好缓存？不会删除学习、规划、待办、工程师等级认定或聊天记录。')) {
-            setFeedback(clearPreferences());
-        }
-    }
 
     return <>
         <div className={styles.settings}>
@@ -70,21 +62,6 @@ export default function SettingsPanel({ accountId }: { accountId?: string }) {
             <p>协会资料入口尚未发布，待管理员配置。</p>
         </section>
         <ModelApiSettings />
-        <details>
-            <summary>隐私与数据</summary>
-            <p>个人规划、待办仅本人可见。清理本机偏好不会删除学习、规划、待办、工程师等级认定或聊天记录。</p>
-        </details>
-        <details>
-            <summary>帮助与反馈</summary>
-            <p>如需反馈问题、修改或找回密码，请通过微信等既有渠道联系管理员。</p>
-        </details>
-        <details>
-            <summary>关于应用</summary>
-            <p>培养服务平台 · Web 应用 v{version}</p>
-            <button onClick={confirmClear}>清理本机偏好缓存</button>
-            <p>仅清理本机的主题、内容宽度和通知偏好。</p>
-            {feedback && <p role="status">{feedback}</p>}
-        </details>
         </div>
         {profileOpen && accountId && <ProfileDialog accountId={accountId} onClose={() => setProfileOpen(false)} />}
     </>;
