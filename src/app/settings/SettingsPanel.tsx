@@ -14,8 +14,8 @@ const channels = [
     ['master', '总推送开关'], ['forum', '论坛消息'], ['learning', '学习消息'], ['agent', 'Agent消息'],
 ] as const;
 
-/** 个人设置不承担资料修改、密码管理或实际推送；确认退出后交回公共注销流程。 */
-export default function SettingsPanel({ accountId, logout }: { accountId: string; logout: () => Promise<void> }) {
+/** 个人设置不承担资料修改、密码管理或实际推送；退出由统一侧栏入口处理。 */
+export default function SettingsPanel({ accountId }: { accountId?: string }) {
     const { data: profile, retry } = usePersonalRead<MyProfile>(accountId, readMyProfile);
     const { dark, wide, setDark, setWide, notifications, toggle, clearPreferences } = usePreferences();
     const [feedback, setFeedback] = useState('');
@@ -61,7 +61,8 @@ export default function SettingsPanel({ accountId, logout }: { accountId: string
             {profile === undefined ? <p role="status">正在读取个人资料…</p> : profile
                 ? <p>{profile.name?.trim() || '待补充'} · {profile.identity?.trim() || '待补充'}</p>
                 : <p role="alert">个人资料暂不可用。 <button onClick={retry}>重新读取</button></p>}
-            <button type="button" className={styles.profileOpen} onClick={() => setProfileOpen(true)}>查看个人资料</button>
+            <button type="button" className={styles.profileOpen} disabled={!profile}
+                onClick={() => setProfileOpen(true)}>查看个人资料</button>
         </section>
         <section aria-label="关于协会">
             <h2>关于协会</h2>
@@ -84,10 +85,7 @@ export default function SettingsPanel({ accountId, logout }: { accountId: string
             <p>仅清理本机的主题、内容宽度和通知偏好。</p>
             {feedback && <p role="status">{feedback}</p>}
         </details>
-        <button className={styles.exit} onClick={() => {
-            if (window.confirm('确认退出当前账号？')) void logout();
-        }}>退出登录</button>
         </div>
-        {profileOpen && <ProfileDialog accountId={accountId} onClose={() => setProfileOpen(false)} />}
+        {profileOpen && accountId && <ProfileDialog accountId={accountId} onClose={() => setProfileOpen(false)} />}
     </>;
 }

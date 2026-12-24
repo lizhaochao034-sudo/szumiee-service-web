@@ -1,19 +1,12 @@
 'use client';
 
 import { useState } from 'react';
+import ModelProviderPicker, { type ModelProvider } from './ModelProviderPicker';
 import styles from './settings.module.css';
-
-type Provider = 'openai' | 'deepseek' | 'custom';
-
-const providers: { id: Provider; name: string }[] = [
-    { id: 'openai', name: 'OpenAI' },
-    { id: 'deepseek', name: 'DeepSeek' },
-    { id: 'custom', name: '自定义兼容接口（OpenAI-compatible）' },
-];
 
 /** 渲染本人模型 API 设置的前端原型；不落盘、不把密钥发送到任何服务。 */
 export default function ModelApiSettings() {
-    const [provider, setProvider] = useState<Provider | ''>('');
+    const [provider, setProvider] = useState<ModelProvider | ''>('');
     const [model, setModel] = useState('');
     const [baseUrl, setBaseUrl] = useState('');
     const [apiKey, setApiKey] = useState('');
@@ -22,8 +15,8 @@ export default function ModelApiSettings() {
 
     const ready = Boolean(provider && model.trim() && apiKey.trim() && (provider !== 'custom' || baseUrl.trim()));
 
-    function updateProvider(value: string) {
-        setProvider(value as Provider | '');
+    function updateProvider(value: ModelProvider) {
+        setProvider(value);
         setModel('');
         setBaseUrl('');
         setApiKey('');
@@ -39,13 +32,10 @@ export default function ModelApiSettings() {
         <h2>我的大模型 API</h2>
         <div className={styles.modelStatus}><strong>未配置</strong></div>
 
-        <label className={styles.modelField}>
-            <span>服务商</span>
-            <select value={provider} onChange={event => updateProvider(event.target.value)}>
-                <option value="">请选择服务商</option>
-                {providers.map(item => <option key={item.id} value={item.id}>{item.name}</option>)}
-            </select>
-        </label>
+        <div className={styles.modelField}>
+            <span id="model-provider-label">服务商</span>
+            <ModelProviderPicker value={provider} onChange={updateProvider} />
+        </div>
 
         <label className={styles.modelField}>
             <span>模型名称</span>
