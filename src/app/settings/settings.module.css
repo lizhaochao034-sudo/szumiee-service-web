@@ -28,3 +28,49 @@
     margin-bottom: 12px;
 }
 .settings button.exit:enabled:hover { background: #971e27; }
+.modelApiIntro { margin: 8px 0 0; }
+.modelStatus { display: flex; align-items: center; gap: 10px; font-size: 12.5px; }
+.modelStatus > span { color: var(--muted); }
+.modelStatus strong { color: var(--muted); font-size: 12px; font-weight: 600; }
+.modelField { display: grid; gap: 6px; margin-top: 14px; color: var(--text); font-size: 12.5px; }
+.modelField > span:first-child { font-weight: 600; }
+.modelField input, .modelField select {
+    box-sizing: border-box;
+    width: 100%;
+    min-height: 38px;
+    padding: 8px 10px;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    color: var(--text);
+    background: var(--surface);
+    font: inherit;
+    font-size: 12.5px;
+}
+.modelField input::placeholder { color: var(--subtle); }
+.modelField input:focus-visible, .modelField select:focus-visible, .modelToggle:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+}
+.modelField small { color: var(--muted); font-size: 11.5px; line-height: 1.65; }
+.modelSecret { position: relative; display: block; }
+.modelSecret input { padding-right: 64px; }
+.settings .modelToggle {
+    position: absolute;
+    top: 4px;
+    right: 5px;
+    min-height: 30px;
+    padding: 4px 9px;
+    border: 0;
+    color: var(--accent);
+    background: transparent;
+    font-size: 12px;
+}
+.modelApiPreset { font-size: 11.5px; }
+.modelActions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+.settings .modelActions button { min-height: 34px; padding: 6px 12px; font-size: 12px; }
+.settings .modelActions .modelSave:enabled { border-color: var(--accent); color: var(--surface); background: var(--accent); }
+.settings .modelActions button:disabled { cursor: not-allowed; opacity: .58; }
+.modelFeedback { padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; font-size: 12px; }
+.modelFeedback[data-tone='error'] { border-color: #e7b4b8; color: #9c1c27; background: #fff6f6; }
+.modelFeedback[data-tone='success'] { border-color: #b4d6c3; color: #236a41; background: #f4fbf6; }
+.modelSecurity { margin-top: 12px; font-size: 11.5px; }

@@ -7,6 +7,7 @@ import { version } from '../../../package.json';
 import { readMyProfile, type MyProfile } from '../../api/generated';
 import { usePersonalRead } from '../usePersonalRead';
 import { usePreferences } from './usePreferences';
+import ModelApiSettings from './ModelApiSettings';
 import styles from './settings.module.css';
 
 const channels = [
@@ -65,6 +66,7 @@ export default function SettingsPanel({ accountId, logout }: { accountId: string
             <button disabled>查看协会资料</button>
             <p>协会资料入口尚未发布，待管理员配置。</p>
         </section>
+        <ModelApiSettings />
         <details>
             <summary>隐私与数据</summary>
             <p>个人规划、待办仅本人可见。清理本机偏好不会删除学习、规划、待办、工程师等级认定或聊天记录。</p>
