@@ -20,7 +20,7 @@ export default function SettingsPanel({ accountId, logout }: { accountId: string
     const [feedback, setFeedback] = useState('');
 
     function confirmClear() {
-        if (window.confirm('仅删除本机的主题、内容宽度、通知偏好缓存？不会删除学习、规划、待办、认证或聊天记录。')) {
+        if (window.confirm('仅删除本机的主题、内容宽度、通知偏好缓存？不会删除学习、规划、待办、工程师等级认定或聊天记录。')) {
             setFeedback(clearPreferences());
         }
     }
@@ -67,7 +67,7 @@ export default function SettingsPanel({ accountId, logout }: { accountId: string
         </section>
         <details>
             <summary>隐私与数据</summary>
-            <p>个人规划、待办仅本人可见。清理本机偏好不会删除学习、规划、待办、认证或聊天记录。</p>
+            <p>个人规划、待办仅本人可见。清理本机偏好不会删除学习、规划、待办、工程师等级认定或聊天记录。</p>
         </details>
         <details>
             <summary>帮助与反馈</summary>

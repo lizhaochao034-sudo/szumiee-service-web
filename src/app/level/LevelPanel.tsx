@@ -15,7 +15,7 @@ type PanelProps = {
     retry: () => Promise<void>;
 };
 const statusLabels = {
-    pendingMinister: '待部长初审', pendingAdmin: '待后台终审', granted: '已认证', rejected: '未通过',
+    pendingMinister: '待部长初审', pendingAdmin: '待后台终审', granted: '已认定', rejected: '未通过',
     unknown: '申请状态待核对',
 };
 const levelSelectionListeners = new Map<string, Set<() => void>>();
@@ -57,9 +57,9 @@ function applicationStatus(applications: MyApplications | undefined, level: Elig
     return records.length > 1 ? 'unknown' : records[0]?.status;
 }
 
-/** 四阶卡片沿用原型口径：已认证或待认定优先，其余显示阶段进度，零进度显示未开始。 */
+/** 四阶卡片沿用原型口径：已认定或待认定优先，其余显示阶段进度，零进度显示未开始。 */
 function levelBadge(level: EligibilityLevel, applications: MyApplications | undefined, progress: Progress | undefined) {
-    if (applicationStatus(applications, level) === 'granted') return '已认证';
+    if (applicationStatus(applications, level) === 'granted') return '已认定';
     if (level.qualified === true) return '待认定';
     const percent = progress?.levels.find(item => item.id === level.id)?.progressPercent;
     if (percent === undefined) return '待核对';
@@ -74,7 +74,7 @@ function CertificationSteps({ level, applications }: { level: EligibilityLevel; 
     return <ol className={styles.steps} aria-label="认定流程">
         <li aria-current={step === 1 ? 'step' : undefined} data-done={step > 1}>学习进度推进</li>
         <li aria-current={step === 2 ? 'step' : undefined} data-done={step > 2}>达到资格</li>
-        <li aria-current={step === 3 ? 'step' : undefined}>完成认证</li>
+        <li aria-current={step === 3 ? 'step' : undefined}>完成认定</li>
     </ol>;
 }
 
@@ -82,16 +82,16 @@ function CertificationSteps({ level, applications }: { level: EligibilityLevel; 
 function Guide({ level }: { level: EligibilityLevel }) {
     const guide = level.guide;
     const showMetrics = !!guide?.metrics.length || level.id === 'mid' || level.id === 'top';
-    return <section className={styles.guide} aria-label="认证要求及出处">
+    return <section className={styles.guide} aria-label="工程师等级认定要求及出处">
         {showMetrics && <>
             <h3>关键验收指标</h3>
             {guide?.metrics.length ? <dl>{guide.metrics.map((item, index) =>
                 <div key={index}><dt>{item.name}</dt><dd>{item.description}</dd></div>
             )}</dl> : <p>暂无</p>}
         </>}
-        <h3>认证要求</h3>
+        <h3>认定要求</h3>
         {guide ? <>
-            {guide.provisional && <p>认证要求待细化，以下内容供参考。</p>}
+            {guide.provisional && <p>认定要求待细化，以下内容供参考。</p>}
             <ol>{guide.requirements.map((text, index) => <li key={index}>{text}</li>)}</ol>
             <p>出处：{guide.source}</p>
         </> : <p>暂无</p>}
@@ -120,7 +120,7 @@ function CertificatePanel({ level, applications, certificates, retry }: Pick<Pan
     }
     if (!certificates.available) return <>证书查询尚未接入</>;
     const matches = certificates.items.filter(item => item.level === level.id || item.applicationId === active.id);
-    if (!matches.length) return <>已认证，暂无证书</>;
+    if (!matches.length) return <>已认定，暂无证书</>;
     const issued = matches[0];
     if (matches.length !== 1 || issued.applicationId !== active.id || issued.level !== level.id) return <>证书记录待核对</>;
     return <div className={styles.issued}>
@@ -155,7 +155,7 @@ export default function LevelPanel({ eligibility, applications, certificates, pr
     const records = applications?.items.filter(item => item.level === selected) ?? [];
     const existing = applicationStatus(applications, current);
     const pending = existing === 'pendingMinister' || existing === 'pendingAdmin';
-    const buttonLabel = existing ? statusLabels[existing] : '提交等级认证申请';
+    const buttonLabel = existing ? statusLabels[existing] : '提交工程师等级认定申请';
     const applicant = eligibility.accountId;
 
     async function submit() {
@@ -196,7 +196,7 @@ export default function LevelPanel({ eligibility, applications, certificates, pr
         </section>
         <div className={styles.columns}>
             <section className={styles.card}>
-                <h2>{current.name}认证条件 {!!current.courses.length && <small>已完成 {done}/{current.courses.length} 门课</small>}</h2>
+                <h2>{current.name}认定条件 {!!current.courses.length && <small>已完成 {done}/{current.courses.length} 门课</small>}</h2>
                 {!current.courses.length ? <p>暂无</p> : current.courses.map(course => <div key={course.id} className={styles.row}>
                     <span aria-hidden="true" className={styles.mark} data-done={course.completed === true}>
                         {course.completed === null ? '?' : course.completed ? '✓' : ''}</span>

@@ -3,5 +3,5 @@ import Today from '../today/Today';
 
 export const metadata = { title: '我的成就 · 卓工协会' };
 
-/** 展示个人奖章与项目，证书留在「我的等级」。 */
+/** 展示个人奖章与项目，证书留在「工程师等级」。 */
 export default function AchievementsPage() { return <Today section="achievements" />; }
