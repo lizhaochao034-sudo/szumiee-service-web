@@ -4,12 +4,7 @@
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import type { BadgeDetail, MemberProject } from '../../api/generated';
-import {
-    readAchievementCatalog,
-    readAchievementPage,
-    type AchievementCatalogReadResult,
-    type AchievementReadResult,
-} from './achievement-api';
+import { readAchievementPage, type AchievementReadResult } from './achievement-api';
 import styles from './achievements.module.css';
 
 /** 后端后续可补充的可选字段；缺失时仍按现有字段完整渲染。 */
@@ -22,10 +17,6 @@ type AchievementProject = MemberProject & {
 };
 
 const statusNames = { active: '进行中', completed: '已结项', unknown: '待核对' };
-const catalogStatusNames = {
-    earned: '已获得', in_progress: '进行中', not_started: '未开始', unknown: '待核对',
-} as const;
-const iconMarks: Record<string, string> = { default: '★', learning: '✦', project: '◇', teamwork: '✧' };
 const dateFormat = new Intl.DateTimeFormat('zh-CN', {
     timeZone: 'Asia/Shanghai', year: 'numeric', month: 'long', day: 'numeric',
 });
@@ -40,18 +31,15 @@ function text(value?: string | null) {
     return typeof value === 'string' && value.trim() ? value.trim() : null;
 }
 
-/** 只读本人的有效奖章、项目与可选图鉴；接口未接入与成功空数据分开呈现。 */
+/** 只读本人的有效奖章与项目；接口未接入与成功空数据分开呈现。 */
 export default function AchievementPanel({ accountId }: { accountId?: string }) {
     const router = useRouter();
     const [result, setResult] = useState<{ key: string; value: AchievementReadResult }>();
     const [revision, setRevision] = useState(0);
-    const [catalog, setCatalog] = useState<{ key: string; value: AchievementCatalogReadResult }>();
     const key = JSON.stringify([accountId, revision]);
     const current = result?.key === key ? result : undefined;
     const resultState = current?.value.state;
     const data = current?.value.state === 'success' ? current.value.data : undefined;
-    const catalogKey = accountId ?? '';
-    const currentCatalog = catalog?.key === catalogKey ? catalog.value : undefined;
 
     useEffect(() => {
         if (!accountId) return;
@@ -81,27 +69,6 @@ export default function AchievementPanel({ accountId }: { accountId?: string }) 
         return () => controller.abort();
     }, [accountId, key, router]);
 
-    // 可选图鉴接口：只有后端返回合法目录时才显示扩展区，404/503 不阻断现有成就展示。
-    useEffect(() => {
-        if (!accountId) return;
-        const controller = new AbortController();
-        void readAchievementCatalog(controller.signal).then(reply => {
-            if (controller.signal.aborted) return;
-            if (reply.state === 'unauthorized') {
-                router.replace('/login');
-                return;
-            }
-            if (reply.state !== 'success' || reply.data.accountId !== accountId) {
-                setCatalog({ key: catalogKey, value: { state: 'unavailable' } });
-                return;
-            }
-            setCatalog({ key: catalogKey, value: reply });
-        }).catch(() => {
-            if (!controller.signal.aborted) setCatalog({ key: catalogKey, value: { state: 'unavailable' } });
-        });
-        return () => controller.abort();
-    }, [accountId, catalogKey, router]);
-
     function retry() {
         setRevision(value => value + 1);
     }
@@ -109,8 +76,6 @@ export default function AchievementPanel({ accountId }: { accountId?: string }) 
     const total = data?.total ?? 0;
     const badges = data?.badges as AchievementBadge[] | undefined;
     const projects = data?.projects as AchievementProject[] | null | undefined;
-    const catalogItems = currentCatalog?.state === 'success' && currentCatalog.data.available
-        ? currentCatalog.data.items : [];
 
     return <div className={styles.page} aria-busy={data === undefined}>
         <section className={styles.hero} aria-label="全部成就">
@@ -211,32 +176,5 @@ export default function AchievementPanel({ accountId }: { accountId?: string }) 
             </section>
         </div>
 
-        {catalogItems.length > 0 && currentCatalog?.state === 'success' && <section className={`${styles.panel} ${styles.catalogPanel}`} aria-label="徽章图鉴">
-            <header className={styles.panelHead}>
-                <div><h2>徽章图鉴</h2></div>
-                <span className={styles.panelCount}>{currentCatalog.data.earned}/{currentCatalog.data.total} 种已点亮</span>
-            </header>
-            <ul className={styles.catalogGrid}>
-                {catalogItems.map(item => <li key={item.id} className={styles.catalogCard} data-status={item.status}>
-                    <span className={styles.medal} data-size="card" data-muted={item.status !== 'earned'} aria-hidden="true">
-                        <span>{iconMarks[item.iconKey ?? 'default'] ?? iconMarks.default}</span>
-                    </span>
-                    <div className={styles.badgeBody}>
-                        <h3>{item.name}</h3><p>{item.description}</p>
-                        {item.progress && <div className={styles.catalogProgress}>
-                            <span>{item.progress.label}</span>
-                            <progress aria-label={`${item.name}达成进度`} value={item.progress.current}
-                                max={item.progress.required} />
-                        </div>}
-                        {displayDate(item.awardedAt) && <time className={styles.badgeDate}
-                            dateTime={item.awardedAt ?? undefined}>获得于 {displayDate(item.awardedAt)}</time>}
-                    </div>
-                    <span className={styles.projectStatus} data-status={item.status}>
-                        {catalogStatusNames[item.status]}
-                    </span>
-                    {item.awardedCount > 0 && <span className={styles.badgeCount}>×{item.awardedCount}</span>}
-                </li>)}
-            </ul>
-        </section>}
     </div>;
 }
