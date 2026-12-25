@@ -45,7 +45,7 @@
 }
 .heroOrbit::after { inset: 56px; }
 .heroBody { min-width: 0; }
-.heroEyebrow, .eyebrow {
+.heroEyebrow {
     display: block;
     color: var(--muted);
     font-size: 11px;
@@ -57,24 +57,6 @@
 .heroCount > span { color: var(--muted); font-size: 13px; font-weight: 600; }
 .heroLead { margin: 5px 0 0; color: var(--muted); font-size: 13px; line-height: 1.7; }
 .heroLead.error { color: var(--text); }
-.heroEmpty { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 16px; }
-.heroEmpty .heroLead { margin: 5px 0 0; }
-.heroLink {
-    display: inline-flex;
-    align-items: center;
-    gap: 5px;
-    margin-top: 5px;
-    padding: 5px 12px;
-    border: 1px solid var(--edge);
-    border-radius: 999px;
-    color: var(--accent);
-    background: var(--surface);
-    font-size: 12px;
-    font-weight: 600;
-    text-decoration: none;
-}
-.heroLink:hover { background: var(--tint); }
-.heroLink:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
 .medal {
     position: relative;
@@ -102,7 +84,7 @@
 }
 .medal[data-muted='true']::before { border-color: var(--line); }
 
-.columns { display: grid; grid-template-columns: minmax(0, 1.65fr) minmax(260px, 1fr); gap: 14px; align-items: start; }
+.columns { display: grid; grid-template-columns: minmax(0, 1.65fr) minmax(260px, 1fr); gap: 14px; align-items: stretch; }
 .panel {
     min-width: 0;
     padding: 18px 20px 20px;
@@ -163,6 +145,7 @@
 }
 .badgeEmpty, .projectEmpty {
     display: grid;
+    align-content: center;
     justify-items: center;
     gap: 4px;
     min-height: 164px;
@@ -188,7 +171,6 @@
 }
 .emptyProject { border-radius: 12px; transform: rotate(12deg); }
 .badgeEmpty p, .projectEmpty p { margin: 0; color: var(--text); font-size: 13px; font-weight: 600; }
-.badgeEmpty small, .projectEmpty small { color: var(--muted); font-size: 12px; line-height: 1.6; }
 
 .projectList { display: grid; gap: 10px; margin: 14px 0 0; padding: 0; list-style: none; }
 .projectCard {
@@ -219,31 +201,6 @@
 }
 .projectStatus[data-status='active'] { border-color: var(--edge); color: var(--accent); background: var(--tint); }
 
-.catalogPanel { margin-top: 0; }
-.catalogGrid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
-    gap: 10px;
-    margin: 14px 0 0;
-    padding: 0;
-    list-style: none;
-}
-.catalogCard {
-    position: relative;
-    display: flex;
-    align-items: flex-start;
-    gap: 12px;
-    min-width: 0;
-    padding: 14px;
-    border: 1px solid var(--line);
-    border-radius: 12px;
-    background: var(--bg);
-}
-.catalogCard[data-status='earned'] { border-color: var(--edge); background: linear-gradient(145deg, var(--surface), var(--tint)); }
-.catalogProgress { display: grid; gap: 4px; margin-top: 7px; color: var(--muted); font-size: 11px; line-height: 1.5; }
-.catalogProgress progress { display: block; width: 100%; height: 6px; accent-color: var(--accent); }
-.projectStatus[data-status='earned'] { border-color: var(--edge); color: var(--accent); background: var(--tint); }
-
 @media (max-width: 880px) {
     .columns { grid-template-columns: minmax(0, 1fr); }
 }
@@ -254,7 +211,6 @@
     .heroOrbit { right: -80px; }
     .panel { padding: 16px; }
     .badgeGrid { grid-template-columns: minmax(0, 1fr); }
-    .catalogGrid { grid-template-columns: minmax(0, 1fr); }
 }
 @media (prefers-reduced-motion: reduce) {
     .badgeCard { transition: none; }

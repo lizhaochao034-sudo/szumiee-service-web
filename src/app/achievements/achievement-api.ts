@@ -20,7 +20,7 @@ export type AchievementPage = Omit<MyAchievements, 'badges' | 'projects'> & {
     projects: AchievementProject[] | null;
 };
 
-/** 可选徽章图鉴接口；前端行为是渐进增强，后端尚未实现时忽略失败并隐藏图鉴区。 */
+/** 可选徽章图鉴接口类型；当前产品决定不展示该模块，类型保留供后续后端/产品需要时复用。 */
 export type AchievementCatalogItem = {
     id: string;
     name: string;
@@ -69,8 +69,9 @@ export async function readAchievementPage(options: {
 }
 
 /**
- * 读取后端可选提供的本人徽章图鉴；本地尚未实现时返回 not-connected，不阻断现有成就展示。
- * @param signal 调用组件卸载时中止请求。
+ * 读取后端可选提供的本人徽章图鉴。当前成就页不调用/不渲染图鉴模块，
+ * 此适配保留供未来后端提供后另行启用；本地未实现时返回 not-connected。
+ * @param signal 调用方卸载时主动中止请求。
  */
 export async function readAchievementCatalog(signal?: AbortSignal): Promise<AchievementCatalogReadResult> {
     const base = process.env.NEXT_PUBLIC_BASE_PATH ?? '';
