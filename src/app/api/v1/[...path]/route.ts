@@ -72,7 +72,7 @@ export async function DELETE(request: NextRequest, context: Context) {
   }
 }
 
-/** 转发本人作业、等级申请、待办、消息已读、助教审核与提醒和部长发布，文件内容不经该代理。 */
+/** 转发本人 AI 对话、作业、等级申请、待办、消息已读、助教审核与提醒和部长发布，文件内容不经该代理。 */
 export async function POST(request: NextRequest, context: Context) {
   const { path } = await context.params
   const submission = path.length === 4 && path[1] === 'homework-submissions' &&
@@ -92,8 +92,9 @@ export async function POST(request: NextRequest, context: Context) {
   const managementReminder = path.length === 4 && path[0] === 'mgmt' && path[1] === 'students' &&
     path[3] === 'reminders' && !!path[2] && !/[\\/]/.test(path[2]) && !['.', '..'].includes(path[2])
   const modelApiTest = path.join('/') === 'me/model-api-config/test'
+  const chatCompletion = path.join('/') === 'me/chat/completions'
   if (!submission && !publish && !batchCatalog && !certification && !confirm && !todo && !message && !reminder &&
-    !managementReminder && !modelApiTest &&
+    !managementReminder && !modelApiTest && !chatCompletion &&
     !['me/uploads/ticket', 'me/homework-submissions', 'me/plans'].includes(path.join('/'))) {
     return new Response(null, { status: 405 })
   }
@@ -103,7 +104,7 @@ export async function POST(request: NextRequest, context: Context) {
   try {
     return await forward(request, path, 'POST')
   } catch {
-    return Response.json({ detail: modelApiTest ? '模型 API 测试服务暂不可用' : message || reminder || managementReminder ? '消息服务暂不可用' : todo ? '待办服务暂不可用' : (publish || batchCatalog) ? '汇报服务暂不可用' : '作业服务暂不可用' },
+    return Response.json({ detail: chatCompletion ? 'AI 对话服务暂不可用' : modelApiTest ? '模型 API 测试服务暂不可用' : message || reminder || managementReminder ? '消息服务暂不可用' : todo ? '待办服务暂不可用' : (publish || batchCatalog) ? '汇报服务暂不可用' : '作业服务暂不可用' },
       { status: 503, headers: { 'Cache-Control': 'no-store' } })
   }
 }

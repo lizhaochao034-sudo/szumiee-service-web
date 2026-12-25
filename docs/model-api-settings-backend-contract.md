@@ -178,3 +178,9 @@
 - **存储边界**：API Key 只在组件状态中，不写 localStorage/sessionStorage、不写日志；页面卸载即丢失未保存输入。只向本平台后端请求，不直接访问模型供应商。未点击保存/测试不会因输入而发送。
 - **实现位置**：`src/app/settings/settings-api.ts` 是当前手写的类型化契约适配，未改生成的 OpenAPI SDK（后端尚未提供这些端点）。请求经 `src/app/api/v1/[...path]/route.ts` 同源代理，新增路径/方法已放行。后端导出 OpenAPI 后应运行 `pnpm api:generate` 并以生成的调用替换适配层。
 - **验证边界**：类型检查、ESLint、生产构建通过；使用 Playwright `page.route` 模拟回包验证了加载、编辑、显隐、测试、保存、密钥复用、删除和失败状态。**本地真实 API 尚无这些端点，页面当前显示“暂不可用”，不能称为已和真实后端联调。**
+
+## 9. 与 AI 对话的衔接（2026-12-25）
+
+- 底部 `ChatSheet` 复用上述 `GET /api/v1/me/model-api-config` 安全摘要判断可聊状态，并通过新的 `POST /api/v1/me/chat/completions` 发送 `messages`。聊天请求不接收/不提交 provider、model、baseUrl、apiKey；服务端必须读取本契约保存的当前账号配置，用同一服务商适配层调用上游模型，并保证设置页修改后下一条聊天消息即刻使用最新保存值。
+- Key 仅在服务端解密使用，绝不下发给浏览器/聊天前端，也不进入聊天响应。未配置返回明确状态让前端引导去设置；模型配置存储未实现时 AI 对话也无法工作。
+- 对话请求/响应、上下文限制、错误语义、脱敏与后端验收清单见 [ai-chat-backend-contract.md](ai-chat-backend-contract.md)。
