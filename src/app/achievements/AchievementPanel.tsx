@@ -1,7 +1,6 @@
 /** 荣誉收藏墙：以真实奖章、原因与参与项目呈现本人成就；无数据时保留结构占位。 */
 'use client';
 
-import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import type { BadgeDetail, MemberProject } from '../../api/generated';
@@ -114,12 +113,12 @@ export default function AchievementPanel({ accountId }: { accountId?: string }) 
         ? currentCatalog.data.items : [];
 
     return <div className={styles.page} aria-busy={data === undefined}>
-        <section className={styles.hero} aria-label="荣誉徽章">
+        <section className={styles.hero} aria-label="成就徽章">
             <span className={styles.medal} data-size="hero" data-muted={!data || total === 0} aria-hidden="true">
                 <span>★</span>
             </span>
             <div className={styles.heroBody}>
-                <span className={styles.heroEyebrow}>荣誉徽章</span>
+                <span className={styles.heroEyebrow}>成就徽章</span>
                 <div className={styles.heroCount}>
                     <strong>{data ? total : '—'}</strong><span>枚已获得</span>
                 </div>
@@ -130,11 +129,7 @@ export default function AchievementPanel({ accountId }: { accountId?: string }) 
                         {resultState === 'not-connected' ? '成就接口尚未接入后端。' : '成就服务暂不可用。'}{' '}
                         <button type="button" onClick={retry}>重新读取</button>
                     </p>
-                    : total > 0 ? <p className={styles.heroLead}>每一份努力，都在这里被记住。</p>
-                    : <div className={styles.heroEmpty}>
-                        <p className={styles.heroLead}>第一枚徽章，正在等你点亮。</p>
-                        <Link className={styles.heroLink} href="/learning">去学习进度看看 <span aria-hidden="true">→</span></Link>
-                    </div>}
+                    : total > 0 ? <p className={styles.heroLead}>每一份努力，都在这里被记住。</p> : null}
             </div>
             <span className={styles.heroOrbit} aria-hidden="true" />
         </section>
@@ -143,7 +138,6 @@ export default function AchievementPanel({ accountId }: { accountId?: string }) 
             <section className={`${styles.panel} ${styles.badgePanel}`} aria-label="已获得徽章">
                 <header className={styles.panelHead}>
                     <div>
-                        <span className={styles.eyebrow}>徽章收藏</span>
                         <h2>已获得徽章</h2>
                     </div>
                     <span className={styles.panelCount}>{badges ? `${badges.length} 种 · ${total} 枚` : '—'}</span>
@@ -170,14 +164,12 @@ export default function AchievementPanel({ accountId }: { accountId?: string }) 
                     : <div className={styles.badgeEmpty}>
                         <span className={styles.emptyBadge} aria-hidden="true">☆</span>
                         <p>暂无已获得徽章</p>
-                        <small>你的第一枚徽章会出现在这里。</small>
                     </div>}
             </section>
 
             <section className={`${styles.panel} ${styles.projectPanel}`} aria-label="参与项目">
                 <header className={styles.panelHead}>
                     <div>
-                        <span className={styles.eyebrow}>实践足迹</span>
                         <h2>参与项目</h2>
                     </div>
                     <span className={styles.panelCount}>{Array.isArray(projects) ? `${projects.length} 个` : '—'}</span>
@@ -186,7 +178,6 @@ export default function AchievementPanel({ accountId }: { accountId?: string }) 
                     : projects === null ? <div className={styles.projectEmpty}>
                         <span className={styles.emptyProject} aria-hidden="true">◇</span>
                         <p>项目数据待接入</p>
-                        <small>项目资料将由后端接入后显示。</small>
                     </div>
                     : projects?.length ? <ul className={styles.projectList}>
                         {projects.map(project => {
@@ -216,14 +207,13 @@ export default function AchievementPanel({ accountId }: { accountId?: string }) 
                     : <div className={styles.projectEmpty}>
                         <span className={styles.emptyProject} aria-hidden="true">◇</span>
                         <p>暂无参与项目</p>
-                        <small>确认参与项目后，会在这里留下记录。</small>
                     </div>}
             </section>
         </div>
 
         {catalogItems.length > 0 && currentCatalog?.state === 'success' && <section className={`${styles.panel} ${styles.catalogPanel}`} aria-label="徽章图鉴">
             <header className={styles.panelHead}>
-                <div><span className={styles.eyebrow}>全部可获得</span><h2>徽章图鉴</h2></div>
+                <div><h2>徽章图鉴</h2></div>
                 <span className={styles.panelCount}>{currentCatalog.data.earned}/{currentCatalog.data.total} 种已点亮</span>
             </header>
             <ul className={styles.catalogGrid}>
