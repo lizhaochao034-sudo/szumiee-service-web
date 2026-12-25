@@ -46,7 +46,7 @@
 
 ## 通用对话层
 
-- `Today.tsx` 在所有已登录页面底部渲染 `button.dock`，打开 `ChatSheet`。这里是本地预览：`send()` 仅向组件内 `preview` 状态追加示例，不调用模型/接口、不保存；`transcript` 历史来自只读接口且受剩余时间限制。
+- `Today.tsx` 在所有已登录页面底部渲染 `button.dock`，打开 `ChatSheet`。现在为真实 AI 对话前端：打开时 `GET /api/v1/me/model-api-config` 摘要决定是否可输入；发送 `POST /api/v1/me/chat/completions`（只含 `messages`、同源 Cookie），后端用当前账号保存的 provider/model/baseUrl/Key 调用供应商。无模型配置显示设置入口；接口未实现/失败禁用输入并重试，不产生假回复。组件内 `messages` 支持多轮上下文、120 秒前端超时、停止生成、错误恢复草稿；只保存在当前打开的组件内存，关闭即丢弃，不写浏览器存储或旧历史。历史会话仍从只读接口读且受剩余有效期限制，其可见内容可作为后续消息上下文。非流式回包，无伪造打字效果。详细后端动作见 `docs/ai-chat-backend-contract.md`。
 - 底部栏是主内容列内的子元素，宽度等于主内容有效宽度（标准/宽屏随 `--content` 变化）。
 - 展开层 `.overlay` 覆盖侧栏右侧主区，使用 `justify-content:center` + 普通内边距；`.sheet` 外宽 `min(可用, var(--content) - 52px)`，内部 `padding:16px 24px`，因此标题、位置卡、输入区、发送栏横向铺满可用区域，不再被整页百分比大内边距挤窄。移动端宽度≤940隐藏侧栏并由 overlay 从0开始，≤700内距16px。
 - 已去掉非必要的提示小字、技能占位和箭头图标；右上「收起」为带边框按钮，Esc/点击遮罩可关闭并还原焦点。
