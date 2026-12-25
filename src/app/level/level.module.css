@@ -95,18 +95,27 @@
 .issued > span { display: grid; place-items: center; width: 52px; height: 52px; border-radius: 50%; background: var(--edge); font-size: 22px; }
 .issued strong { font-size: 15px; }
 .detail + .detail { padding-top: 14px; border-top: 1px solid var(--line); }
-.panel .row a { font-weight: 600; color: var(--accent); }
+.panel .row a {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    align-self: center;
+    color: var(--accent);
+    font-size: 16px;
+    font-weight: 700;
+    line-height: 1.25;
+}
 .panel .row a:hover { text-decoration: underline; }
 .row b { margin-left: auto; font-variant-numeric: tabular-nums; }
 .chapterOverview { margin-top: 10px; }
 .chapterHeading { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; color: var(--muted); font-size: 12px; }
 .chapterHeading span + span { padding-left: 8px; border-left: 1px solid var(--line); color: var(--text); font-weight: 600; }
-.chapterBlocks { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none; }
-.chapterBlocks li { flex: 0 0 auto; }
-.chapterBlock { position: relative; display: inline-flex; align-items: center; padding: 4px 9px; overflow: hidden; border-radius: 6px; background: var(--line); color: var(--muted); font-size: 12px; font-weight: 400; line-height: 1.5; }
+.chapterBlocks { display: flex; flex-wrap: wrap; gap: 6px; width: 100%; margin: 0; padding: 0; list-style: none; }
+.chapterBlocks li { flex: 1 1 0; min-width: 76px; }
+.chapterBlock { position: relative; display: flex; align-items: center; justify-content: center; box-sizing: border-box; width: 100%; padding: 4px 9px; overflow: hidden; border-radius: 6px; background: var(--line); color: var(--muted); font-size: 12px; font-weight: 400; line-height: 1.5; }
 .chapterLabel { position: relative; z-index: 1; white-space: nowrap; }
-.chapterFill { position: absolute; inset: 0 auto 0 0; z-index: 2; display: flex; align-items: center; overflow: hidden; background: var(--tint); color: var(--accent); }
-.chapterFill span { margin-left: 9px; white-space: nowrap; }
+.chapterFill { position: absolute; inset: 0; z-index: 2; display: flex; align-items: center; justify-content: center; overflow: hidden; background: var(--tint); color: var(--accent); }
+.chapterFill span { white-space: nowrap; }
 @media (max-width: 940px) {
     .columns { grid-template-columns: minmax(0, 1fr); }
     .switches span { display: block; margin: 3px 0 0; }

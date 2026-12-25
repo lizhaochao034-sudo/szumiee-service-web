@@ -178,7 +178,7 @@ export default function LevelPanel({ eligibility, applications, certificates, pr
                 </section>
             </div>
             <section className={styles.card}>
-                <h2>课程进度明细 <small>必做任务进度</small></h2><p>—</p>
+                <h2>课程进度明细</h2><p>—</p>
             </section>
         </div>;
     }
@@ -258,7 +258,7 @@ export default function LevelPanel({ eligibility, applications, certificates, pr
             </section>
         </div>
         {!!current.courses.length && <section className={styles.card}>
-            <h2>课程进度明细 <small>必做任务进度</small></h2>
+            <h2>课程进度明细</h2>
             {!progress && <p role="alert">进度读取失败。 <button onClick={retry}>重新读取</button></p>}
             {progress && current.courses.map(item => {
                 const course = catalogue.get(item.id);
@@ -285,7 +285,8 @@ export default function LevelPanel({ eligibility, applications, certificates, pr
                                     aria-valuenow={chapter.required ? chapter.percent : undefined}
                                     aria-valuetext={chapter.required ? `必做任务进度 ${chapter.percent}%` : '无必做任务'}>
                                     <span className={styles.chapterLabel} aria-hidden="true">{chapter.label}</span>
-                                    <span className={styles.chapterFill} style={{ width: `${chapter.percent}%` }} aria-hidden="true">
+                                    <span className={styles.chapterFill}
+                                        style={{ clipPath: `inset(0 ${100 - chapter.percent}% 0 0)` }} aria-hidden="true">
                                         <span>{chapter.label}</span>
                                     </span>
                                 </span>

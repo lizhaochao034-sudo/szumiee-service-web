@@ -113,12 +113,12 @@ export default function AchievementPanel({ accountId }: { accountId?: string }) 
         ? currentCatalog.data.items : [];
 
     return <div className={styles.page} aria-busy={data === undefined}>
-        <section className={styles.hero} aria-label="成就徽章">
+        <section className={styles.hero} aria-label="全部成就">
             <span className={styles.medal} data-size="hero" data-muted={!data || total === 0} aria-hidden="true">
                 <span>★</span>
             </span>
             <div className={styles.heroBody}>
-                <span className={styles.heroEyebrow}>成就徽章</span>
+                <span className={styles.heroEyebrow}>全部成就</span>
                 <div className={styles.heroCount}>
                     <strong>{data ? total : '—'}</strong><span>枚已获得</span>
                 </div>
