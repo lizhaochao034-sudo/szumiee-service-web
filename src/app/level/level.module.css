@@ -106,10 +106,13 @@
     line-height: 1.25;
 }
 .panel .row a:hover { text-decoration: underline; }
-.row b { margin-left: auto; font-variant-numeric: tabular-nums; }
+.row .homework, .row .rowPercent { margin-left: auto; font-variant-numeric: tabular-nums; }
+.row .rowPercent + .homework { margin-left: 0; }
 .chapterOverview { margin-top: 10px; }
 .chapterHeading { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; color: var(--muted); font-size: 12px; }
-.chapterHeading span + span { padding-left: 8px; border-left: 1px solid var(--line); color: var(--text); font-weight: 600; }
+.chapterHeading > * + * { padding-left: 8px; border-left: 1px solid var(--line); }
+.chapterHeading b { color: var(--text); font-weight: 700; font-variant-numeric: tabular-nums; }
+.chapterHeading span:last-child { color: var(--text); font-weight: 400; }
 .chapterBlocks { display: flex; flex-wrap: wrap; gap: 6px; width: 100%; margin: 0; padding: 0; list-style: none; }
 .chapterBlocks li { flex: 1 1 0; min-width: 76px; }
 .chapterBlock { position: relative; display: flex; align-items: center; justify-content: center; box-sizing: border-box; width: 100%; padding: 4px 9px; overflow: hidden; border-radius: 6px; background: var(--line); color: var(--muted); font-size: 12px; font-weight: 400; line-height: 1.5; }

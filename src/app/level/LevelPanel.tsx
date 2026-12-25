@@ -273,11 +273,13 @@ export default function LevelPanel({ eligibility, applications, certificates, pr
                     <div className={styles.row}>
                         <Link href={{ pathname: '/learning', query: { courseId: item.id } }}>{name}</Link>
                         {course.ta && <span>助教 {course.ta}</span>}
-                        <b>{course.progressPercent}%</b>
-                        {course.homework && <span>大作业 · {reportStage(course.homework).label}</span>}
+                        {!chapters.length && <b className={styles.rowPercent}>{course.progressPercent}%</b>}
+                        {course.homework && <span className={styles.homework}>大作业 · {reportStage(course.homework).label}</span>}
                     </div>
                     {!!chapters.length && <div className={styles.chapterOverview}>
-                        <div className={styles.chapterHeading}><span>章节进度</span><span>共 {chapters.length} 章</span></div>
+                        <div className={styles.chapterHeading}>
+                            <span>章节进度</span><b>{course.progressPercent}%</b><span>共 {chapters.length} 章</span>
+                        </div>
                         <ol className={styles.chapterBlocks} aria-label={`${name}章节必做任务进度，共 ${chapters.length} 章`}>
                             {chapters.map(chapter => <li key={chapter.id}>
                                 <span className={styles.chapterBlock} role="progressbar" aria-label={chapter.label}
