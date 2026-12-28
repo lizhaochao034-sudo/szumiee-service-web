@@ -26,7 +26,7 @@ function requiredDone(chapter: Chapter) {
 
 type TaskWithResources = Task & { resources?: Resource[] | null };
 
-/** 数据库的作业名以「课程系列｜作业简称」返回时只展示最后的作业简称。 */
+/** 数据库的作业名以「课程系列｜作业简称」返回时只取最后的作业简称，展示时再拼上所属课程名。 */
 function homeworkLabel(name: string) {
     const parts = name.split(/[｜|]/).map((part) => part.trim()).filter(Boolean);
     return parts[parts.length - 1] ?? name;
@@ -296,7 +296,7 @@ function HomeworkProgress({ course, homework, draftScope }: {
 
     return <section className={styles.homework} aria-label="作业汇报进度">
         <div className={styles.reportTitle}>
-            <strong>{homeworkLabel(homework.name)}</strong>
+            <strong>{course.name}-{homeworkLabel(homework.name)}</strong>
             <span className={styles.status} data-tone={tone} data-rejected={rejected} title={label}>{badge}</span>
             <div className={styles.reportActions}>
                 {step === 1 && (!rejected || homework.resubmitFrom) && <HomeworkDraft
