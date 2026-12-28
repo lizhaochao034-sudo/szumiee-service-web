@@ -4,7 +4,7 @@
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { readProgress, setChapter, setTask, type Chapter, type Course, type Progress } from '../../api/generated';
+import { readProgress, setChapter, setTask, type Chapter, type Course, type Progress, type Resource, type Task } from '../../api/generated';
 import HomeworkDraft from './HomeworkDraft';
 import HomeworkHistory from './HomeworkHistory';
 import ReportSteps from './ReportSteps';
@@ -22,6 +22,86 @@ function destination(courseId: string, chapter?: string) {
 
 function requiredDone(chapter: Chapter) {
     return chapter.totalRequiredTasks > 0 && chapter.completedRequiredTasks === chapter.totalRequiredTasks;
+}
+
+type TaskWithResources = Task & { resources?: Resource[] | null };
+
+/** 数据库的作业名以「课程系列｜作业简称」返回时只展示最后的作业简称。 */
+function homeworkLabel(name: string) {
+    const parts = name.split(/[｜|]/).map((part) => part.trim()).filter(Boolean);
+    return parts[parts.length - 1] ?? name;
+}
+
+function isHttpUrl(value: string) {
+    return /^https?:\/\//i.test(value.trim());
+}
+
+/** 任务级资料沿用课程资料结构；接口未返回或结构不完整时不提供空入口。 */
+function taskResources(task: Task): Resource[] {
+    const resources = (task as TaskWithResources).resources;
+    if (!Array.isArray(resources)) return [];
+    return resources.flatMap((item) => {
+        if (!item || typeof item !== 'object') return [];
+        const name = typeof item.name === 'string' ? item.name.trim() : '';
+        const url = typeof item.url === 'string' ? item.url.trim() : '';
+        const code = typeof item.code === 'string' ? item.code.trim() : '';
+        return name && isHttpUrl(url) ? [{ name, url, code }] : [];
+    });
+}
+
+/** 靠左展示资料名称、网址和提取码，靠右提供复制与跳转。 */
+function ResourceList({ items, label }: { items: Resource[]; label: string }) {
+    const [feedback, setFeedback] = useState<{ index: number; ok: boolean } | null>(null);
+    const timer = useRef<number | null>(null);
+
+    useEffect(() => () => {
+        if (timer.current !== null) window.clearTimeout(timer.current);
+    }, []);
+
+    const copy = async (item: Resource, index: number) => {
+        let ok = false;
+        try {
+            if (!item.url.trim() || !navigator.clipboard) throw new Error('clipboard unavailable');
+            await navigator.clipboard.writeText(item.url.trim());
+            ok = true;
+        } catch {
+            ok = false;
+        }
+        setFeedback({ index, ok });
+        if (timer.current !== null) window.clearTimeout(timer.current);
+        timer.current = window.setTimeout(() => {
+            setFeedback(null);
+            timer.current = null;
+        }, 1800);
+    };
+
+    return <>
+        <ul className={styles.resourceList} aria-label={label}>
+            {items.map((item, index) => {
+                const url = item.url.trim();
+                const state = feedback?.index === index ? feedback : null;
+                return <li className={styles.resourceRow} key={`${item.name}-${index}`}>
+                    <div className={styles.resourceInfo}>
+                        <strong className={styles.resourceName}>{item.name || '未命名资料'}</strong>
+                        <span className={styles.resourceUrl}>{url || '—'}</span>
+                        {item.code && <span className={styles.resourceCode}>提取码 {item.code}</span>}
+                    </div>
+                    <div className={styles.resourceActions}>
+                        <button type="button" disabled={!url} title={`复制${item.name || '资料'}链接`}
+                            aria-label={`复制${item.name || '资料'}链接`} onClick={() => void copy(item, index)}>
+                            {state ? (state.ok ? '已复制' : '复制失败') : '复制'}
+                        </button>
+                        {isHttpUrl(url) ? <a href={url} target="_blank" rel="noopener noreferrer"
+                            aria-label={`跳转${item.name || '资料'}链接`}>跳转</a>
+                            : <button type="button" disabled>跳转</button>}
+                    </div>
+                </li>;
+            })}
+        </ul>
+        <span className={styles.srOnly} role="status">
+            {feedback ? (feedback.ok ? '资料链接已复制' : '复制失败，请手动复制网址') : ''}
+        </span>
+    </>;
 }
 
 /** 使用公共导航核实的身份与主题，只有本人快照可用于显示和编辑。 */
@@ -116,11 +196,12 @@ export default function Learning({ accountId, dark, courseId, chapterId, levelId
 
     return <div className={styles.shell} data-dark={dark}>
         <div className={styles.content} role="region" aria-label="本人学习进度" aria-busy={saving}>
-            <div className={styles.heading}>
+            <div className={styles.heading} data-chapter={chapter && !invalid ? 'true' : undefined}>
+                {chapter && course && !invalid && <Link className={styles.backButton} href={{ pathname: '/learning',
+                    query: { courseId: course.id, resume: chapter.id } }} aria-label="返回学习进度" title="返回学习进度">
+                    <span aria-hidden="true">‹</span></Link>}
                 <h1>{chapter && !invalid ? chapter.name : '学习进度'}</h1>
-                {level && !invalid && <span>{level.name} · {level.progressPercent}%</span>}
-                {chapter && course && !invalid && <Link href={{ pathname: '/learning',
-                    query: { courseId: course.id, resume: chapter.id } }}>← 返回学习进度</Link>}
+                {level && !invalid && !chapter && <span>{level.name} · {level.progressPercent}%</span>}
                 {!chapter && course && !invalid && resumeIndex >= 0 &&
                     <Link href={destination(course.id, resumeId)}>继续第 {resumeIndex + 1} 章 →</Link>}
             </div>
@@ -177,12 +258,14 @@ function ProgressNotice({ message }: { message: string }) {
 /** 展示服务端必做进度，独立呈现材料状态，避免把任务达标写成汇报通过。 */
 function CourseList({ course, saving, save, notice, draftScope }: Controls & { draftScope: string }) {
     return <section>
-        <h2>{course.name}{(course.ta || course.teacher) && <small>
-            {[course.ta && `助教 ${course.ta}`, course.teacher && `讲师 ${course.teacher}`].filter(Boolean).join(' · ')}
-        </small>}</h2>
-        {course.resources.map((item, index) => <p key={index}>
-            {/^https?:\/\//i.test(item.url) ? <a href={item.url} target="_blank" rel="noopener noreferrer">
-                {item.name}</a> : item.name} {item.code && `提取码 ${item.code}`}</p>)}
+        <h2>
+            <span className={styles.courseName}>{course.name}</span>
+            {(course.ta || course.teacher) && <span className={styles.courseContacts}>
+                {course.ta && <span>助教 {course.ta}</span>}
+                {course.teacher && <span>讲师 {course.teacher}</span>}
+            </span>}
+        </h2>
+        {course.resources.length > 0 && <ResourceList items={course.resources} label={`${course.name}课程资料`} />}
         {!course.chapters.length && <p>暂未安排章节。</p>}
         {course.chapters.map((chapter) => {
             const checked = requiredDone(chapter);
@@ -211,9 +294,9 @@ function HomeworkProgress({ course, homework, draftScope }: {
     const { step, label, badge, rejected } = reportStage(homework);
     const tone = rejected ? 'rejected' : homework.reportPassed ? 'passed' : step === 4 ? 'scheduled' : 'pending';
 
-    return <section className={styles.homework} aria-label="大作业汇报进度">
+    return <section className={styles.homework} aria-label="作业汇报进度">
         <div className={styles.reportTitle}>
-            <strong>大作业 · {homework.name}</strong>
+            <strong>{homeworkLabel(homework.name)}</strong>
             <span className={styles.status} data-tone={tone} data-rejected={rejected} title={label}>{badge}</span>
             <div className={styles.reportActions}>
                 {step === 1 && (!rejected || homework.resubmitFrom) && <HomeworkDraft
@@ -233,12 +316,44 @@ function HomeworkProgress({ course, homework, draftScope }: {
     </section>;
 }
 
-function ProgressBar({ chapter }: { chapter: Chapter }) {
+function ProgressBar({ chapter, showCount = true }: { chapter: Chapter; showCount?: boolean }) {
     return <div className={styles.progress}>
-        <small>必做 {chapter.completedRequiredTasks}/{chapter.totalRequiredTasks}</small>
+        {showCount && <small>必做 {chapter.completedRequiredTasks}/{chapter.totalRequiredTasks}</small>}
         <progress aria-label={`${chapter.name}必做进度`} max={100} value={chapter.progressPercent} />
         <span>{chapter.progressPercent}%</span>
     </div>;
+}
+
+/** 单条任务勾选后回读快照；有任务资料才显示入口，资料弹窗同时可复制与跳转。 */
+function TaskItem({ course, chapter, task, saving, save }: {
+    course: Course; chapter: Chapter; task: Task; saving: boolean; save: Save;
+}) {
+    const resources = taskResources(task);
+    const modal = useRef<HTMLDialogElement>(null);
+    const titleId = `task-resources-${task.id}`;
+
+    return <>
+        <div className={`${styles.row} ${styles.taskRow}`} data-done={task.done ? 'true' : 'false'}>
+            <label className={styles.taskLabel}>
+                <input type="checkbox" checked={task.done} aria-label={task.name}
+                    disabled={saving || (task.requirement === 'required' && course.requiredTasksLocked !== false)}
+                    onChange={() => save(course, chapter, !task.done, task.id)} />
+                <em data-kind={task.requirement}>{task.requirement === 'required' ? '必做'
+                    : task.requirement === 'optional' ? '选做' : '未分类'}</em>
+                <span className={styles.taskBody}>{task.name}{task.description && <small>{task.description}</small>}</span>
+            </label>
+            {resources.length > 0 && <button type="button" className={styles.taskResourceButton}
+                onClick={() => modal.current?.showModal()}>查看资料</button>}
+        </div>
+        {resources.length > 0 && <dialog ref={modal} className={styles.draft} aria-labelledby={titleId}
+            onClick={(event) => { if (event.target === event.currentTarget) modal.current?.close(); }}>
+            <div className={styles.draftTitle}>
+                <strong id={titleId}>{task.name} · 资料</strong>
+                <button type="button" aria-label="关闭任务资料" onClick={() => modal.current?.close()}>×</button>
+            </div>
+            <div className={styles.draftBody}><ResourceList items={resources} label={`${task.name}任务资料`} /></div>
+        </dialog>}
+    </>;
 }
 
 /** 只更新当前任务，前后章链接始终带上所属课程。 */
@@ -249,25 +364,25 @@ function ChapterDetail({ course, chapter, saving, save, notice }: Controls & { c
 
     return <section className={styles.detail}>
         <div className={styles.row}><b>{course.name} · 第 {index + 1} 章 / 共 {course.chapters.length} 章</b>
-            <ProgressBar chapter={chapter} /></div>
-        {course.ta && <p>助教　{course.ta}</p>}
+            <ProgressBar chapter={chapter} showCount={false} /></div>
         <h2>本章任务</h2>
         {!chapter.totalTasks && <p>本章暂无任务。</p>}
         {chapter.sections.map((section) => <div key={section.id}>
             {section.topic && <p>{section.topic}</p>}
-            {section.tasks.map((task) => <label key={task.id} className={styles.row}>
-                <input type="checkbox" checked={task.done} aria-label={task.name}
-                    disabled={saving || (task.requirement === 'required' && course.requiredTasksLocked !== false)}
-                    onChange={() => save(course, chapter, !task.done, task.id)} />
-                <span>{task.name}{task.description && <small>{task.description}</small>}</span>
-                <em data-kind={task.requirement}>{task.requirement === 'required' ? '必做'
-                    : task.requirement === 'optional' ? '选做' : '未分类'}</em>
-            </label>)}
+            {section.tasks.map((task) => <TaskItem key={task.id} {...{ course, chapter, task, saving, save }} />)}
         </div>)}
         {notice && <ProgressNotice message={notice} />}
-        <nav>{previous ? <Link href={destination(course.id, previous.id)}>← 上一章</Link>
-            : <button disabled>← 上一章</button>}
-            {next ? <Link href={destination(course.id, next.id)}>下一章 →</Link>
-                : <button disabled>下一章 →</button>}</nav>
+        <nav className={styles.chapterNav} aria-label="章节导航">
+            {previous ? <Link className={styles.navButton} href={destination(course.id, previous.id)}>← 上一章</Link>
+                : <button className={styles.navButton} type="button" disabled>← 上一章</button>}
+            <ol className={styles.chapterNumbers} aria-label="章节序号">
+                {course.chapters.map((item, position) => <li key={item.id}>
+                    <Link href={destination(course.id, item.id)} aria-current={item.id === chapter.id ? 'page' : undefined}
+                        aria-label={`第 ${position + 1} 章${item.id === chapter.id ? '，当前章' : ''}`}>{position + 1}</Link>
+                </li>)}
+            </ol>
+            {next ? <Link className={styles.navButton} href={destination(course.id, next.id)}>下一章 →</Link>
+                : <button className={styles.navButton} type="button" disabled>下一章 →</button>}
+        </nav>
     </section>;
 }
