@@ -74,7 +74,7 @@
 .heading h1 { margin: 0; font-size: 20px; line-height: 1.25; letter-spacing: 0; }
 .heading span { color: var(--muted); font-size: 12px; }
 .heading a { margin-left: auto; color: var(--accent); font-size: 12px; }
-.heading[data-chapter='true'] { position: relative; justify-content: center; min-height: 36px; padding-inline: 46px; }
+.heading[data-chapter='true'] { position: relative; justify-content: center; max-width: 900px; min-height: 36px; margin-inline: auto; padding-inline: 46px; }
 .heading[data-chapter='true'] h1 { text-align: center; font-size: 24px; line-height: 1.3; overflow-wrap: anywhere; }
 .heading a.backButton {
     position: absolute;
@@ -401,7 +401,7 @@
 .flowLine { flex: 1; min-width: 14px; height: 1.5px; margin-top: 11px; background: var(--flow-line); }
 .flowLine[data-done='true'] { background: var(--flow-primary); }
 .srOnly { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-.detail { max-width: 900px; padding: 0 14px 24px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); }
+.detail { max-width: 900px; margin-inline: auto; padding: 0 14px 24px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); }
 .detail > .row { border-top: 0; }
 .detail > .row { gap: 18px; font-size: 14px; }
 .detail > .row b { flex: 0 1 auto; color: var(--control); font-weight: 600; }
