@@ -74,8 +74,8 @@
 .heading h1 { margin: 0; font-size: 20px; line-height: 1.25; letter-spacing: 0; }
 .heading span { color: var(--muted); font-size: 12px; }
 .heading a { margin-left: auto; color: var(--accent); font-size: 12px; }
-.heading[data-chapter='true'] { position: relative; justify-content: center; min-height: 36px; padding-inline: 46px; }
-.heading[data-chapter='true'] h1 { text-align: center; font-size: 24px; line-height: 1.3; overflow-wrap: anywhere; }
+.heading[data-chapter='true'] { position: relative; justify-content: flex-start; min-height: 30px; padding-inline: 46px; }
+.heading[data-chapter='true'] h1 { text-align: left; font-size: 20px; line-height: 1.25; overflow-wrap: anywhere; }
 .heading a.backButton {
     position: absolute;
     left: 0;
@@ -217,11 +217,35 @@
 .row input { width: 17px; height: 17px; accent-color: #735fe2; }
 .row button { border: 0; color: var(--danger); background: transparent; cursor: pointer; font-size: 11px; }
 .row button:disabled, .row input:disabled { cursor: wait; opacity: .5; }
-.taskLabel { display: flex; align-items: center; gap: 10px; flex: 1; min-width: 0; cursor: pointer; }
-.taskRow[data-done='true'] .taskBody { color: var(--muted); text-decoration: line-through; text-decoration-thickness: 1px; }
+.detail .taskRow { display: flex; align-items: flex-start; gap: 14px; min-height: 0; padding: 16px; font-size: 15px; line-height: 1.55; }
+.detail .taskNumber {
+    display: grid;
+    place-items: center;
+    flex: 0 0 30px;
+    height: 30px;
+    margin-top: 1px;
+    border-radius: 8px;
+    background: var(--tint);
+    color: var(--accent);
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+}
+.detail .taskBody { flex: 1; min-width: 0; color: var(--control); font-weight: 400; }
+.detail .taskTitle { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+.detail .taskName { min-width: 0; color: var(--control); font-size: 17px; font-weight: 600; line-height: 1.4; overflow-wrap: anywhere; }
+.detail .taskMeta { margin-top: 5px; color: var(--muted); font-size: 12px; line-height: 1.5; }
+.detail .taskDescription { margin: 6px 0 0; color: var(--control); font-size: 13px; line-height: 1.65; white-space: pre-wrap; overflow-wrap: anywhere; }
+.detail .taskRow[data-done='true'] .taskName,
+.detail .taskRow[data-done='true'] .taskDescription { color: var(--muted); text-decoration: line-through; text-decoration-thickness: 1px; }
+.detail .taskRow[data-done='true'] .taskMeta { color: var(--subtle); }
+.detail .taskSide { display: flex; align-items: center; flex-shrink: 0; gap: 14px; align-self: center; margin-left: auto; }
+.detail .taskCheck { display: inline-flex; align-items: center; gap: 6px; color: var(--muted); font-size: 12.5px; line-height: 1.4; white-space: nowrap; cursor: pointer; }
+.detail .taskCheck input { margin: 0; }
+.detail .taskCheck:has(input:disabled) { cursor: not-allowed; }
 .taskRow .taskResourceButton {
     flex-shrink: 0;
-    margin-left: auto;
     padding: 5px 11px;
     border: 1px solid var(--outline);
     border-radius: 7px;
@@ -401,14 +425,35 @@
 .flowLine { flex: 1; min-width: 14px; height: 1.5px; margin-top: 11px; background: var(--flow-line); }
 .flowLine[data-done='true'] { background: var(--flow-primary); }
 .srOnly { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-.detail { padding: 0 14px 24px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); }
-.detail > .row { border-top: 0; }
-.detail > .row { gap: 18px; font-size: 14px; }
-.detail > .row b { flex: 0 1 auto; color: var(--control); font-weight: 600; }
-.detail h2 { padding-inline: 0; color: var(--text); font-size: 17px; font-weight: 600; line-height: 1.4; letter-spacing: 0; }
-.detail .taskRow { font-size: 15px; line-height: 1.55; }
-.detail .taskBody { color: var(--control); font-weight: 500; }
-.detail .taskBody small { display: block; margin-top: 4px; color: var(--muted); font-size: 13px; font-weight: 400; line-height: 1.65; }
+.detail {
+    display: grid;
+    grid-template-columns: 146px 186px minmax(0, 1fr);
+    padding: 0;
+    overflow: hidden;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: var(--surface);
+}
+.detail .chapterAside { grid-column: 1 / 3; min-width: 0; padding: 18px 16px 20px; border-right: 1px solid var(--line); background: var(--bg); }
+.detail .asideSection + .asideSection { margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--divider); }
+.detail .asideTitle { margin: 0 0 8px; padding: 0; color: var(--text); font-size: 15px; font-weight: 600; line-height: 1.4; letter-spacing: 0; }
+.detail .asideTitle small { margin-left: 4px; color: var(--muted); font-size: 12px; font-weight: 400; }
+.detail .asideText { margin: 0; color: var(--muted); font-size: 13px; line-height: 1.75; overflow-wrap: anywhere; }
+.detail .asideResourceList { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.detail .asideResourceItem { display: flex; flex-direction: column; gap: 2px; padding: 9px 11px; border: 1px solid var(--line); border-radius: 9px; background: var(--surface); }
+.detail .asideResourceLink { display: inline-flex; align-items: center; align-self: flex-start; gap: 3px; color: var(--accent); font-size: 13px; font-weight: 600; line-height: 1.5; text-decoration: none; overflow-wrap: anywhere; }
+.detail .asideResourceCode { color: var(--muted); font-size: 12px; line-height: 1.5; }
+.detail .asideFootnote { margin: 8px 0 0; color: var(--subtle); font-size: 11.5px; line-height: 1.6; }
+.detail .asideEmpty { margin: 0; color: var(--muted); font-size: 13px; line-height: 1.6; }
+.detail .detailMain { grid-column: 3; min-width: 0; padding: 0 18px 22px; }
+.detail .detailProgress { gap: 18px; min-height: 0; padding: 16px 0 4px; border-top: 0; font-size: 14px; }
+.detail .detailProgress > .progress { flex: 1; min-width: 0; }
+.detail .detailProgress > .progress progress { flex: 1 1 auto; width: auto; }
+.detail .taskHeading { display: flex; align-items: baseline; gap: 6px; margin: 0; padding: 16px 0 10px; color: var(--text); font-size: 17px; font-weight: 600; line-height: 1.4; letter-spacing: 0; }
+.detail .taskHeading small { color: var(--muted); font-size: 12.5px; font-weight: 400; }
+.detail .taskSection { overflow: hidden; border: 1px solid var(--line); border-radius: 11px; background: var(--surface); }
+.detail .taskSection + .taskSection { margin-top: 12px; }
+.detail .sectionTopic { margin: 0; padding: 12px 16px 0; color: var(--muted); font-size: 13px; line-height: 1.65; }
 .detail .progress { font-size: 13px; }
 .detail .progress span { min-width: 38px; font-weight: 600; }
 .detail em { padding: 2px 8px; color: var(--accent); background: var(--tint); border-radius: 6px; font-size: 12px; font-style: normal; font-weight: 500; }
@@ -444,30 +489,30 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    min-width: 32px;
-    height: 36px;
-    border-radius: 8px;
+    min-width: 30px;
+    height: 30px;
+    border-radius: 7px;
     color: var(--muted);
-    font-size: 16px;
+    font-size: 13px;
     font-weight: 500;
     line-height: 1;
     text-decoration: none;
 }
 .detail .chapterNumbers a:hover { color: var(--accent); background: var(--tint); text-decoration: none; }
-.detail .chapterNumbers a[aria-current='page'] { color: var(--accent); font-size: 24px; font-weight: 800; }
+.detail .chapterNumbers a[aria-current='page'] { color: var(--accent); font-size: 13px; font-weight: 800; }
 .row > a, .row span, .columns > section, .heading h1 { overflow-wrap: anywhere; }
 .row input, .row em { flex-shrink: 0; }
 .progress small, .progress span { white-space: nowrap; }
-@media (min-width: 901px) {
-    .detail > .row > .progress { flex: 1; min-width: 0; }
-    .detail > .row > .progress progress { flex: 1 1 auto; width: auto; }
-}
 @media (max-width: 1200px) {
     .columns { grid-template-columns: 96px 136px minmax(0, 1fr); }
+    .detail { grid-template-columns: 96px 136px minmax(0, 1fr); }
     .progress { min-width: 140px; }
 }
 @media (max-width: 900px) {
     .columns { grid-template-columns: 1fr; }
+    .detail { grid-template-columns: minmax(0, 1fr); }
+    .detail .chapterAside { grid-column: 1; border-right: 0; border-bottom: 1px solid var(--line); }
+    .detail .detailMain { grid-column: 1; }
     .columns > section { border-left: 0; border-top: 1px solid var(--divider); }
     .columns > section:first-child { border-top: 0; }
     .progress { min-width: 120px; }
@@ -481,6 +526,10 @@
     .resourceInfo { flex-basis: 100%; }
     .resourceName, .resourceCode { white-space: normal; }
     .resourceActions { margin-left: auto; }
+    .detail .chapterAside { padding: 16px; }
+    .detail .detailMain { padding: 0 14px 20px; }
+    .detail .taskRow { gap: 12px; padding: 14px; }
+    .detail .taskSide { flex-basis: 100%; justify-content: flex-end; gap: 10px; }
 }
 @media (max-width: 420px) {
     .flow { padding-inline: 4px; }
@@ -491,6 +540,6 @@
     .chapterNav { gap: 5px; }
     .detail .chapterNav .navButton { padding: 7px 10px; font-size: 13px; }
     .chapterNumbers { gap: 4px; }
-    .detail .chapterNumbers a { min-width: 26px; font-size: 15px; }
-    .detail .chapterNumbers a[aria-current='page'] { font-size: 22px; }
+    .detail .chapterNumbers a { min-width: 28px; font-size: 13px; }
+    .detail .chapterNumbers a[aria-current='page'] { font-size: 13px; }
 }

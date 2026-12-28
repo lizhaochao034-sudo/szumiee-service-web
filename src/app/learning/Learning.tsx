@@ -24,7 +24,12 @@ function requiredDone(chapter: Chapter) {
     return chapter.totalRequiredTasks > 0 && chapter.completedRequiredTasks === chapter.totalRequiredTasks;
 }
 
-type TaskWithResources = Task & { resources?: Resource[] | null };
+type TaskWithResources = Task & {
+    resources?: Resource[] | null;
+    estimatedMinutes?: number | null;
+    countsTowardProgress?: boolean | null;
+};
+type ChapterWithDescription = Chapter & { description?: string | null };
 
 /** 数据库的作业名以「课程系列｜作业简称」返回时只取最后的作业简称，展示时再拼上所属课程名。 */
 function homeworkLabel(name: string) {
@@ -47,6 +52,27 @@ function taskResources(task: Task): Resource[] {
         const code = typeof item.code === 'string' ? item.code.trim() : '';
         return name && isHttpUrl(url) ? [{ name, url, code }] : [];
     });
+}
+
+/** 参考课程库的章节导学：优先用接口的章节说明/小节主题，缺失时用真实任务统计生成说明。 */
+function chapterGuide(chapter: Chapter) {
+    const description = (chapter as ChapterWithDescription).description?.trim();
+    if (description) return description;
+    const topics = chapter.sections.map((section) => section.topic.trim()).filter(Boolean).join(' ');
+    if (topics) return topics;
+    const tasks = chapter.sections.flatMap((section) => section.tasks);
+    if (!tasks.length) return '本章暂无任务，可先阅读学习资料，为后续学习做准备。';
+    const required = tasks.filter((task) => task.requirement === 'required').length;
+    const optional = tasks.filter((task) => task.requirement === 'optional').length;
+    const untyped = tasks.length - required - optional;
+    const types = [`必做 ${required} 项`, `选做 ${optional} 项`];
+    if (untyped) types.push(`未分类 ${untyped} 项`);
+    return `本章共 ${tasks.length} 项任务，其中${types.join('、')}。建议先完成必做任务，再按自己的节奏完成选做练习。`;
+}
+
+function taskMinutes(task: Task) {
+    const value = (task as TaskWithResources).estimatedMinutes;
+    return typeof value === 'number' && Number.isFinite(value) && value > 0 ? value : null;
 }
 
 /** 靠左展示资料名称、网址和提取码，靠右提供复制与跳转。 */
@@ -325,25 +351,38 @@ function ProgressBar({ chapter, showCount = true }: { chapter: Chapter; showCoun
 }
 
 /** 单条任务勾选后回读快照；有任务资料才显示入口，资料弹窗同时可复制与跳转。 */
-function TaskItem({ course, chapter, task, saving, save }: {
-    course: Course; chapter: Chapter; task: Task; saving: boolean; save: Save;
+function TaskItem({ course, chapter, task, saving, save, index }: {
+    course: Course; chapter: Chapter; task: Task; saving: boolean; save: Save; index: number;
 }) {
     const resources = taskResources(task);
     const modal = useRef<HTMLDialogElement>(null);
     const titleId = `task-resources-${task.id}`;
+    const minutes = taskMinutes(task);
+    const progressText = task.requirement === 'required' ? '计入进度'
+        : task.requirement === 'optional' ? '不计入进度' : '未分类';
 
     return <>
         <div className={`${styles.row} ${styles.taskRow}`} data-done={task.done ? 'true' : 'false'}>
-            <label className={styles.taskLabel}>
-                <input type="checkbox" checked={task.done} aria-label={task.name}
-                    disabled={saving || (task.requirement === 'required' && course.requiredTasksLocked !== false)}
-                    onChange={() => save(course, chapter, !task.done, task.id)} />
-                <em data-kind={task.requirement}>{task.requirement === 'required' ? '必做'
-                    : task.requirement === 'optional' ? '选做' : '未分类'}</em>
-                <span className={styles.taskBody}>{task.name}{task.description && <small>{task.description}</small>}</span>
-            </label>
-            {resources.length > 0 && <button type="button" className={styles.taskResourceButton}
-                onClick={() => modal.current?.showModal()}>查看资料</button>}
+            <span className={styles.taskNumber} aria-hidden="true">{String(index).padStart(2, '0')}</span>
+            <div className={styles.taskBody}>
+                <div className={styles.taskTitle}>
+                    <strong className={styles.taskName}>{task.name}</strong>
+                    <em data-kind={task.requirement}>{task.requirement === 'required' ? '必做'
+                        : task.requirement === 'optional' ? '选做' : '未分类'}</em>
+                </div>
+                <div className={styles.taskMeta}>{minutes ? `预计 ${minutes} 分钟 · ` : ''}{progressText}</div>
+                {task.description && <p className={styles.taskDescription}>{task.description}</p>}
+            </div>
+            <div className={styles.taskSide}>
+                {resources.length > 0 && <button type="button" className={styles.taskResourceButton}
+                    onClick={() => modal.current?.showModal()}>查看资料</button>}
+                <label className={styles.taskCheck}>
+                    <input type="checkbox" checked={task.done} aria-label={task.name}
+                        disabled={saving || (task.requirement === 'required' && course.requiredTasksLocked !== false)}
+                        onChange={() => save(course, chapter, !task.done, task.id)} />
+                    <span>{task.done ? '已完成' : '未完成'}</span>
+                </label>
+            </div>
         </div>
         {resources.length > 0 && <dialog ref={modal} className={styles.draft} aria-labelledby={titleId}
             onClick={(event) => { if (event.target === event.currentTarget) modal.current?.close(); }}>
@@ -361,28 +400,52 @@ function ChapterDetail({ course, chapter, saving, save, notice }: Controls & { c
     const index = course.chapters.indexOf(chapter);
     const previous = course.chapters[index - 1];
     const next = course.chapters[index + 1];
+    const tasks = chapter.sections.flatMap((section) => section.tasks);
+    const references = course.resources ?? [];
 
     return <section className={styles.detail}>
-        <div className={styles.row}><b>{course.name} · 第 {index + 1} 章 / 共 {course.chapters.length} 章</b>
-            <ProgressBar chapter={chapter} showCount={false} /></div>
-        <h2>本章任务</h2>
-        {!chapter.totalTasks && <p>本章暂无任务。</p>}
-        {chapter.sections.map((section) => <div key={section.id}>
-            {section.topic && <p>{section.topic}</p>}
-            {section.tasks.map((task) => <TaskItem key={task.id} {...{ course, chapter, task, saving, save }} />)}
-        </div>)}
-        {notice && <ProgressNotice message={notice} />}
-        <nav className={styles.chapterNav} aria-label="章节导航">
-            {previous ? <Link className={styles.navButton} href={destination(course.id, previous.id)}>← 上一章</Link>
-                : <button className={styles.navButton} type="button" disabled>← 上一章</button>}
-            <ol className={styles.chapterNumbers} aria-label="章节序号">
-                {course.chapters.map((item, position) => <li key={item.id}>
-                    <Link href={destination(course.id, item.id)} aria-current={item.id === chapter.id ? 'page' : undefined}
-                        aria-label={`第 ${position + 1} 章${item.id === chapter.id ? '，当前章' : ''}`}>{position + 1}</Link>
-                </li>)}
-            </ol>
-            {next ? <Link className={styles.navButton} href={destination(course.id, next.id)}>下一章 →</Link>
-                : <button className={styles.navButton} type="button" disabled>下一章 →</button>}
-        </nav>
+        <aside className={styles.chapterAside} aria-label="本章说明与学习资料">
+            <section className={styles.asideSection}>
+                <h2 className={styles.asideTitle}>本章说明</h2>
+                <p className={styles.asideText}>{chapterGuide(chapter)}</p>
+            </section>
+            <section className={styles.asideSection}>
+                <h2 className={styles.asideTitle}>学习资料 <small>共 {references.length} 项</small></h2>
+                {references.length > 0 ? <ul className={styles.asideResourceList}>
+                    {references.map((item, position) => <li key={`${item.name}-${position}`} className={styles.asideResourceItem}>
+                        {isHttpUrl(item.url) ? <a className={styles.asideResourceLink} href={item.url.trim()}
+                            target="_blank" rel="noopener noreferrer">{item.name || '未命名资料'} <span aria-hidden="true">↗</span></a>
+                            : <span>{item.name || '未命名资料'}</span>}
+                        {item.code && <small className={styles.asideResourceCode}>提取码 {item.code}</small>}
+                    </li>)}
+                </ul> : <p className={styles.asideEmpty}>暂无学习资料</p>}
+                {references.length > 0 && <p className={styles.asideFootnote}>课程共享资料，适用于本章及后续学习。</p>}
+            </section>
+        </aside>
+        <div className={styles.detailMain}>
+            <div className={`${styles.row} ${styles.detailProgress}`}>
+                <ProgressBar chapter={chapter} showCount={false} />
+            </div>
+            <h2 className={styles.taskHeading}>本章任务<small>{chapter.totalTasks} 项</small></h2>
+            {!chapter.totalTasks && <p>本章暂无任务。</p>}
+            {chapter.sections.map((section) => <div key={section.id} className={styles.taskSection}>
+                {section.topic && <p className={styles.sectionTopic}>{section.topic}</p>}
+                {section.tasks.map((task) => <TaskItem key={task.id} index={tasks.findIndex((item) => item.id === task.id) + 1}
+                    {...{ course, chapter, task, saving, save }} />)}
+            </div>)}
+            {notice && <ProgressNotice message={notice} />}
+            <nav className={styles.chapterNav} aria-label="章节导航">
+                {previous ? <Link className={styles.navButton} href={destination(course.id, previous.id)}>← 上一章</Link>
+                    : <button className={styles.navButton} type="button" disabled>← 上一章</button>}
+                <ol className={styles.chapterNumbers} aria-label="章节序号">
+                    {course.chapters.map((item, position) => <li key={item.id}>
+                        <Link href={destination(course.id, item.id)} aria-current={item.id === chapter.id ? 'page' : undefined}
+                            aria-label={`第 ${position + 1} 章${item.id === chapter.id ? '，当前章' : ''}`}>{position + 1}</Link>
+                    </li>)}
+                </ol>
+                {next ? <Link className={styles.navButton} href={destination(course.id, next.id)}>下一章 →</Link>
+                    : <button className={styles.navButton} type="button" disabled>下一章 →</button>}
+            </nav>
+        </div>
     </section>;
 }
