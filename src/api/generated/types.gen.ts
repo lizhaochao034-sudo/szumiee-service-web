@@ -3404,6 +3404,12 @@ export type Task = {
      * Requirement
      */
     requirement: 'required' | 'optional' | null;
+    /**
+     * Resources
+     *
+     * 任务级补充资料；选填，无资料时为空数组
+     */
+    resources?: Array<Resource>;
 };
 
 /**

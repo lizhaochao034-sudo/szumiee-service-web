@@ -52,6 +52,7 @@ type LearningResource = {
     fileName?: string | null;
     mediaType?: string | null;
     sizeBytes?: number | null;
+    sourceTask?: string | null;
 };
 type TaskDetails = Task & {
     resources?: unknown[] | null;
@@ -139,6 +140,13 @@ function normalizeResources(items: unknown): LearningResource[] {
 function getTaskResources(task: Task): LearningResource[] {
     return normalizeResources((task as TaskDetails)['resources']).filter((item) =>
         Boolean(getResourceHref(item.url))
+    );
+}
+
+/** 任务资料统一并入本章参考资料，并保留来源任务名称供定位。 */
+function getTaskReferences(tasks: Task[]): LearningResource[] {
+    return tasks.flatMap((task) =>
+        getTaskResources(task).map((resource) => ({ ...resource, sourceTask: task['name'] }))
     );
 }
 
@@ -260,6 +268,9 @@ function ResourceList({
                                     <strong className={styles.resourceName}>
                                         {item.name || '未命名资料'}
                                     </strong>
+                                    {item.sourceTask && (
+                                        <span className={styles.resourceSource}>任务资料 · {item.sourceTask}</span>
+                                    )}
                                     {item.memo && <p className={styles.resourceMemo}>{item.memo}</p>}
                                     {(fileType || sizeText || (item.fileName && item.fileName !== item.name)) && (
                                         <div className={styles.resourceFileMeta}>
@@ -302,6 +313,9 @@ function ResourceList({
                                 <span className={styles.resourceUrl}>{url || '—'}</span>
                                 {item.code && (
                                     <span className={styles.resourceCode}>提取码 {item.code}</span>
+                                )}
+                                {item.sourceTask && (
+                                    <span className={styles.resourceSource}>任务资料 · {item.sourceTask}</span>
                                 )}
                                 {item.memo && <p className={styles.resourceMemo}>{item.memo}</p>}
                             </div>
@@ -780,7 +794,7 @@ function ProgressBar({ chapter, showCount = true }: { chapter: Chapter; showCoun
     );
 }
 
-/** 单条任务勾选后回读快照；有任务资料才显示入口，资料弹窗同时可复制与跳转。 */
+/** 单条任务勾选后回读快照；任务只负责状态，资料统一在左栏本章参考资料阅读与下载。 */
 function TaskItem({
     course,
     chapter,
@@ -796,15 +810,11 @@ function TaskItem({
     save: Save;
     index: number;
 }) {
-    const resources = getTaskResources(task);
-    const modal = useRef<HTMLDialogElement>(null);
-    const titleId = `task-resources-${task['id']}`;
     const minutes = getEstimatedMinutes(task);
     const progressText = isTaskCounted(task) ? '计入进度' : '不计入进度';
 
     return (
-        <>
-            <div className={`${styles.row} ${styles.taskRow}`} data-done={task['done'] ? 'true' : 'false'}>
+        <div className={`${styles.row} ${styles.taskRow}`} data-done={task['done'] ? 'true' : 'false'}>
                 <span className={styles.taskNumber} aria-hidden="true">
                     {String(index).padStart(2, '0')}
                 </span>
@@ -826,15 +836,6 @@ function TaskItem({
                     {task['description'] && <p className={styles.taskDescription}>{task['description']}</p>}
                 </div>
                 <div className={styles.taskSide}>
-                    {resources.length > 0 && (
-                        <button
-                            type="button"
-                            className={styles.taskResourceButton}
-                            onClick={() => modal.current?.showModal()}
-                        >
-                            查看资料
-                        </button>
-                    )}
                     <label className={styles.taskCheck}>
                         <input
                             type="checkbox"
@@ -851,31 +852,6 @@ function TaskItem({
                     </label>
                 </div>
             </div>
-            {resources.length > 0 && (
-                <dialog
-                    ref={modal}
-                    className={styles.draft}
-                    aria-labelledby={titleId}
-                    onClick={(event) => {
-                        if (event.target === event.currentTarget) modal.current?.close();
-                    }}
-                >
-                    <div className={styles.draftTitle}>
-                        <strong id={titleId}>{task['name']} · 资料</strong>
-                        <button
-                            type="button"
-                            aria-label="关闭任务资料"
-                            onClick={() => modal.current?.close()}
-                        >
-                            ×
-                        </button>
-                    </div>
-                    <div className={styles.draftBody}>
-                        <ResourceList items={resources} label={`${task['name']}任务资料`} />
-                    </div>
-                </dialog>
-            )}
-        </>
     );
 }
 
@@ -899,6 +875,8 @@ function ChapterDetail({
     const referenceNotes = chapterDetails['referenceNotes']?.trim();
     const courseResources = getCourseResources(course);
     const chapterReferences = getChapterReferences(chapter);
+    const taskReferences = getTaskReferences(tasks);
+    const references = [...chapterReferences, ...taskReferences];
 
     return (
         <section className={styles.detail}>
@@ -932,12 +910,12 @@ function ChapterDetail({
                 </section>
                 <section className={styles.asideSection}>
                     <h2 className={styles.asideTitle}>
-                        本章参考资料 <small>共 {chapterReferences.length} 项</small>
+                        本章参考资料 <small>共 {references.length} 项</small>
                     </h2>
                     {referenceNotes && <p className={styles.asideNote}>{referenceNotes}</p>}
-                    {chapterReferences.length > 0 ? (
+                    {references.length > 0 ? (
                         <ResourceList
-                            items={chapterReferences}
+                            items={references}
                             label={`${chapter['name']}本章参考资料`}
                             compact
                         />

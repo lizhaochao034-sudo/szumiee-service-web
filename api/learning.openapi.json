@@ -5610,6 +5610,14 @@
               }
             ],
             "title": "Requirement"
+          },
+          "resources": {
+            "description": "任务级补充资料；选填，无资料时为空数组",
+            "items": {
+              "$ref": "#/components/schemas/Resource"
+            },
+            "title": "Resources",
+            "type": "array"
           }
         },
         "required": [
