@@ -307,6 +307,12 @@ export type Chapter = {
      */
     completedTasks: number;
     /**
+     * Description
+     *
+     * 本章说明；选填
+     */
+    description?: string | null;
+    /**
      * Id
      */
     id: string;
@@ -315,9 +321,27 @@ export type Chapter = {
      */
     name: string;
     /**
+     * No
+     *
+     * 管理后台设置的展示序号，如 01
+     */
+    no?: string | null;
+    /**
      * Progresspercent
      */
     progressPercent: number;
+    /**
+     * Referencenotes
+     *
+     * 本章参考资料整组说明；选填
+     */
+    referenceNotes?: string | null;
+    /**
+     * References
+     *
+     * 本章参考资料，可含外链和资料库附件
+     */
+    references?: Array<Resource>;
     /**
      * Sections
      */
@@ -562,11 +586,23 @@ export type Course = {
      * 本人账号记录的课程完成时间，未完成或未记录时间时为空
      */
     courseFinishedAt: string | null;
+    /**
+     * Description
+     *
+     * 管理后台设置的课程简介；选填
+     */
+    description?: string | null;
     homework?: Homework | null;
     /**
      * Id
      */
     id: string;
+    /**
+     * Materialnotes
+     *
+     * 课程资源与资料的整组说明；选填
+     */
+    materialNotes?: string | null;
     /**
      * Name
      */
@@ -2668,18 +2704,62 @@ export type RescheduleRequest = {
 
 /**
  * Resource
+ *
+ * 学习的链接资料或上传附件；文件 url 为受当前会话保护的下载地址。
  */
 export type Resource = {
     /**
      * Code
+     *
+     * 网盘提取码；没有时为空字符串
      */
     code: string;
     /**
+     * Filename
+     *
+     * 附件原文件名；仅 file 类型可能有值
+     */
+    fileName?: string | null;
+    /**
+     * Id
+     *
+     * 稳定资料标识；附件为资料库文件 ID
+     */
+    id?: string | null;
+    /**
+     * Kind
+     *
+     * link 为外部链接；file 为管理后台上传的附件
+     */
+    kind?: 'link' | 'file';
+    /**
+     * Mediatype
+     *
+     * 附件 MIME 类型
+     */
+    mediaType?: string | null;
+    /**
+     * Memo
+     *
+     * 资料说明/阅读建议；选填
+     */
+    memo?: string | null;
+    /**
      * Name
+     *
+     * 显示名称；后台未命名时取链接地址或文件名
      */
     name: string;
     /**
+     * Sizebytes
+     *
+     * 附件字节数
+     */
+    sizeBytes?: number | null;
+    /**
      * Url
+     *
+     * 链接地址；附件则为当前服务受保护下载地址
      */
     url: string;
 };
@@ -3293,6 +3373,12 @@ export type SubmittedDimension = {
  */
 export type Task = {
     /**
+     * Countstowardprogress
+     *
+     * 是否计入学习进度；由管理后台设置
+     */
+    countsTowardProgress?: boolean | null;
+    /**
      * Description
      */
     description: string;
@@ -3300,6 +3386,12 @@ export type Task = {
      * Done
      */
     done: boolean;
+    /**
+     * Estimatedminutes
+     *
+     * 管理后台设置的预计完成分钟数；未设置为空
+     */
+    estimatedMinutes?: number | null;
     /**
      * Id
      */
@@ -4451,6 +4543,43 @@ export type ReadMyHomeworkSubmissionResponses = {
 };
 
 export type ReadMyHomeworkSubmissionResponse = ReadMyHomeworkSubmissionResponses[keyof ReadMyHomeworkSubmissionResponses];
+
+export type DownloadLearningMaterialData = {
+    body?: never;
+    path: {
+        /**
+         * Material Id
+         */
+        material_id: string;
+    };
+    query: {
+        /**
+         * Courseid
+         */
+        courseId: string;
+        /**
+         * Version
+         */
+        version: number;
+    };
+    url: '/api/v1/me/learning-materials/{material_id}/content';
+};
+
+export type DownloadLearningMaterialErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type DownloadLearningMaterialError = DownloadLearningMaterialErrors[keyof DownloadLearningMaterialErrors];
+
+export type DownloadLearningMaterialResponses = {
+    /**
+     * Successful Response
+     */
+    200: unknown;
+};
 
 export type ReadProgressData = {
     body?: never;

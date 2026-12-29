@@ -11,7 +11,6 @@ import {
     type Chapter,
     type Course,
     type Progress,
-    type Resource,
     type Task,
 } from '../../api/generated';
 import HomeworkDraft from './HomeworkDraft';
@@ -42,22 +41,33 @@ function areRequiredTasksDone(chapter: Chapter) {
     );
 }
 
-// 管理后台新增的章节导学字段尚未进入生成的接口类型，按可选字段校验后展示。
+// 管理后台维护的课程/章节内容和附件由接口返回，前端按可选字段校验并渲染。
+type LearningResource = {
+    id?: string | null;
+    kind?: 'link' | 'file' | null;
+    name: string;
+    url: string;
+    code?: string | null;
+    memo?: string | null;
+    fileName?: string | null;
+    mediaType?: string | null;
+    sizeBytes?: number | null;
+};
 type TaskDetails = Task & {
-    resources?: Resource[] | null;
+    resources?: unknown[] | null;
     estimatedMinutes?: number | null;
     countsTowardProgress?: boolean | null;
 };
 type ChapterDetails = Chapter & {
     description?: string | null;
+    referenceNotes?: string | null;
+    references?: unknown[] | null;
     referenceLinks?: unknown[] | null;
     no?: string | null;
 };
-
-type ChapterReference = {
-    name: string;
-    url: string;
-    code: string;
+type CourseDetails = Course & {
+    description?: string | null;
+    materialNotes?: string | null;
 };
 
 /** 数据库的作业名以「课程系列｜作业简称」返回时只取最后的作业简称，展示时再拼上所属课程名。 */
@@ -74,19 +84,66 @@ function isHttpUrl(value: string) {
     return /^https?:\/\//i.test(value.trim());
 }
 
-/** 任务级资料沿用课程资料结构；接口未返回或结构不完整时不提供空入口。 */
-function getTaskResources(task: Task): Resource[] {
-    const resources = (task as TaskDetails)['resources'];
+function getResourceHref(value: string) {
+    const url = value.trim();
 
-    if (!Array.isArray(resources)) return [];
-    return resources.flatMap((item) => {
-        if (!item || typeof item !== 'object') return [];
-        const name = typeof item['name'] === 'string' ? item['name'].trim() : '';
-        const url = typeof item['url'] === 'string' ? item['url'].trim() : '';
-        const code = typeof item['code'] === 'string' ? item['code'].trim() : '';
+    if (isHttpUrl(url)) return url;
+    if (url.startsWith('/') && !url.startsWith('//')) return `${PROGRESS_OPTIONS['baseUrl']}${url}`;
+    return '';
+}
 
-        return name && isHttpUrl(url) ? [{ name, url, code }] : [];
+/** 将后台资料规范成统一的链接/附件展示模型，未知或空项直接忽略。 */
+function normalizeResource(item: unknown, position = 0): LearningResource | null {
+    if (typeof item === 'string') {
+        const value = item.trim();
+
+        return value ? { name: value, url: value, kind: 'link', code: '' } : null;
+    }
+    if (!item || typeof item !== 'object') return null;
+    const source = item as Record<string, unknown>;
+    const pickText = (key: string) => (typeof source[key] === 'string' ? (source[key] as string).trim() : '');
+    const firstText = (...keys: string[]) => keys.map(pickText).find(Boolean) ?? '';
+    const kind: 'link' | 'file' = source['kind'] === 'file' ? 'file' : 'link';
+    const url = firstText('url', 'href', 'link', 'address');
+    const fileName = firstText('fileName', 'filename') || null;
+    const name = firstText('name', 'title', 'label', 'text') || fileName || url;
+
+    if (!name) return null;
+    return {
+        id: firstText('id') || `reference-${position + 1}`,
+        kind,
+        name,
+        url,
+        code: firstText('code', 'accessCode', 'password') || null,
+        memo: firstText('memo', 'description') || null,
+        fileName,
+        mediaType: firstText('mediaType', 'media_type') || null,
+        sizeBytes: typeof source['sizeBytes'] === 'number'
+            ? source['sizeBytes']
+            : typeof source['size_bytes'] === 'number'
+              ? source['size_bytes']
+              : null,
+    };
+}
+
+function normalizeResources(items: unknown): LearningResource[] {
+    if (!Array.isArray(items)) return [];
+    return items.flatMap((item, position) => {
+        const resource = normalizeResource(item, position);
+
+        return resource ? [resource] : [];
     });
+}
+
+/** 任务级资料沿用课程资料结构；接口未返回或结构不完整时不提供空入口。 */
+function getTaskResources(task: Task): LearningResource[] {
+    return normalizeResources((task as TaskDetails)['resources']).filter((item) =>
+        Boolean(getResourceHref(item.url))
+    );
+}
+
+function getCourseResources(course: Course) {
+    return normalizeResources(course['resources']);
 }
 
 /** 章节说明只读取管理后台配置；未配置时使用小节主题，不把统计结果冒充教师说明。 */
@@ -117,36 +174,38 @@ function isTaskCounted(task: Task) {
     return task['requirement'] === 'required';
 }
 
-/** 兼容后台链接数组中的 URL 字符串或带标题、地址、提取码的对象，非链接资料只展示名称。 */
-function getChapterReferences(chapter: Chapter): ChapterReference[] {
-    const links = (chapter as ChapterDetails)['referenceLinks'];
+/** 新接口返回规范化 references；未升级的环境仍可读取旧的 referenceLinks。 */
+function getChapterReferences(chapter: Chapter) {
+    const details = chapter as ChapterDetails;
+    const references = details['references'];
 
-    if (!Array.isArray(links)) return [];
-    return links.flatMap((item) => {
-        if (typeof item === 'string') {
-            const value = item.trim();
-            return value ? [{ name: value, url: isHttpUrl(value) ? value : '', code: '' }] : [];
-        }
-        if (!item || typeof item !== 'object') return [];
-        const source = item as Record<string, unknown>;
-        const pick = (...keys: string[]) => {
-            for (const key of keys) {
-                const value = source[key];
-                if (typeof value === 'string' && value.trim()) return value.trim();
-            }
-            return '';
-        };
-        const url = pick('url', 'href', 'link', 'address');
-        const name = pick('name', 'title', 'label', 'text') || url;
-        const code = pick('code', 'accessCode', 'password');
-
-        if (!name) return [];
-        return [{ name, url: isHttpUrl(url) ? url : '', code }];
-    });
+    return normalizeResources(Array.isArray(references) ? references : details['referenceLinks']);
 }
 
-/** 靠左展示资料名称、网址和提取码，靠右提供复制与跳转。 */
-function ResourceList({ items, label }: { items: Resource[]; label: string }) {
+function getResourceFileType(item: LearningResource) {
+    const source = item.fileName || item.name;
+    const match = /\.([a-z0-9]+)$/i.exec(source);
+
+    return match ? match[1].toUpperCase() : '';
+}
+
+function formatFileSize(size: number | null | undefined) {
+    if (typeof size !== 'number' || !Number.isFinite(size) || size <= 0) return '';
+    if (size >= 1024 * 1024) return `${(size / (1024 * 1024)).toFixed(1)} MB`;
+    if (size >= 1024) return `${Math.ceil(size / 1024)} KB`;
+    return `${size} B`;
+}
+
+/** 展示链接和上传附件；链接提供复制/跳转，附件提供受保护下载。 */
+function ResourceList({
+    items,
+    label,
+    compact = false,
+}: {
+    items: LearningResource[];
+    label: string;
+    compact?: boolean;
+}) {
     const [feedback, setFeedback] = useState<{ index: number; ok: boolean } | null>(null);
     const feedbackTimer = useRef<number | null>(null);
 
@@ -157,12 +216,13 @@ function ResourceList({ items, label }: { items: Resource[]; label: string }) {
         []
     );
 
-    const copyResourceUrl = async (item: Resource, index: number) => {
+    const copyResourceUrl = async (item: LearningResource, index: number) => {
         let ok = false;
+        const url = item.url.trim();
 
         try {
-            if (!item['url'].trim() || !navigator.clipboard) throw new Error('clipboard unavailable');
-            await navigator.clipboard.writeText(item['url'].trim());
+            if (!url || !navigator.clipboard) throw new Error('clipboard unavailable');
+            await navigator.clipboard.writeText(url);
             ok = true;
         } catch {
             ok = false;
@@ -178,38 +238,89 @@ function ResourceList({ items, label }: { items: Resource[]; label: string }) {
 
     return (
         <>
-            <ul className={styles.resourceList} aria-label={label}>
+            <ul
+                className={[styles.resourceList, compact ? styles.resourceListCompact : '']
+                    .filter(Boolean)
+                    .join(' ')}
+                aria-label={label}
+            >
                 {items.map((item, index) => {
-                    const url = item['url'].trim();
+                    const url = item.url.trim();
+                    const href = getResourceHref(url);
+                    const isFile = item.kind === 'file';
                     const state = feedback?.['index'] === index ? feedback : null;
+                    const fileType = getResourceFileType(item);
+                    const sizeText = formatFileSize(item.sizeBytes);
+
+                    if (isFile) {
+                        return (
+                            <li className={styles.resourceRow} data-kind="file"
+                                key={`${item.id ?? item.fileName ?? item.name}-${index}`}>
+                                <div className={styles.resourceFileInfo}>
+                                    <strong className={styles.resourceName}>
+                                        {item.name || '未命名资料'}
+                                    </strong>
+                                    {item.memo && <p className={styles.resourceMemo}>{item.memo}</p>}
+                                    {(fileType || sizeText || (item.fileName && item.fileName !== item.name)) && (
+                                        <div className={styles.resourceFileMeta}>
+                                            {fileType && (
+                                                <span className={styles.resourceFileTag}>{fileType}</span>
+                                            )}
+                                            {item.fileName && item.fileName !== item.name && (
+                                                <span className={styles.resourceFileName}>{item.fileName}</span>
+                                            )}
+                                            {sizeText && <span>{sizeText}</span>}
+                                        </div>
+                                    )}
+                                </div>
+                                <div className={styles.resourceActions}>
+                                    {href ? (
+                                        <a
+                                            href={href}
+                                            download={item.fileName || item.name}
+                                            aria-label={`下载${item.name || '资料'}`}
+                                        >
+                                            下载
+                                        </a>
+                                    ) : (
+                                        <button type="button" disabled>
+                                            下载
+                                        </button>
+                                    )}
+                                </div>
+                            </li>
+                        );
+                    }
 
                     return (
-                        <li className={styles.resourceRow} key={`${item['name']}-${index}`}>
+                        <li className={styles.resourceRow} data-kind="link"
+                            key={`${item.id ?? item.name}-${index}`}>
                             <div className={styles.resourceInfo}>
                                 <strong className={styles.resourceName}>
-                                    {item['name'] || '未命名资料'}
+                                    {item.name || '未命名资料'}
                                 </strong>
                                 <span className={styles.resourceUrl}>{url || '—'}</span>
-                                {item['code'] && (
-                                    <span className={styles.resourceCode}>提取码 {item['code']}</span>
+                                {item.code && (
+                                    <span className={styles.resourceCode}>提取码 {item.code}</span>
                                 )}
+                                {item.memo && <p className={styles.resourceMemo}>{item.memo}</p>}
                             </div>
                             <div className={styles.resourceActions}>
                                 <button
                                     type="button"
                                     disabled={!url}
-                                    title={`复制${item['name'] || '资料'}链接`}
-                                    aria-label={`复制${item['name'] || '资料'}链接`}
+                                    title={`复制${item.name || '资料'}链接`}
+                                    aria-label={`复制${item.name || '资料'}链接`}
                                     onClick={() => void copyResourceUrl(item, index)}
                                 >
-                                    {state ? (state['ok'] ? '已复制' : '复制失败') : '复制'}
+                                    {state ? (state.ok ? '已复制' : '复制失败') : '复制'}
                                 </button>
-                                {isHttpUrl(url) ? (
+                                {href ? (
                                     <a
-                                        href={url}
+                                        href={href}
                                         target="_blank"
                                         rel="noopener noreferrer"
-                                        aria-label={`跳转${item['name'] || '资料'}链接`}
+                                        aria-label={`跳转${item.name || '资料'}链接`}
                                     >
                                         跳转
                                     </a>
@@ -410,7 +521,10 @@ export default function Learning({
                 ) : !courses.length ? (
                     <p>暂未分配课程，请等待培养安排。</p>
                 ) : chapter && course ? (
-                    <ChapterDetail {...{ chapter, course, saving, save, notice }} />
+                    <ChapterDetail
+                        {...{ chapter, course, saving, save, notice }}
+                        levelName={level?.['name']}
+                    />
                 ) : (
                     <div className={styles.columns}>
                         <section>
@@ -510,6 +624,11 @@ function ProgressNotice({ message }: { message: string }) {
 
 /** 展示服务端必做进度，独立呈现材料状态，避免把任务达标写成汇报通过。 */
 function CourseList({ course, saving, save, notice, draftScope }: Controls & { draftScope: string }) {
+    const details = course as CourseDetails;
+    const description = details['description']?.trim();
+    const materialNotes = details['materialNotes']?.trim();
+    const resources = getCourseResources(course);
+
     return (
         <section>
             <h2>
@@ -521,9 +640,18 @@ function CourseList({ course, saving, save, notice, draftScope }: Controls & { d
                     </span>
                 )}
             </h2>
-            {course['resources'].length > 0 && (
-                <ResourceList items={course['resources']} label={`${course['name']}课程资料`} />
-            )}
+            {description && <p className={styles.courseIntro}>{description}</p>}
+            <div className={styles.materialsBlock} role="group" aria-label={`${course['name']}课程资源与资料`}>
+                <h3 className={styles.materialsHeading}>
+                    课程资源与资料 <small>共 {resources.length} 项</small>
+                </h3>
+                {materialNotes && <p className={styles.materialsNote}>{materialNotes}</p>}
+                {resources.length > 0 ? (
+                    <ResourceList items={resources} label={`${course['name']}课程资料`} />
+                ) : (
+                    <p className={styles.materialsEmpty}>暂无课程资料</p>
+                )}
+            </div>
             {!course['chapters'].length && <p>暂未安排章节。</p>}
             {course['chapters'].map((chapter) => {
                 const checked = areRequiredTasksDone(chapter);
@@ -751,77 +879,74 @@ function TaskItem({
     );
 }
 
-/** 展示章节说明、课程共享资料和任务，切换章节时保留课程编号。 */
-function ChapterDetail({ course, chapter, saving, save, notice }: Controls & { chapter: Chapter }) {
+/** 展示管理后台配置的课程简介、说明、资料、附件和任务；切换章节时保留课程编号。 */
+function ChapterDetail({
+    course,
+    chapter,
+    levelName,
+    saving,
+    save,
+    notice,
+}: Controls & { chapter: Chapter; levelName?: string }) {
     const index = course['chapters'].indexOf(chapter);
     const previous = course['chapters'][index - 1];
     const next = course['chapters'][index + 1];
     const tasks = chapter['sections'].flatMap((section) => section['tasks']);
-    const chapterReferences = getChapterReferences(chapter).map((item) => ({ ...item, scope: '本章资料' }));
-    const sharedReferences = (course['resources'] ?? []).map((item) => ({ ...item, scope: '课程共享' }));
-    const references = [...chapterReferences, ...sharedReferences].filter(
-        (item, position, items) =>
-            items.findIndex(
-                (other) =>
-                    (item['url'] && other['url'] === item['url']) ||
-                    (!item['url'] && other['name'] === item['name']),
-            ) === position,
-    );
+    const details = course as CourseDetails;
+    const chapterDetails = chapter as ChapterDetails;
+    const courseDescription = details['description']?.trim();
+    const materialNotes = details['materialNotes']?.trim();
+    const referenceNotes = chapterDetails['referenceNotes']?.trim();
+    const courseResources = getCourseResources(course);
+    const chapterReferences = getChapterReferences(chapter);
 
     return (
         <section className={styles.detail}>
-            <aside className={styles.chapterAside} aria-label="本章说明与学习资料">
+            <aside className={styles.chapterAside} aria-label="课程基本信息与学习资料">
+                <section className={styles.asideSection}>
+                    <h2 className={styles.asideTitle}>课程简介</h2>
+                    <p className={styles.asideMeta}>
+                        {course['name']}
+                        {levelName ? ` · ${levelName}` : ''}
+                    </p>
+                    <p className={styles.asideText}>{courseDescription || '暂无课程简介。'}</p>
+                </section>
                 <section className={styles.asideSection}>
                     <h2 className={styles.asideTitle}>本章说明</h2>
                     <p className={styles.asideText}>{getChapterGuide(chapter)}</p>
                 </section>
                 <section className={styles.asideSection}>
                     <h2 className={styles.asideTitle}>
-                        学习资料 <small>共 {references.length} 项</small>
+                        课程资源与资料 <small>共 {courseResources.length} 项</small>
                     </h2>
-                    {references.length > 0 ? (
-                        <ul className={styles.asideResourceList}>
-                            {references.map((item, position) => (
-                                <li key={`${item['name']}-${position}`} className={styles.asideResourceItem}>
-                                    {isHttpUrl(item['url']) ? (
-                                        <a
-                                            className={styles.asideResourceLink}
-                                            href={item['url'].trim()}
-                                            target="_blank"
-                                            rel="noopener noreferrer"
-                                        >
-                                            {item['name'] || '未命名资料'} <span aria-hidden="true">↗</span>
-                                        </a>
-                                    ) : (
-                                        <span>{item['name'] || '未命名资料'}</span>
-                                    )}
-                                    <small className={styles.asideResourceScope}>{item['scope']}</small>
-                                    {item['code'] && (
-                                        <small className={styles.asideResourceCode}>
-                                            提取码 {item['code']}
-                                        </small>
-                                    )}
-                                </li>
-                            ))}
-                        </ul>
+                    {materialNotes && <p className={styles.asideNote}>{materialNotes}</p>}
+                    {courseResources.length > 0 ? (
+                        <ResourceList
+                            items={courseResources}
+                            label={`${course['name']}课程资源与资料`}
+                            compact
+                        />
                     ) : (
-                        <p className={styles.asideEmpty}>暂无学习资料</p>
+                        <p className={styles.asideEmpty}>暂无课程资料</p>
                     )}
-                    {references.length > 0 && (
-                        <p className={styles.asideFootnote}>
-                            {chapterReferences.length > 0
-                                ? sharedReferences.length > 0
-                                    ? '先读本章资料；课程共享资料适用于本章及后续学习。'
-                                    : '以上资料由课程负责人为本章配置。'
-                                : '课程共享资料，适用于本章及后续学习。'}
-                        </p>
+                </section>
+                <section className={styles.asideSection}>
+                    <h2 className={styles.asideTitle}>
+                        本章参考资料 <small>共 {chapterReferences.length} 项</small>
+                    </h2>
+                    {referenceNotes && <p className={styles.asideNote}>{referenceNotes}</p>}
+                    {chapterReferences.length > 0 ? (
+                        <ResourceList
+                            items={chapterReferences}
+                            label={`${chapter['name']}本章参考资料`}
+                            compact
+                        />
+                    ) : (
+                        <p className={styles.asideEmpty}>暂无参考资料</p>
                     )}
                 </section>
             </aside>
             <div className={styles.detailMain}>
-                <div className={`${styles.row} ${styles.detailProgress}`}>
-                    <ProgressBar chapter={chapter} showCount={false} />
-                </div>
                 <h2 className={styles.taskHeading}>
                     本章任务<small>{chapter['totalTasks']} 项</small>
                 </h2>

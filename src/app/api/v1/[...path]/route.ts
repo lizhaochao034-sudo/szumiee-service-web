@@ -30,7 +30,8 @@ async function forward(request: NextRequest, path: string[], method: 'GET' | 'PU
   const contentType = response.headers.get('content-type')
   if (contentType) resultHeaders.set('content-type', contentType)
   const materialDownload = method === 'GET' && response.ok && (
-    path.length === 3 && path[0] === 'me' && path[1] === 'homework-materials' ||
+    (path.length === 3 && path[0] === 'me' && path[1] === 'homework-materials') ||
+    (path.length === 4 && path[0] === 'me' && path[1] === 'learning-materials' && path[3] === 'content') ||
     path.length === 6 && path[0] === 'ta' && path[1] === 'homework-submissions' &&
       path[3] === 'materials' && path[5] === 'content'
   )

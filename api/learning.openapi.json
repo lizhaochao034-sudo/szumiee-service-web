@@ -472,6 +472,18 @@
             "title": "Completedtasks",
             "type": "integer"
           },
+          "description": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "本章说明；选填",
+            "title": "Description"
+          },
           "id": {
             "title": "Id",
             "type": "string"
@@ -480,11 +492,43 @@
             "title": "Name",
             "type": "string"
           },
+          "no": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "管理后台设置的展示序号，如 01",
+            "title": "No"
+          },
           "progressPercent": {
             "maximum": 100.0,
             "minimum": 0.0,
             "title": "Progresspercent",
             "type": "integer"
+          },
+          "referenceNotes": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "本章参考资料整组说明；选填",
+            "title": "Referencenotes"
+          },
+          "references": {
+            "description": "本章参考资料，可含外链和资料库附件",
+            "items": {
+              "$ref": "#/components/schemas/Resource"
+            },
+            "title": "References",
+            "type": "array"
           },
           "sections": {
             "items": {
@@ -845,6 +889,18 @@
             "description": "本人账号记录的课程完成时间，未完成或未记录时间时为空",
             "title": "Coursefinishedat"
           },
+          "description": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "管理后台设置的课程简介；选填",
+            "title": "Description"
+          },
           "homework": {
             "anyOf": [
               {
@@ -858,6 +914,18 @@
           "id": {
             "title": "Id",
             "type": "string"
+          },
+          "materialNotes": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "课程资源与资料的整组说明；选填",
+            "title": "Materialnotes"
           },
           "name": {
             "title": "Name",
@@ -4412,16 +4480,90 @@
         "type": "object"
       },
       "Resource": {
+        "description": "学习的链接资料或上传附件；文件 url 为受当前会话保护的下载地址。",
         "properties": {
           "code": {
+            "description": "网盘提取码；没有时为空字符串",
             "title": "Code",
             "type": "string"
           },
+          "fileName": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "附件原文件名；仅 file 类型可能有值",
+            "title": "Filename"
+          },
+          "id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "稳定资料标识；附件为资料库文件 ID",
+            "title": "Id"
+          },
+          "kind": {
+            "default": "link",
+            "description": "link 为外部链接；file 为管理后台上传的附件",
+            "enum": [
+              "link",
+              "file"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "mediaType": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "附件 MIME 类型",
+            "title": "Mediatype"
+          },
+          "memo": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "资料说明/阅读建议；选填",
+            "title": "Memo"
+          },
           "name": {
+            "description": "显示名称；后台未命名时取链接地址或文件名",
             "title": "Name",
             "type": "string"
           },
+          "sizeBytes": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "附件字节数",
+            "title": "Sizebytes"
+          },
           "url": {
+            "description": "链接地址；附件则为当前服务受保护下载地址",
             "title": "Url",
             "type": "string"
           }
@@ -5414,6 +5556,18 @@
       },
       "Task": {
         "properties": {
+          "countsTowardProgress": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "是否计入学习进度；由管理后台设置",
+            "title": "Countstowardprogress"
+          },
           "description": {
             "title": "Description",
             "type": "string"
@@ -5421,6 +5575,18 @@
           "done": {
             "title": "Done",
             "type": "boolean"
+          },
+          "estimatedMinutes": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "管理后台设置的预计完成分钟数；未设置为空",
+            "title": "Estimatedminutes"
           },
           "id": {
             "title": "Id",
@@ -7455,6 +7621,68 @@
         "summary": "Read Submission",
         "tags": [
           "homework-history"
+        ]
+      }
+    },
+    "/api/v1/me/learning-materials/{material_id}/content": {
+      "get": {
+        "description": "仅允许已选该课程的本人在固定版本上读取课程或章节引用的附件。\n\nArgs:\n    material_id: 管理后台资料库的稳定文件 ID。\n    request: 携带当前会话 Cookie 的请求。\n    course_id: 已读学习快照中的课程 ID，用于核对本人选课范围。\n    version: 引用的不可变资料内容版本。\n\nReturns:\n    带安全响应头的附件二进制响应。\n\nRaises:\n    HTTPException: 会话无效返回 401；不存在或不在本人已选课程中返回 404；服务不可用返回 503。",
+        "operationId": "downloadLearningMaterial",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "material_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Material Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "courseId",
+            "required": true,
+            "schema": {
+              "minLength": 1,
+              "title": "Courseid",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "version",
+            "required": true,
+            "schema": {
+              "minimum": 1,
+              "title": "Version",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Download Learning Material",
+        "tags": [
+          "learning-materials"
         ]
       }
     },

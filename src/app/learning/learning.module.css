@@ -290,7 +290,7 @@
 .resourceInfo {
     display: grid;
     grid-template-columns: max-content minmax(0, 1fr);
-    grid-template-areas: 'name code' 'url url';
+    grid-template-areas: 'name code' 'url url' 'memo memo';
     align-items: center;
     gap: 2px 10px;
     flex: 1;
@@ -373,6 +373,92 @@
     color: var(--disabled);
     cursor: not-allowed;
     opacity: 0.6;
+}
+.resourceMemo {
+    grid-area: memo;
+    margin: 4px 0 0;
+    color: var(--muted);
+    font-size: 12px;
+    font-weight: 400;
+    line-height: 1.65;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+.resourceFileInfo {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+    min-width: 0;
+    text-align: left;
+}
+.resourceRow[data-kind='file'] .resourceName {
+    white-space: normal;
+    overflow-wrap: anywhere;
+}
+.resourceFileMeta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 8px;
+    color: var(--muted);
+    font-size: 11.5px;
+    line-height: 1.5;
+}
+.resourceFileTag {
+    display: inline-flex;
+    align-items: center;
+    padding: 1px 6px;
+    border-radius: 5px;
+    color: var(--accent);
+    background: var(--tint);
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: 0.03em;
+}
+.resourceFileName {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+.columns > section:last-child .courseIntro {
+    margin: 0 0 9px;
+    color: var(--muted);
+    font-size: 12.5px;
+    line-height: 1.7;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+.columns > section:last-child .materialsBlock {
+    margin-top: 10px;
+}
+.columns > section:last-child .materialsHeading {
+    display: flex;
+    align-items: baseline;
+    gap: 5px;
+    margin: 0 0 6px;
+    color: var(--text);
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1.5;
+}
+.columns > section:last-child .materialsHeading small {
+    color: var(--muted);
+    font-size: 11.5px;
+    font-weight: 400;
+}
+.columns > section:last-child .materialsNote,
+.columns > section:last-child .materialsEmpty {
+    margin: 0 0 6px;
+    color: var(--muted);
+    font-size: 12px;
+    line-height: 1.65;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+.columns > section:last-child .resourceMemo {
+    color: var(--muted);
+    font-size: 12px;
 }
 
 /* 章节行与任务行共用的布局。 */
@@ -951,55 +1037,27 @@
     color: var(--muted);
     font-size: 13px;
     line-height: 1.75;
+    white-space: pre-wrap;
     overflow-wrap: anywhere;
 }
-.detail .asideResourceList {
-    display: grid;
-    gap: 8px;
-    margin: 0;
-    padding: 0;
-    list-style: none;
-}
-.detail .asideResourceItem {
-    display: flex;
-    flex-direction: column;
-    gap: 2px;
-    padding: 9px 11px;
-    border: 1px solid var(--line);
-    border-radius: 9px;
-    background: var(--surface);
-}
-.detail .asideResourceLink {
-    display: inline-flex;
-    align-items: center;
-    align-self: flex-start;
-    gap: 3px;
-    color: var(--accent);
+.detail .asideMeta {
+    margin: 0 0 5px;
+    color: var(--control);
     font-size: 13px;
     font-weight: 600;
-    line-height: 1.5;
-    text-decoration: none;
-    overflow-wrap: anywhere;
-}
-.detail .asideResourceCode {
-    color: var(--muted);
-    font-size: 12px;
-    line-height: 1.5;
-}
-.detail .asideResourceScope {
-    align-self: flex-start;
-    padding: 1px 6px;
-    border-radius: 5px;
-    color: var(--muted);
-    background: var(--bg);
-    font-size: 11px;
-    line-height: 1.55;
-}
-.detail .asideFootnote {
-    margin: 8px 0 0;
-    color: var(--subtle);
-    font-size: 11.5px;
     line-height: 1.6;
+}
+.detail .asideNote {
+    margin: 0 0 8px;
+    padding: 8px 10px;
+    border: 1px solid var(--divider);
+    border-radius: 8px;
+    color: var(--muted);
+    background: var(--surface);
+    font-size: 12px;
+    line-height: 1.65;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
 }
 .detail .asideEmpty {
     margin: 0;
@@ -1007,32 +1065,59 @@
     font-size: 13px;
     line-height: 1.6;
 }
+.detail .chapterAside .resourceListCompact {
+    gap: 8px;
+    margin: 0;
+}
+.detail .chapterAside .resourceListCompact .resourceRow {
+    flex-direction: column;
+    flex-wrap: nowrap;
+    align-items: stretch;
+    gap: 8px;
+    padding: 10px 11px;
+    border-color: var(--line);
+    border-radius: 9px;
+    background: var(--surface);
+}
+.detail .chapterAside .resourceListCompact .resourceInfo {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+    width: 100%;
+}
+.detail .chapterAside .resourceListCompact .resourceName {
+    white-space: normal;
+    overflow-wrap: anywhere;
+    line-height: 1.55;
+}
+.detail .chapterAside .resourceListCompact .resourceUrl {
+    font-size: 12px;
+    line-height: 1.55;
+}
+.detail .chapterAside .resourceListCompact .resourceMemo {
+    margin-top: 2px;
+    color: var(--muted);
+    font-size: 12px;
+    line-height: 1.65;
+}
+.detail .chapterAside .resourceListCompact .resourceActions {
+    align-self: flex-end;
+    justify-content: flex-end;
+    gap: 6px;
+    margin-left: 0;
+}
 .detail .detailMain {
     grid-column: 3;
     min-width: 0;
     padding: 0 18px 22px;
-}
-.detail .detailProgress {
-    gap: 18px;
-    min-height: 0;
-    padding: 16px 0 4px;
-    border-top: 0;
-    font-size: 14px;
-}
-.detail .detailProgress > .progress {
-    flex: 1;
-    min-width: 0;
-}
-.detail .detailProgress > .progress progress {
-    flex: 1 1 auto;
-    width: auto;
 }
 .detail .taskHeading {
     display: flex;
     align-items: baseline;
     gap: 6px;
     margin: 0;
-    padding: 16px 0 10px;
+    padding: 18px 0 12px;
     color: var(--text);
     font-size: 17px;
     font-weight: 600;
@@ -1059,13 +1144,6 @@
     color: var(--muted);
     font-size: 13px;
     line-height: 1.65;
-}
-.detail .progress {
-    font-size: 13px;
-}
-.detail .progress span {
-    min-width: 38px;
-    font-weight: 600;
 }
 .detail em {
     padding: 2px 8px;
