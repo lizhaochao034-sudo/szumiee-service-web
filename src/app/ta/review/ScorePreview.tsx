@@ -58,10 +58,10 @@ export default function ScorePreview({ criteria, canConfirm, busy, onConfirm }: 
     });
     const entered = rows.filter((row) => row.score && !row.invalid).map((row) => row.score);
     const subtotal = rows.some((row) => row.invalid) || !entered.length ? '—' : sumScores(entered);
-    const ready = entered.length === rows.length;
+    const isReadyToSubmit = entered.length === rows.length;
 
     function submit() {
-        if (busy || !canConfirm || !ready || !decision || needsReason) return;
+        if (busy || !canConfirm || !isReadyToSubmit || !decision || needsReason) return;
         if (!confirming) return setConfirming(true);
         setConfirming(false);
         onConfirm({
@@ -147,10 +147,10 @@ export default function ScorePreview({ criteria, canConfirm, busy, onConfirm }: 
                     请在答辩记录中说明不通过的原因。
                 </p>
             )}
-            <fieldset className={styles.decision} disabled={busy || !ready} aria-describedby="decision-hint">
+            <fieldset className={styles.decision} disabled={busy || !isReadyToSubmit} aria-describedby="decision-hint">
                 <legend>{canConfirm ? '评审结论' : '评审结论（试选）'}</legend>
                 <p id="decision-hint">
-                    {ready ? '合计仅供参考。请自主选择，改分后需重新选择。' : '请先填齐各项有效分数。'}
+                    {isReadyToSubmit ? '合计仅供参考。请自主选择，改分后需重新选择。' : '请先填齐各项有效分数。'}
                 </p>
                 <label>
                     <input
@@ -191,7 +191,7 @@ export default function ScorePreview({ criteria, canConfirm, busy, onConfirm }: 
                                 返回修改
                             </button>
                         )}
-                        <button disabled={busy || !ready || !decision || needsReason} onClick={submit}>
+                        <button disabled={busy || !isReadyToSubmit || !decision || needsReason} onClick={submit}>
                             {confirming ? '确认并锁定' : '确认评分'}
                         </button>
                     </div>

@@ -30,10 +30,10 @@ export default function TodoPanel({ accountId }: { accountId?: string }) {
     const [draft, setDraft] = useState<Draft>({ input: '', items: [] });
     const choices = useTaskChoices(accountId);
     const { result, busy, notice, failed, reload, save } = useTodos(accountId, scope, date);
-    const disabled = busy || !!editing;
+    const isDisabled = busy || !!editing;
     const title =
         scope === 'week' ? '本周要做' : scope === 'today' ? '今天要做' : scope === 'date' ? '指定日期安排' : '全部安排';
-    const loading = !result && !failed && !(scope === 'date' && !date);
+    const isLoading = !result && !failed && !(scope === 'date' && !date);
 
     function reschedule(item: TodoItem, value: string) {
         if (!value) {
@@ -45,13 +45,13 @@ export default function TodoPanel({ accountId }: { accountId?: string }) {
     }
 
     return (
-        <section className={styles.panel} aria-label="本人待办" aria-busy={busy || loading}>
+        <section className={styles.panel} aria-label="本人待办" aria-busy={busy || isLoading}>
             <div className={styles.filters} role="group" aria-label="待办筛选">
                 {filters.map(([value, label]) => (
                     <button
                         key={value}
                         aria-pressed={scope === value}
-                        disabled={disabled}
+                        disabled={isDisabled}
                         className={scope === value ? styles.selected : ''}
                         onClick={() => {
                             if (value === 'date' && !date && result) setDate(result.today);
@@ -67,7 +67,7 @@ export default function TodoPanel({ accountId }: { accountId?: string }) {
                         type="date"
                         aria-label="筛选日期"
                         value={date}
-                        disabled={disabled}
+                        disabled={isDisabled}
                         onChange={(event) => setDate(event.target.value)}
                     />
                 )}
@@ -85,7 +85,7 @@ export default function TodoPanel({ accountId }: { accountId?: string }) {
             ) : scope === 'date' && !date ? (
                 <p role="status">请选择筛选日期。</p>
             ) : (
-                loading && <p role="status">正在读取待办…</p>
+                isLoading && <p role="status">正在读取待办…</p>
             )}
             <section className={styles.completion} aria-label="计划完成度">
                 <b>计划完成度</b>
@@ -110,7 +110,7 @@ export default function TodoPanel({ accountId }: { accountId?: string }) {
                     {title}
                     <span>{result ? `${result.total} 项` : '—'}</span>
                     <button
-                        disabled={disabled || !result}
+                        disabled={isDisabled || !result}
                         onClick={() => {
                             setMenu('');
                             setEditing('new');
@@ -145,7 +145,7 @@ export default function TodoPanel({ accountId }: { accountId?: string }) {
                             type="checkbox"
                             checked={item.done}
                             aria-label={item.content}
-                            disabled={disabled || (!!item.task && item.task.locked !== false)}
+                            disabled={isDisabled || (!!item.task && item.task.locked !== false)}
                             onChange={() => void save({ action: 'complete', item })}
                         />
                         <div>
@@ -161,7 +161,7 @@ export default function TodoPanel({ accountId }: { accountId?: string }) {
                             <input
                                 type="date"
                                 value={item.date}
-                                disabled={disabled}
+                                disabled={isDisabled}
                                 onChange={(event) => reschedule(item, event.target.value)}
                             />
                         </label>
@@ -181,7 +181,7 @@ export default function TodoPanel({ accountId }: { accountId?: string }) {
                         <button
                             aria-label="待办菜单"
                             aria-expanded={menu === item.id}
-                            disabled={disabled}
+                            disabled={isDisabled}
                             onClick={() => setMenu(menu === item.id ? '' : item.id)}
                         >
                             ⋯
@@ -190,7 +190,7 @@ export default function TodoPanel({ accountId }: { accountId?: string }) {
                             <>
                                 {!item.task && (
                                     <button
-                                        disabled={disabled}
+                                        disabled={isDisabled}
                                         onClick={() => {
                                             setMenu('');
                                             setEditing(item);
@@ -200,7 +200,7 @@ export default function TodoPanel({ accountId }: { accountId?: string }) {
                                     </button>
                                 )}
                                 <button
-                                    disabled={disabled}
+                                    disabled={isDisabled}
                                     onClick={() => {
                                         setMenu('');
                                         void save({ action: 'delete', item });
@@ -217,7 +217,7 @@ export default function TodoPanel({ accountId }: { accountId?: string }) {
                 <div className={styles.notice}>
                     已删除待办，学习状态未改变 ·{' '}
                     <button
-                        disabled={disabled}
+                        disabled={isDisabled}
                         onClick={() => {
                             if (result.lastDeleted) void save({ action: 'restore', item: result.lastDeleted });
                         }}

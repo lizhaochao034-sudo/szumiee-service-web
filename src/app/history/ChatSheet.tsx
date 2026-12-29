@@ -39,13 +39,13 @@ export default function ChatSheet({ accountId, id, close, expire }: Props) {
     const flow = useRef<HTMLDivElement>(null);
     const input = useRef<HTMLTextAreaElement>(null);
     const activeRequest = useRef<AbortController | null>(null);
-    const ready = !id || !!transcript;
+    const hasConversationContext = !id || !!transcript;
     const conversation = Boolean(id) || messages.length > 0 || Boolean(pending);
     const modelKey = `${accountId}:${modelRevision}`;
     const [modelResult, setModelResult] = useState<{ key: string; state: ModelState }>();
     const modelState: ModelState = modelResult?.key === modelKey ? modelResult.state : { kind: 'loading' };
     const config = modelState.kind === 'ready' ? modelState.config : undefined;
-    const canChat = ready && Boolean(config) && !pending;
+    const canChat = hasConversationContext && Boolean(config) && !pending;
 
     useEffect(() => {
         const previous = document.activeElement;
@@ -135,7 +135,7 @@ export default function ChatSheet({ accountId, id, close, expire }: Props) {
 
     useEffect(() => {
         if (flow.current) flow.current.scrollTop = flow.current.scrollHeight;
-    }, [pending, messages, sendError, ready]);
+    }, [pending, messages, sendError, hasConversationContext]);
 
     useEffect(() => {
         if (canChat) input.current?.focus();
@@ -290,7 +290,7 @@ export default function ChatSheet({ accountId, id, close, expire }: Props) {
                         </>
                     )}
                 </p>
-                {!ready ? (
+                {!hasConversationContext ? (
                     error ? (
                         <p role="alert">
                             {error}

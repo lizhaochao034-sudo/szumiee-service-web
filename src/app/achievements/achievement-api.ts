@@ -85,7 +85,7 @@ export async function readAchievementCatalog(signal?: AbortSignal): Promise<Achi
         if (response.status === 404) return { state: 'not-connected' };
         if (!response.ok) return { state: 'unavailable' };
         const data = (await response.json()) as AchievementCatalog;
-        const valid =
+        const isCatalogValid =
             typeof data?.accountId === 'string' &&
             typeof data.available === 'boolean' &&
             Array.isArray(data.items) &&
@@ -111,7 +111,7 @@ export async function readAchievementCatalog(signal?: AbortSignal): Promise<Achi
                             Number.isFinite(item.progress.required)))
             );
         if (
-            !valid ||
+            !isCatalogValid ||
             data.earned > data.total ||
             data.total !== data.items.length ||
             data.earned !== data.items.filter((item) => item.status === 'earned').length

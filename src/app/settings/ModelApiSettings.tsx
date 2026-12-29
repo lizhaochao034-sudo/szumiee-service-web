@@ -68,7 +68,7 @@ export default function ModelApiSettings({ accountId }: { accountId?: string }) 
         (provider !== 'openai_compatible' || form.baseUrl.trim() === (config.baseUrl ?? '').trim())
     );
     const canReuseKey = Boolean(config?.configured && config.apiKeyConfigured && sameDestination);
-    const ready = Boolean(
+    const isConfigReady = Boolean(
         config &&
         provider &&
         form.model.trim() &&
@@ -111,7 +111,7 @@ export default function ModelApiSettings({ accountId }: { accountId?: string }) 
     }
 
     async function testConnection() {
-        if (!config || busy || !form || !form.provider || !ready) return;
+        if (!config || busy || !form || !form.provider || !isConfigReady) return;
         setBusy('test');
         setFeedback(null);
         try {
@@ -135,7 +135,7 @@ export default function ModelApiSettings({ accountId }: { accountId?: string }) 
     }
 
     async function saveConfig() {
-        if (!config || busy || !form || !form.provider || !ready) return;
+        if (!config || busy || !form || !form.provider || !isConfigReady) return;
         setBusy('save');
         setFeedback(null);
         try {
@@ -252,13 +252,13 @@ export default function ModelApiSettings({ accountId }: { accountId?: string }) 
             </label>
 
             <div className={styles.modelActions}>
-                <button type="button" disabled={!ready || Boolean(busy)} onClick={() => void testConnection()}>
+                <button type="button" disabled={!isConfigReady || Boolean(busy)} onClick={() => void testConnection()}>
                     {busy === 'test' ? '测试中…' : '测试连接'}
                 </button>
                 <button
                     type="button"
                     className={styles.modelSave}
-                    disabled={!ready || Boolean(busy)}
+                    disabled={!isConfigReady || Boolean(busy)}
                     onClick={() => void saveConfig()}
                 >
                     {busy === 'save' ? '保存中…' : '保存配置'}

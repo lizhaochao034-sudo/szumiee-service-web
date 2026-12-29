@@ -287,7 +287,7 @@ export default function LevelPanel({ eligibility, applications, certificates, pr
     const done = current.courses.filter((course) => course.completed === true).length;
     const records = applications?.items.filter((item) => item.level === selected) ?? [];
     const existing = applicationStatus(applications, current);
-    const pending = existing === 'pendingMinister' || existing === 'pendingAdmin';
+    const isPendingApproval = existing === 'pendingMinister' || existing === 'pendingAdmin';
     const buttonLabel = existing ? statusLabels[existing] : '提交工程师等级认定申请';
     const applicant = eligibility.accountId;
 
@@ -382,7 +382,7 @@ export default function LevelPanel({ eligibility, applications, certificates, pr
                             )}
                             <button
                                 className={styles.apply}
-                                data-pending={pending}
+                                data-pending={isPendingApproval}
                                 disabled={
                                     sending ||
                                     !applications?.available ||

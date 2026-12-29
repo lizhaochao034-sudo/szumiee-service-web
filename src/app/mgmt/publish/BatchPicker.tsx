@@ -74,7 +74,7 @@ export default function BatchPicker({
     }
     function openMenu(focus?: 'first' | 'last' | 'selected') {
         if (disabled) return;
-        const enabled = (index: number) =>
+        const isEnabled = (index: number) =>
             !(entries[index] as BatchChoice | undefined)?.unavailable &&
             !(deleting && index + 1 === entries.findIndex((entry) => 'value' in entry && entry.value === deleting));
         let at =
@@ -84,7 +84,7 @@ export default function BatchPicker({
                   ? entries.findIndex((entry) => 'value' in entry && entry.value === value)
                   : 0;
         if (at < 0) at = 0;
-        while (at < choices.length + 2 && !enabled(at)) at++;
+        while (at < choices.length + 2 && !isEnabled(at)) at++;
         if (at === choices.length + 2) at = 0;
         focusMenu(at, focus ?? 'first');
     }

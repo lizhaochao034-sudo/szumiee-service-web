@@ -62,10 +62,10 @@ export default function NotificationSettings({ accountId }: { accountId?: string
         <section aria-label="通知" aria-busy={data === undefined || saving}>
             <h2>通知</h2>
             {channels.map(([key, label]) => {
-                const pending = !data;
+                const isPendingData = !data;
                 const lockedByMaster = Boolean(data && key !== 'master' && !data.master);
-                const disabled = pending || saving || lockedByMaster;
-                const enabled = data ? !lockedByMaster && data[key] : false;
+                const isDisabled = isPendingData || saving || lockedByMaster;
+                const isEnabled = data ? !lockedByMaster && data[key] : false;
 
                 return (
                     <div key={key} className={styles.row} data-muted={lockedByMaster}>
@@ -74,12 +74,18 @@ export default function NotificationSettings({ accountId }: { accountId?: string
                             type="button"
                             role="switch"
                             aria-label={label}
-                            aria-checked={enabled}
-                            disabled={disabled}
-                            data-pending={pending}
+                            aria-checked={isEnabled}
+                            disabled={isDisabled}
+                            data-pending={isPendingData}
                             onClick={() => void change(key)}
                         >
-                            {pending ? '待连接' : lockedByMaster ? '总推送已关闭' : data[key] ? '已开启' : '已关闭'}
+                            {isPendingData
+                                ? '待连接'
+                                : lockedByMaster
+                                  ? '总推送已关闭'
+                                  : data[key]
+                                    ? '已开启'
+                                    : '已关闭'}
                         </button>
                     </div>
                 );
