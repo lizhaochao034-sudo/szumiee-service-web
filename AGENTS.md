@@ -1,5 +1,13 @@
 # 服务平台前端编码规范
 
+## 代码排版与命名
+
+- 团队规范 `js-python-code-style` v1.2.0 适用于自维护代码。只整理本次改动范围，排除自动生成的 SDK、依赖和构建产物。
+- 新写 JS/TS 用 4 空格缩进，每行不超过 120 字符，语句以分号结束，普通字符串用单引号。按处理步骤空行，文件末尾换行。
+- 业务函数用动词加对象的小驼峰，布尔值用 `is`、`has` 等前缀，模块固定常量用大写下划线。组件和 Hook 保留 React 命名。
+- 业务记录字段用 `record['userId']` 读取。框架约定、方法调用、CSS Modules、React ref 和构建期环境变量沿用已有写法。
+- 文件头用一句中文说明职责，保留框架指令。实现说明逐行用 `//`，公开函数用下方 JSDoc 约定。
+
 ## Google 风格中文注释
 
 本规范适用于本仓库新增和修改的 TypeScript、React 和样式代码，也适用于由 AI 辅助编写的代码。
@@ -22,7 +30,7 @@
  * @returns 供登录提交处理使用的字段对象。
  */
 function buildLoginPayload(values: { account: string; password: string }) {
-  return { account: values.account.trim(), password: values.password }
+    return { account: values['account'].trim(), password: values['password'] };
 }
 ```
 

@@ -143,6 +143,8 @@
 }
 .hero > span { position: absolute; top: 18px; left: 24px; font-size: 12px; font-weight: 700; opacity: .8; letter-spacing: .08em; }
 .hero h2 { font-size: 25px; line-height: 1.25; text-align: center; letter-spacing: -.02em; }
+.heroStep { display: block; }
+.heroStep + .heroStep { margin-top: 4px; }
 .hero a {
     position: absolute;
     right: 24px;

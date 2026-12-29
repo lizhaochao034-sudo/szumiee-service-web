@@ -76,6 +76,18 @@
 .error { margin: 5px 0 0; color: #b22121; font-size: 12px; }
 .formError { min-height: 18px; margin: 0 0 8px; }
 .formError:empty { margin: 0 0 8px; }
+.rememberDevice {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 2px 0 12px;
+  color: #5c5a6b;
+  font-size: 12px;
+  line-height: 1.5;
+  cursor: pointer;
+}
+.rememberDevice input { width: 15px; height: 15px; margin: 1px 0 0; accent-color: #735fe2; }
+.rememberNote { display: block; margin: 3px 0 0; color: #7c7a8c; font-size: 11px; line-height: 1.5; }
 .submit {
   width: 100%;
   min-height: 36px;
@@ -90,7 +102,7 @@
 }
 .submit:hover:not(:disabled) { background: #604bc8; }
 .submit:disabled { opacity: .75; cursor: wait; }
-.toggle:focus-visible, .submit:focus-visible, .field input:focus-visible {
+.toggle:focus-visible, .submit:focus-visible, .field input:focus-visible, .rememberDevice input:focus-visible {
   outline: 2px solid #735fe2;
   outline-offset: 2px;
 }

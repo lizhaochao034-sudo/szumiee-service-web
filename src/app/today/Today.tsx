@@ -55,6 +55,27 @@ function grantedLevels(applications?: MyApplications) {
     }).join('、');
 }
 
+type ProgressChapter = Progress['levels'][number]['courses'][number]['chapters'][number] & { no?: string | null };
+
+/** 优先用数据库章节名中已带有的编号；没有编号时按管理后台顺序补成「第 N 章」。 */
+function getChapterLabel(chapter: ProgressChapter, index: number) {
+    const name = chapter.name.trim();
+
+    if (/^第\s*[0-9零一二三四五六七八九十百]+\s*章/.test(name)) return name;
+    const no = chapter.no?.replace(/^0+(?=\d)/, '').replace(/^第?\s*|\s*章$/g, '').trim();
+    return `第 ${no || index + 1} 章 ${name}`;
+}
+
+/** 当前要推进的是首个尚未全部完成的章节；全部完成后停在末章供复习。 */
+function getCurrentChapter(course: Progress['levels'][number]['courses'][number]) {
+    const chapters = course.chapters as ProgressChapter[];
+    const index = chapters.findIndex((chapter) => !chapter.completed);
+
+    if (index >= 0) return { chapter: chapters[index], index };
+    if (!chapters.length) return undefined;
+    return { chapter: chapters[chapters.length - 1], index: chapters.length - 1 };
+}
+
 /** 展示今日前四项和全天未完成数，勾选学习任务后同时刷新首页进度。 */
 function HomeTodos({ accountId, refreshProgress }: { accountId: string; refreshProgress: () => void }) {
     const { result, failed, busy, notice, reload, save } = useTodos(accountId, 'today', '', refreshProgress);
@@ -511,12 +532,25 @@ type DashboardProps = {
 function Dashboard({ accountId, loading, progress, granted, retry, show }: DashboardProps) {
     const levels = progress?.levels.filter((level) => !level.locked && level.courses.length) ?? [];
     const courses = levels.flatMap((level) => level.courses);
-    const caption = loading ? '正在读取课程…' : !progress ? '暂时无法读取学习进度' : !courses.length ? '暂未分配课程'
-        : courses.length === 1 ? courses[0].name : '选择要学习的课程';
+    const steps = courses.flatMap((course) => {
+        const current = getCurrentChapter(course);
+        return current ? [{ course, ...current }] : [];
+    });
+    const caption = loading ? '正在读取课程…' : !progress ? '暂时无法读取学习进度' : !courses.length ? '暂未分配课程' : '';
+    const headline = caption || '查看我的学习进度';
 
     return <>
         <section className={styles.hero}>
-            <span>下一步</span><h2>{caption}</h2>
+            <span>下一步</span>
+            <h2>
+                {steps.length
+                    ? steps.map(({ course, chapter, index }) => (
+                        <span key={course.id} className={styles.heroStep}>
+                            {course.name} · {getChapterLabel(chapter, index)}
+                        </span>
+                    ))
+                    : headline}
+            </h2>
             <Link href="/learning" aria-label="更新我的进度">更新我的进度 →</Link>
         </section>
         <section className={styles.progress}>
@@ -526,8 +560,17 @@ function Dashboard({ accountId, loading, progress, granted, retry, show }: Dashb
                     <div><strong>{level.name}进度</strong><b>{level.progressPercent}<small>%</small></b></div>
                     <progress aria-label={`${level.name}进度`} max={100} value={level.progressPercent} />
                     <div><span>{courses.length === 1 ? '当前学习：' : '阶段课程：'}
-                        {level.courses.map((course) => <Link key={course.id}
-                            href={{ pathname: '/learning', query: { courseId: course.id } }}>{course.name}</Link>)}
+                        {level.courses.map((course) => {
+                            const current = getCurrentChapter(course);
+                            const chapterLabel = current ? ` · ${getChapterLabel(current.chapter, current.index)}` : '';
+                            const target = {
+                                pathname: '/learning',
+                                query: { courseId: course.id, ...(current ? { chapter: current.chapter.id } : {}) },
+                            };
+
+                            return <Link key={course.id} href={target}>
+                                {course.name}{chapterLabel}</Link>;
+                        })}
                     </span></div>
                 </div>)}
             {granted && <p className={styles.granted}>已认定工程师等级：{granted}</p>}
