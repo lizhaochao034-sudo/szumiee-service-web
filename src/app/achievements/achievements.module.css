@@ -1,4 +1,9 @@
-.page { display: grid; gap: 14px; min-width: 0; }
+/* 定义成就页收藏墙、徽章卡片和项目区域样式。 */
+.page {
+    display: grid;
+    gap: 14px;
+    min-width: 0;
+}
 
 .hero {
     position: relative;
@@ -34,29 +39,56 @@
     height: 230px;
     border: 1px solid var(--edge);
     border-radius: 50%;
-    opacity: .7;
+    opacity: 0.7;
 }
-.heroOrbit::before, .heroOrbit::after {
+.heroOrbit::before,
+.heroOrbit::after {
     content: '';
     position: absolute;
     inset: 24px;
     border: 1px dashed var(--edge);
     border-radius: 50%;
 }
-.heroOrbit::after { inset: 56px; }
-.heroBody { min-width: 0; }
+.heroOrbit::after {
+    inset: 56px;
+}
+.heroBody {
+    min-width: 0;
+}
 .heroEyebrow {
     display: block;
     color: var(--muted);
     font-size: 11px;
     font-weight: 600;
-    letter-spacing: .08em;
+    letter-spacing: 0.08em;
 }
-.heroCount { display: flex; align-items: baseline; gap: 9px; margin-top: 2px; color: var(--text); }
-.heroCount strong { font-size: 52px; font-weight: 750; line-height: 1.08; letter-spacing: -.03em; }
-.heroCount > span { color: var(--muted); font-size: 13px; font-weight: 600; }
-.heroLead { margin: 5px 0 0; color: var(--muted); font-size: 13px; line-height: 1.7; }
-.heroLead.error { color: var(--text); }
+.heroCount {
+    display: flex;
+    align-items: baseline;
+    gap: 9px;
+    margin-top: 2px;
+    color: var(--text);
+}
+.heroCount strong {
+    font-size: 52px;
+    font-weight: 750;
+    line-height: 1.08;
+    letter-spacing: -0.03em;
+}
+.heroCount > span {
+    color: var(--muted);
+    font-size: 13px;
+    font-weight: 600;
+}
+.heroLead {
+    margin: 5px 0 0;
+    color: var(--muted);
+    font-size: 13px;
+    line-height: 1.7;
+}
+.heroLead.error {
+    color: var(--text);
+}
 
 .medal {
     position: relative;
@@ -67,14 +99,30 @@
     background: radial-gradient(circle at 32% 26%, #fff8d8 0%, #ffd978 28%, #e6a522 65%, #aa6910 100%);
     border: 2px solid rgb(255 255 255 / 70%);
     border-radius: 50%;
-    box-shadow: 0 8px 18px rgb(169 106 15 / 25%), inset 0 1px 0 rgb(255 255 255 / 78%);
+    box-shadow:
+        0 8px 18px rgb(169 106 15 / 25%),
+        inset 0 1px 0 rgb(255 255 255 / 78%);
     font-weight: 700;
     line-height: 1;
     text-shadow: 0 1px 2px rgb(122 71 0 / 28%);
 }
-.medal::before { content: ''; position: absolute; inset: 4px; border: 1px solid rgb(255 250 226 / 55%); border-radius: 50%; }
-.medal[data-size='hero'] { width: 112px; height: 112px; font-size: 54px; }
-.medal[data-size='card'] { width: 50px; height: 50px; font-size: 24px; }
+.medal::before {
+    content: '';
+    position: absolute;
+    inset: 4px;
+    border: 1px solid rgb(255 250 226 / 55%);
+    border-radius: 50%;
+}
+.medal[data-size='hero'] {
+    width: 112px;
+    height: 112px;
+    font-size: 54px;
+}
+.medal[data-size='card'] {
+    width: 50px;
+    height: 50px;
+    font-size: 24px;
+}
 .medal[data-muted='true'] {
     color: var(--muted);
     background: linear-gradient(145deg, var(--bg), var(--line));
@@ -82,9 +130,16 @@
     box-shadow: none;
     text-shadow: none;
 }
-.medal[data-muted='true']::before { border-color: var(--line); }
+.medal[data-muted='true']::before {
+    border-color: var(--line);
+}
 
-.columns { display: grid; grid-template-columns: minmax(0, 1.65fr) minmax(260px, 1fr); gap: 14px; align-items: stretch; }
+.columns {
+    display: grid;
+    grid-template-columns: minmax(0, 1.65fr) minmax(260px, 1fr);
+    gap: 14px;
+    align-items: stretch;
+}
 .panel {
     min-width: 0;
     padding: 18px 20px 20px;
@@ -92,9 +147,24 @@
     border-radius: 14px;
     background: var(--surface);
 }
-.panelHead { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 12px; }
-.panelHead h2 { margin: 2px 0 0; color: var(--text); font-size: 14px; font-weight: 700; }
-.panelCount { color: var(--muted); font-size: 12px; white-space: nowrap; }
+.panelHead {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px 12px;
+}
+.panelHead h2 {
+    margin: 2px 0 0;
+    color: var(--text);
+    font-size: 14px;
+    font-weight: 700;
+}
+.panelCount {
+    color: var(--muted);
+    font-size: 12px;
+    white-space: nowrap;
+}
 .placeholder {
     display: grid;
     min-height: 86px;
@@ -124,13 +194,41 @@
     border: 1px solid var(--line);
     border-radius: 12px;
     background: linear-gradient(145deg, var(--surface), var(--tint));
-    transition: transform .16s ease, box-shadow .16s ease;
+    transition:
+        transform 0.16s ease,
+        box-shadow 0.16s ease;
 }
-.badgeCard:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgb(81 66 163 / 11%); }
-.badgeBody { min-width: 0; flex: 1; }
-.badgeBody h3 { margin: 1px 0 0; color: var(--text); font-size: 13px; font-weight: 700; line-height: 1.5; overflow-wrap: anywhere; }
-.badgeBody p { margin: 4px 0 0; color: var(--muted); font-size: 12px; line-height: 1.65; overflow-wrap: anywhere; }
-.badgeDate, .projectDate { display: block; margin-top: 6px; color: var(--muted); font-size: 11px; line-height: 1.5; }
+.badgeCard:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgb(81 66 163 / 11%);
+}
+.badgeBody {
+    min-width: 0;
+    flex: 1;
+}
+.badgeBody h3 {
+    margin: 1px 0 0;
+    color: var(--text);
+    font-size: 13px;
+    font-weight: 700;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+}
+.badgeBody p {
+    margin: 4px 0 0;
+    color: var(--muted);
+    font-size: 12px;
+    line-height: 1.65;
+    overflow-wrap: anywhere;
+}
+.badgeDate,
+.projectDate {
+    display: block;
+    margin-top: 6px;
+    color: var(--muted);
+    font-size: 11px;
+    line-height: 1.5;
+}
 .badgeCount {
     flex: 0 0 auto;
     margin-left: auto;
@@ -143,7 +241,8 @@
     font-weight: 700;
     white-space: nowrap;
 }
-.badgeEmpty, .projectEmpty {
+.badgeEmpty,
+.projectEmpty {
     display: grid;
     align-content: center;
     justify-items: center;
@@ -156,7 +255,8 @@
     background: linear-gradient(180deg, var(--bg), var(--surface));
     text-align: center;
 }
-.emptyBadge, .emptyProject {
+.emptyBadge,
+.emptyProject {
     display: grid;
     place-items: center;
     width: 48px;
@@ -169,10 +269,25 @@
     font-size: 25px;
     line-height: 1;
 }
-.emptyProject { border-radius: 12px; transform: rotate(12deg); }
-.badgeEmpty p, .projectEmpty p { margin: 0; color: var(--text); font-size: 13px; font-weight: 600; }
+.emptyProject {
+    border-radius: 12px;
+    transform: rotate(12deg);
+}
+.badgeEmpty p,
+.projectEmpty p {
+    margin: 0;
+    color: var(--text);
+    font-size: 13px;
+    font-weight: 600;
+}
 
-.projectList { display: grid; gap: 10px; margin: 14px 0 0; padding: 0; list-style: none; }
+.projectList {
+    display: grid;
+    gap: 10px;
+    margin: 14px 0 0;
+    padding: 0;
+    list-style: none;
+}
 .projectCard {
     display: flex;
     align-items: flex-start;
@@ -184,10 +299,32 @@
     border-radius: 12px;
     background: var(--bg);
 }
-.projectInfo { min-width: 0; }
-.projectInfo strong { display: block; color: var(--text); font-size: 13px; line-height: 1.55; overflow-wrap: anywhere; }
-.projectRole { display: inline-block; margin-top: 4px; padding: 1px 7px; border: 1px solid var(--line); border-radius: 999px; color: var(--muted); font-size: 11px; }
-.projectSummary { margin: 5px 0 0; color: var(--muted); font-size: 12px; line-height: 1.65; overflow-wrap: anywhere; }
+.projectInfo {
+    min-width: 0;
+}
+.projectInfo strong {
+    display: block;
+    color: var(--text);
+    font-size: 13px;
+    line-height: 1.55;
+    overflow-wrap: anywhere;
+}
+.projectRole {
+    display: inline-block;
+    margin-top: 4px;
+    padding: 1px 7px;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    color: var(--muted);
+    font-size: 11px;
+}
+.projectSummary {
+    margin: 5px 0 0;
+    color: var(--muted);
+    font-size: 12px;
+    line-height: 1.65;
+    overflow-wrap: anywhere;
+}
 .projectStatus {
     flex: 0 0 auto;
     padding: 3px 9px;
@@ -199,20 +336,47 @@
     font-weight: 600;
     white-space: nowrap;
 }
-.projectStatus[data-status='active'] { border-color: var(--edge); color: var(--accent); background: var(--tint); }
+.projectStatus[data-status='active'] {
+    border-color: var(--edge);
+    color: var(--accent);
+    background: var(--tint);
+}
 
 @media (max-width: 880px) {
-    .columns { grid-template-columns: minmax(0, 1fr); }
+    .columns {
+        grid-template-columns: minmax(0, 1fr);
+    }
 }
 @media (max-width: 560px) {
-    .hero { gap: 16px; min-height: 0; padding: 20px 18px; border-radius: 14px; }
-    .medal[data-size='hero'] { width: 76px; height: 76px; font-size: 36px; }
-    .heroCount strong { font-size: 42px; }
-    .heroOrbit { right: -80px; }
-    .panel { padding: 16px; }
-    .badgeGrid { grid-template-columns: minmax(0, 1fr); }
+    .hero {
+        gap: 16px;
+        min-height: 0;
+        padding: 20px 18px;
+        border-radius: 14px;
+    }
+    .medal[data-size='hero'] {
+        width: 76px;
+        height: 76px;
+        font-size: 36px;
+    }
+    .heroCount strong {
+        font-size: 42px;
+    }
+    .heroOrbit {
+        right: -80px;
+    }
+    .panel {
+        padding: 16px;
+    }
+    .badgeGrid {
+        grid-template-columns: minmax(0, 1fr);
+    }
 }
 @media (prefers-reduced-motion: reduce) {
-    .badgeCard { transition: none; }
-    .badgeCard:hover { transform: none; }
+    .badgeCard {
+        transition: none;
+    }
+    .badgeCard:hover {
+        transform: none;
+    }
 }

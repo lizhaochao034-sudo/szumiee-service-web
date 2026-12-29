@@ -5,8 +5,8 @@
  * @returns 已知身份的入口路径。无法识别身份时返回 null。
  */
 export function getRoleDestination(result: unknown): string | null {
-  if (typeof result !== 'object' || result === null || !('role' in result)) return null
-  const { role } = result
-  if (role === 'student' || role === 'ta' || role === 'mgmt' || role === 'department_head') return '/today'
-  return null
+    if (typeof result !== 'object' || result === null || !('role' in result)) return null;
+    const { role } = result;
+    if (role === 'student' || role === 'ta' || role === 'mgmt' || role === 'department_head') return '/today';
+    return null;
 }

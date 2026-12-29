@@ -27,15 +27,26 @@ const shot = (page, label) => page.screenshot({ path: join(screenshotDir, `${lab
 
 /** 记录双视口的结构、盒尺寸与计算样式，供与原型独立对照。 */
 async function measure(page, selectors) {
-    return page.evaluate((queries) => Object.fromEntries(Object.entries(queries).map(([key, selector]) => {
-        const element = document.querySelector(selector);
-        if (!element) return [key, null];
-        const { x, y, width, height } = element.getBoundingClientRect();
-        const box = Object.fromEntries(Object.entries({ x, y, width, height })
-            .map(([name, value]) => [name, Math.round(value * 100) / 100]));
-        const { color, fontSize, backgroundColor, borderColor, gridTemplateColumns } = getComputedStyle(element);
-        return [key, { ...box, color, fontSize, backgroundColor, borderColor, gridTemplateColumns }];
-    })), selectors);
+    return page.evaluate(
+        (queries) =>
+            Object.fromEntries(
+                Object.entries(queries).map(([key, selector]) => {
+                    const element = document.querySelector(selector);
+                    if (!element) return [key, null];
+                    const { x, y, width, height } = element.getBoundingClientRect();
+                    const box = Object.fromEntries(
+                        Object.entries({ x, y, width, height }).map(([name, value]) => [
+                            name,
+                            Math.round(value * 100) / 100,
+                        ])
+                    );
+                    const { color, fontSize, backgroundColor, borderColor, gridTemplateColumns } =
+                        getComputedStyle(element);
+                    return [key, { ...box, color, fontSize, backgroundColor, borderColor, gridTemplateColumns }];
+                })
+            ),
+        selectors
+    );
 }
 
 /** 在名单已经回读后保存几何、表头与双视口截图，保持原样本权限断言。 */
@@ -44,8 +55,12 @@ async function captureRoster(page, scope) {
     const table = tutor ? 'table[aria-label="我负责的学员"]' : 'table[aria-label="阶段课程矩阵"]';
     const label = tutor ? '助教名单' : '管理名单';
     const sizes = { desktop: { width: 1440, height: 900 }, narrow: { width: 393, height: 851 } };
-    const selectors = { main: 'main', heading: tutor ? 'main h1' : '#management-students-title',
-        table, headerCell: `${table} th` };
+    const selectors = {
+        main: 'main',
+        heading: tutor ? 'main h1' : '#management-students-title',
+        table,
+        headerCell: `${table} th`,
+    };
     const headers = await page.locator(`${table} thead th`).allTextContents();
     if (tutor) assert.deepEqual(headers, ['姓名', '目前阶段', '在学课程', '当前章节', '最后更新时间', '状态']);
     else assert.equal(headers[0], '姓名');
@@ -61,10 +76,14 @@ async function captureRoster(page, scope) {
     }
     await shot(page, label);
     await page.setViewportSize(sizes.narrow);
-    assert.ok(await page.locator('main').evaluate(node => node.scrollWidth <= node.clientWidth));
+    assert.ok(await page.locator('main').evaluate((node) => node.scrollWidth <= node.clientWidth));
     const narrow = await measure(page, selectors);
     await shot(page, `${label}-窄屏`);
-    writeFileSync(join(screenshotDir, `${label}几何.json`), JSON.stringify({ headers, desktop, narrow }, null, 2), 'utf8');
+    writeFileSync(
+        join(screenshotDir, `${label}几何.json`),
+        JSON.stringify({ headers, desktop, narrow }, null, 2),
+        'utf8'
+    );
     await page.setViewportSize(sizes.desktop);
 }
 
@@ -84,9 +103,16 @@ async function login(page, actor) {
     const response = await clickForResponse(page, button(page, '登录'), 'POST', '/api/auth/login');
     const requestBody = response.request().postData();
     let requestFields = '非 JSON';
-    try { requestFields = Object.keys(JSON.parse(requestBody ?? '')).sort().join(','); } catch {}
-    assert.equal(response.status(), 200,
-        `登录请求字段=${requestFields}，HTTP ${response.status()}：${await response.text()}`);
+    try {
+        requestFields = Object.keys(JSON.parse(requestBody ?? ''))
+            .sort()
+            .join(',');
+    } catch {}
+    assert.equal(
+        response.status(),
+        200,
+        `登录请求字段=${requestFields}，HTTP ${response.status()}：${await response.text()}`
+    );
     assert.equal((await response.json()).id, actor);
 }
 
@@ -95,8 +121,10 @@ async function checkRosterResponse(response, sample, menu) {
     if (response.status() === 200) {
         const { items } = await response.json();
         const expected = sample.expected[menu.members].map((id) => ({ id, name: sample.names[id] }));
-        assert.deepEqual([...items].sort((a, b) => a.id.localeCompare(b.id)),
-            expected.sort((a, b) => a.id.localeCompare(b.id)));
+        assert.deepEqual(
+            [...items].sort((a, b) => a.id.localeCompare(b.id)),
+            expected.sort((a, b) => a.id.localeCompare(b.id))
+        );
     }
 }
 
@@ -105,14 +133,14 @@ async function openRoster(page, sample, menu) {
     const path = tutor ? '/ta/students' : '/mgmt/students';
     const endpoint = `/api/v1${path}${tutor ? '' : '/matrix'}`;
     const [response] = await Promise.all([
-        page.waitForResponse(reply => reply.url().split('?')[0] === root + endpoint),
+        page.waitForResponse((reply) => reply.url().split('?')[0] === root + endpoint),
         link(page, menu.title).click(),
     ]);
     await page.waitForURL(root + path);
     assert.equal(response.status(), 200);
     const data = await response.json();
     const members = sample.expected[menu.members];
-    const ids = tutor ? data.items.map(item => item.id) : data.students.map(item => item.studentId);
+    const ids = tutor ? data.items.map((item) => item.id) : data.students.map((item) => item.studentId);
     assert.deepEqual(ids.sort(), [...members].sort());
     await page.getByRole('heading', { name: menu.title, exact: true }).waitFor();
     assert.equal(await link(page, menu.title).getAttribute('aria-current'), 'page');
@@ -129,10 +157,19 @@ async function openRoster(page, sample, menu) {
 async function checkNavigation(page, groups) {
     const entries = await page.locator('#sidebar nav > :is(a, button, h2)').allTextContents();
     assert.deepEqual(entries, [
-        '首页', '消息', '论坛', '待办', '我的', '我的规划', '学习进度', '我的等级', '我的成就',
+        '首页',
+        '消息',
+        '论坛',
+        '待办',
+        '我的',
+        '我的规划',
+        '学习进度',
+        '我的等级',
+        '我的成就',
         ...(groups.includes('助教') ? ['助教', '需要关注', '我负责的学员', '大作业审核', '大作业汇报'] : []),
         ...(groups.includes('管理') ? ['管理', '学生情况', '汇报发布', '等级认定'] : []),
-        '新建对话', '历史聊天记录',
+        '新建对话',
+        '历史聊天记录',
     ]);
 }
 
@@ -167,10 +204,13 @@ async function checkHome(page, sample) {
         }
         await checkRosterResponse(await page.request.get(root + rosterPath(menu.scope)), sample, menu);
     }
-    const groups = await page.locator('[data-scope="ta"], [data-scope="department_head"]').evaluateAll(
-        (titles) => titles.map((title) => title.dataset.scope),
+    const groups = await page
+        .locator('[data-scope="ta"], [data-scope="department_head"]')
+        .evaluateAll((titles) => titles.map((title) => title.dataset.scope));
+    assert.deepEqual(
+        groups,
+        menus.filter((menu) => expected.groups.includes(menu.group)).map((menu) => menu.scope)
     );
-    assert.deepEqual(groups, menus.filter((menu) => expected.groups.includes(menu.group)).map((menu) => menu.scope));
 }
 
 const pageErrors = [];
@@ -195,11 +235,12 @@ try {
         } else if (sample.case !== 'after-ta') {
             await page?.context().close();
             const context = await browser.newContext({
-                viewport: { width: 1440, height: 900 }, serviceWorkers: 'block',
+                viewport: { width: 1440, height: 900 },
+                serviceWorkers: 'block',
             });
-            await context.route('**/*', (route) => (
+            await context.route('**/*', (route) =>
                 new URL(route.request().url()).origin === origin.origin ? route.continue() : route.abort()
-            ));
+            );
             page = await context.newPage();
             page.on('pageerror', (error) => pageErrors.push(error.message));
             page.setDefaultTimeout(8000);
@@ -221,8 +262,8 @@ try {
                 const [course] = courses;
                 assert.equal(course.name, 'C 语言程序设计');
                 assert.equal(course.chapters.length, sample.visual ? 14 : 3);
-                if (sample.visual) expectedProgress = String(levels.find(level => level.courses.includes(course))
-                    .progressPercent);
+                if (sample.visual)
+                    expectedProgress = String(levels.find((level) => level.courses.includes(course)).progressPercent);
                 assert.ok(course.progressPercent > 0 && course.progressPercent < 100);
                 assert.ok(course.chapters[0].completedRequiredTasks > 0);
                 assert.equal(course.chapters[1].completedRequiredTasks, 0);
@@ -230,14 +271,20 @@ try {
                 await page.getByText(course.name, { exact: true }).first().waitFor();
             } else {
                 assert.deepEqual(courses, []);
-                await page.getByText(/暂未分配课程|暂无课程|暂无.*学习|暂无.*选课/).first().waitFor();
+                await page
+                    .getByText(/暂未分配课程|暂无课程|暂无.*学习|暂无.*选课/)
+                    .first()
+                    .waitFor();
             }
         }
         await shot(page, sample.case);
         if (sample.case === 'student') {
             const bar = page.getByRole('progressbar', { name: '初阶进度' });
             assert.equal(await bar.getAttribute('value'), expectedProgress);
-            const hero = await heading(page, '首页').locator('..').locator('xpath=following-sibling::section[1]').boundingBox();
+            const hero = await heading(page, '首页')
+                .locator('..')
+                .locator('xpath=following-sibling::section[1]')
+                .boundingBox();
             assert.ok(Math.abs(hero.y - 112) < 2 && Math.abs(hero.height - 132) < 2);
             const homeSelectors = { main: 'main', heading: 'main h1', hero: 'main [class*="hero"]' };
             if (sample.visual) captures.homeDesktop = await measure(page, homeSelectors);
@@ -272,8 +319,13 @@ try {
                 await page.locator('main [data-dark="false"]').waitFor();
                 await shot(page, '学习进度-桌面');
                 const grid = 'main [aria-label="本人学习进度"] [class*="columns"]';
-                const learningSelectors = { main: 'main', heading: 'main h1', columns: grid,
-                    courseHeader: `${grid} > section:last-child > h2`, firstChapter: `${grid} [class*="row"]` };
+                const learningSelectors = {
+                    main: 'main',
+                    heading: 'main h1',
+                    columns: grid,
+                    courseHeader: `${grid} > section:last-child > h2`,
+                    firstChapter: `${grid} [class*="row"]`,
+                };
                 const layout = await measure(page, learningSelectors);
                 writeFileSync(join(screenshotDir, '学习页几何.json'), JSON.stringify(layout, null, 2), 'utf8');
                 assert.equal(layout.heading.height, 25);

@@ -8,8 +8,12 @@ import type { useTodos } from './useTodos';
 import styles from './todos.module.css';
 
 type EditorProps = {
-    choices?: Choice[] | null; initialDate: string; edit?: TodoItem; busy: boolean;
-    save: ReturnType<typeof useTodos>['save']; cancel: () => void;
+    choices?: Choice[] | null;
+    initialDate: string;
+    edit?: TodoItem;
+    busy: boolean;
+    save: ReturnType<typeof useTodos>['save'];
+    cancel: () => void;
 };
 
 /** 在提交前明确选择普通事项或具体任务，任务名称和完成位不由表单填写。 */
@@ -26,25 +30,60 @@ export default function TodoEditor({ choices, initialDate, edit, busy, save, can
             setError('请填写日期和普通待办名称，或选择具体任务。');
             return;
         }
-        await save(edit ? { action: 'edit', item: edit, date, content: content.trim() }
-            : { action: 'create', date, requestKey, task, content: task ? undefined : content.trim() });
+        await save(
+            edit
+                ? { action: 'edit', item: edit, date, content: content.trim() }
+                : { action: 'create', date, requestKey, task, content: task ? undefined : content.trim() }
+        );
         cancel();
     }
 
-    return <form aria-label={edit ? '编辑待办' : '手动添加'} className={styles.editor}
-        onSubmit={event => { event.preventDefault(); void confirm(); }}>
-        {!edit && <select aria-label="关联学习任务" value={choice} disabled={busy}
-            onChange={event => setChoice(event.target.value)}>
-            <option value="">个人待办</option>
-            {choices?.map((item, index) => <option key={index} value={index}>{item.label}</option>)}
-        </select>}
-        {!choice && <input aria-label="普通待办名称" placeholder="普通待办名称" value={content} disabled={busy}
-            onChange={event => setContent(event.target.value)} />}
-        <input type="date" aria-label="待办日期" value={date} disabled={busy}
-            onChange={event => setDate(event.target.value)} />
-        <button disabled={busy}>{edit ? '保存修改' : '确认添加'}</button>
-        <button type="button" disabled={busy} onClick={cancel}>取消</button>
-        {!edit && choices === null && <p role="status">暂时无法读取学习任务，仍可添加个人待办。</p>}
-        {error && <p role="alert">{error}</p>}
-    </form>;
+    return (
+        <form
+            aria-label={edit ? '编辑待办' : '手动添加'}
+            className={styles.editor}
+            onSubmit={(event) => {
+                event.preventDefault();
+                void confirm();
+            }}
+        >
+            {!edit && (
+                <select
+                    aria-label="关联学习任务"
+                    value={choice}
+                    disabled={busy}
+                    onChange={(event) => setChoice(event.target.value)}
+                >
+                    <option value="">个人待办</option>
+                    {choices?.map((item, index) => (
+                        <option key={index} value={index}>
+                            {item.label}
+                        </option>
+                    ))}
+                </select>
+            )}
+            {!choice && (
+                <input
+                    aria-label="普通待办名称"
+                    placeholder="普通待办名称"
+                    value={content}
+                    disabled={busy}
+                    onChange={(event) => setContent(event.target.value)}
+                />
+            )}
+            <input
+                type="date"
+                aria-label="待办日期"
+                value={date}
+                disabled={busy}
+                onChange={(event) => setDate(event.target.value)}
+            />
+            <button disabled={busy}>{edit ? '保存修改' : '确认添加'}</button>
+            <button type="button" disabled={busy} onClick={cancel}>
+                取消
+            </button>
+            {!edit && choices === null && <p role="status">暂时无法读取学习任务，仍可添加个人待办。</p>}
+            {error && <p role="alert">{error}</p>}
+        </form>
+    );
 }

@@ -19,7 +19,7 @@ export function watchSessionChange(refresh: () => void) {
     if (typeof BroadcastChannel === 'undefined') return () => {};
     const channel = new BroadcastChannel(channelName);
 
-    channel.onmessage = event => {
+    channel.onmessage = (event) => {
         if (event.data === 'changed') refresh();
     };
     return () => channel.close();

@@ -30,12 +30,14 @@ function snapshot() {
 
 function subscribe(listener: () => void) {
     listeners.add(listener);
-    return () => { listeners.delete(listener); };
+    return () => {
+        listeners.delete(listener);
+    };
 }
 
 function publish(prefs: Preferences) {
     current = prefs;
-    listeners.forEach(listener => listener());
+    listeners.forEach((listener) => listener());
 }
 
 function save(key: keyof typeof keys, value: string, change: Partial<Preferences>) {

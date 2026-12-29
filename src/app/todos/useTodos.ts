@@ -3,12 +3,23 @@
 /** 首页和待办页共用的本人请求、并发控制和写后回读。 */
 import { useRouter } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
-import { completeMyTodo, createMyTodo, deleteMyTodo, readMyTodos, restoreMyTodo, updateMyTodo,
-    type DeletedTodo, type MyTodos, type TaskReference, type TodoItem } from '../../api/generated';
+import {
+    completeMyTodo,
+    createMyTodo,
+    deleteMyTodo,
+    readMyTodos,
+    restoreMyTodo,
+    updateMyTodo,
+    type DeletedTodo,
+    type MyTodos,
+    type TaskReference,
+    type TodoItem,
+} from '../../api/generated';
 
 export type Scope = 'week' | 'today' | 'all' | 'date';
 type Creation = { action: 'create'; date: string; content?: string; task?: TaskReference; requestKey: string };
-type Change = Creation
+type Change =
+    | Creation
     | { action: 'edit'; item: TodoItem; date: string; content?: string }
     | { action: 'complete' | 'delete'; item: TodoItem }
     | { action: 'restore'; item: DeletedTodo };
@@ -26,14 +37,30 @@ function submit(accountId: string, change: Change, signal: AbortSignal) {
     const expectedVersion = change.item.version;
     const body = { accountId, expectedVersion };
     switch (change.action) {
-        case 'delete': return deleteMyTodo({ ...request, path, query: { expectedVersion } });
-        case 'restore': return restoreMyTodo({ ...request, path, body });
-        case 'edit': return updateMyTodo({ ...request, path, body: {
-            ...body, date: change.date, content: change.content,
-        } });
-        case 'complete': return completeMyTodo({ ...request, path, body: {
-            ...body, completed: !change.item.done, chapterVersion: change.item.task?.chapterVersion,
-        } });
+        case 'delete':
+            return deleteMyTodo({ ...request, path, query: { expectedVersion } });
+        case 'restore':
+            return restoreMyTodo({ ...request, path, body });
+        case 'edit':
+            return updateMyTodo({
+                ...request,
+                path,
+                body: {
+                    ...body,
+                    date: change.date,
+                    content: change.content,
+                },
+            });
+        case 'complete':
+            return completeMyTodo({
+                ...request,
+                path,
+                body: {
+                    ...body,
+                    completed: !change.item.done,
+                    chapterVersion: change.item.task?.chapterVersion,
+                },
+            });
     }
 }
 
@@ -59,21 +86,29 @@ export function useTodos(accountId: string | undefined, scope: Scope, date: stri
     useEffect(() => {
         if (!accountId || (scope === 'date' && !date)) return;
         const controller = new AbortController();
-        void readMyTodos({ ...options, signal: controller.signal, query: {
-            scope, ...(scope === 'date' ? { date } : {}), ...(home ? { pageSize: 4 } : {}),
-        } }).then(response => {
-            if (controller.signal.aborted) return;
-            if (response.response?.status === 401) return router.replace('/login');
-            if (!response.data || response.data.accountId !== accountId) throw new Error();
-            setLoaded({ key, result: response.data });
-        }).catch(() => {
-            if (!controller.signal.aborted) setLoaded({ key, failed: true });
-        });
+        void readMyTodos({
+            ...options,
+            signal: controller.signal,
+            query: {
+                scope,
+                ...(scope === 'date' ? { date } : {}),
+                ...(home ? { pageSize: 4 } : {}),
+            },
+        })
+            .then((response) => {
+                if (controller.signal.aborted) return;
+                if (response.response?.status === 401) return router.replace('/login');
+                if (!response.data || response.data.accountId !== accountId) throw new Error();
+                setLoaded({ key, result: response.data });
+            })
+            .catch(() => {
+                if (!controller.signal.aborted) setLoaded({ key, failed: true });
+            });
         return () => controller.abort();
     }, [accountId, date, home, key, router, scope]);
 
     function reload() {
-        setRevision(value => value + 1);
+        setRevision((value) => value + 1);
     }
 
     /** 按确认顺序写入；仅计入有成功回执的行，遇到首个失败即停。 */

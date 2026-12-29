@@ -84,21 +84,38 @@ export async function readAchievementCatalog(signal?: AbortSignal): Promise<Achi
         if (response.status === 401) return { state: 'unauthorized' };
         if (response.status === 404) return { state: 'not-connected' };
         if (!response.ok) return { state: 'unavailable' };
-        const data = await response.json() as AchievementCatalog;
-        const valid = typeof data?.accountId === 'string' && typeof data.available === 'boolean'
-            && Array.isArray(data.items) && Number.isSafeInteger(data.total) && data.total >= 0
-            && Number.isSafeInteger(data.earned) && data.earned >= 0
-            && data.items.every(item => typeof item?.id === 'string' && !!item.id.trim()
-                && typeof item.name === 'string' && typeof item.description === 'string'
-                && ['earned', 'in_progress', 'not_started', 'unknown'].includes(item.status)
-            && Number.isSafeInteger(item.awardedCount) && item.awardedCount >= 0
-                && (item.iconKey === null || typeof item.iconKey === 'string')
-                && (item.rarity === null || typeof item.rarity === 'string')
-                && (item.awardedAt === undefined || item.awardedAt === null || typeof item.awardedAt === 'string')
-                && (item.progress === null || typeof item.progress?.label === 'string'
-                    && Number.isFinite(item.progress.current) && Number.isFinite(item.progress.required)));
-        if (!valid || data.earned > data.total || data.total !== data.items.length
-            || data.earned !== data.items.filter(item => item.status === 'earned').length) {
+        const data = (await response.json()) as AchievementCatalog;
+        const valid =
+            typeof data?.accountId === 'string' &&
+            typeof data.available === 'boolean' &&
+            Array.isArray(data.items) &&
+            Number.isSafeInteger(data.total) &&
+            data.total >= 0 &&
+            Number.isSafeInteger(data.earned) &&
+            data.earned >= 0 &&
+            data.items.every(
+                (item) =>
+                    typeof item?.id === 'string' &&
+                    !!item.id.trim() &&
+                    typeof item.name === 'string' &&
+                    typeof item.description === 'string' &&
+                    ['earned', 'in_progress', 'not_started', 'unknown'].includes(item.status) &&
+                    Number.isSafeInteger(item.awardedCount) &&
+                    item.awardedCount >= 0 &&
+                    (item.iconKey === null || typeof item.iconKey === 'string') &&
+                    (item.rarity === null || typeof item.rarity === 'string') &&
+                    (item.awardedAt === undefined || item.awardedAt === null || typeof item.awardedAt === 'string') &&
+                    (item.progress === null ||
+                        (typeof item.progress?.label === 'string' &&
+                            Number.isFinite(item.progress.current) &&
+                            Number.isFinite(item.progress.required)))
+            );
+        if (
+            !valid ||
+            data.earned > data.total ||
+            data.total !== data.items.length ||
+            data.earned !== data.items.filter((item) => item.status === 'earned').length
+        ) {
             return { state: 'unavailable' };
         }
         return { state: 'success', data };

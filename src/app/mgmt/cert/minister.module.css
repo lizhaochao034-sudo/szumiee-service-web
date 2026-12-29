@@ -1,3 +1,4 @@
+/* 定义部长工程师等级认定队列、选择状态和确认按钮样式。 */
 .panel {
     width: 100%;
     max-width: 1080px;
@@ -32,30 +33,70 @@
     font-weight: 700;
     line-height: 1.5;
 }
-.head small { color: var(--muted); font-size: 12px; font-weight: 400; }
-.actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-left: auto; }
-.actions button { padding: 5px 12px; font-size: 12px; }
-.panel .primary, .panel .confirmButton {
+.head small {
+    color: var(--muted);
+    font-size: 12px;
+    font-weight: 400;
+}
+.actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin-left: auto;
+}
+.actions button {
+    padding: 5px 12px;
+    font-size: 12px;
+}
+.panel .primary,
+.panel .confirmButton {
     border-color: var(--accent);
     background: var(--accent);
     color: var(--surface);
 }
-.panel .primary { font-weight: 600; }
-.panel :is(.primary, .confirmButton):disabled { color: var(--surface); opacity: .5; cursor: not-allowed; }
+.panel .primary {
+    font-weight: 600;
+}
+.panel :is(.primary, .confirmButton):disabled {
+    color: var(--surface);
+    opacity: 0.5;
+    cursor: not-allowed;
+}
 .panel :is(.primary, .confirmButton):enabled:hover {
     background: var(--accent);
     border-color: var(--accent);
     color: var(--surface);
-    filter: brightness(.92);
+    filter: brightness(0.92);
 }
-.panel :is(.primary, .confirmButton):enabled:active { filter: brightness(.86); }
+.panel :is(.primary, .confirmButton):enabled:active {
+    filter: brightness(0.86);
+}
 
-.panel > p { margin: 0; padding: 0 18px 10px; color: var(--muted); font-size: 12.5px; line-height: 1.55; }
-.panel > p[role='alert'] { color: var(--status-danger-text); }
-.panel > p[role='status'] { color: var(--accent); }
+.panel > p {
+    margin: 0;
+    padding: 0 18px 10px;
+    color: var(--muted);
+    font-size: 12.5px;
+    line-height: 1.55;
+}
+.panel > p[role='alert'] {
+    color: var(--status-danger-text);
+}
+.panel > p[role='status'] {
+    color: var(--accent);
+}
 
-.tableWrap { min-width: 0; overflow-x: auto; }
-.table { width: 100%; min-width: 560px; border-collapse: collapse; font-size: 13px; }
+.tableWrap {
+    min-width: 0;
+    overflow-x: auto;
+}
+.table {
+    width: 100%;
+    min-width: 560px;
+    border-collapse: collapse;
+    font-size: 13px;
+}
 .table th {
     padding: 9px 12px;
     border-bottom: 1px solid var(--line);
@@ -65,12 +106,28 @@
     text-align: left;
     white-space: nowrap;
 }
-.table th:first-child, .itemRow td:first-child { padding-inline-start: 18px; }
-.table th:last-child, .itemRow td:last-child { padding-inline-end: 18px; }
-.table th:last-child { text-align: right; }
-.itemGroup + .itemGroup .itemRow td { border-top: 1px solid var(--line); }
-.itemRow td { padding: 11px 12px; vertical-align: middle; }
-.nameCell { font-weight: 600; white-space: nowrap; }
+.table th:first-child,
+.itemRow td:first-child {
+    padding-inline-start: 18px;
+}
+.table th:last-child,
+.itemRow td:last-child {
+    padding-inline-end: 18px;
+}
+.table th:last-child {
+    text-align: right;
+}
+.itemGroup + .itemGroup .itemRow td {
+    border-top: 1px solid var(--line);
+}
+.itemRow td {
+    padding: 11px 12px;
+    vertical-align: middle;
+}
+.nameCell {
+    font-weight: 600;
+    white-space: nowrap;
+}
 .panel .nameButton {
     padding: 0;
     border: 0;
@@ -80,16 +137,49 @@
     font-weight: 600;
     cursor: pointer;
 }
-.panel .nameButton[aria-pressed='true'] { text-decoration: underline; text-underline-offset: 3px; }
-.panel .nameButton:disabled { cursor: not-allowed; opacity: .55; }
-.cellLine { display: block; }
-.actionCell { text-align: right; white-space: nowrap; }
-.confirmButton { min-width: 54px; padding: 5px 12px; border-radius: 7px; font-size: 12px; font-weight: 600; }
-.detailRow td { padding: 0 18px 11px; }
-.detailRow p { margin: 0; padding: 8px 12px; border-radius: 8px; font-size: 12px; line-height: 1.55; }
-.detailRow .reason { background: var(--tint); color: var(--muted); }
-.detailRow .change { background: #fff2d9; color: #744508; }
-.detailRow :is(.change, .reason) + :is(.change, .reason) { margin-top: 6px; }
+.panel .nameButton[aria-pressed='true'] {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+.panel .nameButton:disabled {
+    cursor: not-allowed;
+    opacity: 0.55;
+}
+.cellLine {
+    display: block;
+}
+.actionCell {
+    text-align: right;
+    white-space: nowrap;
+}
+.confirmButton {
+    min-width: 54px;
+    padding: 5px 12px;
+    border-radius: 7px;
+    font-size: 12px;
+    font-weight: 600;
+}
+.detailRow td {
+    padding: 0 18px 11px;
+}
+.detailRow p {
+    margin: 0;
+    padding: 8px 12px;
+    border-radius: 8px;
+    font-size: 12px;
+    line-height: 1.55;
+}
+.detailRow .reason {
+    background: var(--tint);
+    color: var(--muted);
+}
+.detailRow .change {
+    background: #fff2d9;
+    color: #744508;
+}
+.detailRow :is(.change, .reason) + :is(.change, .reason) {
+    margin-top: 6px;
+}
 .srOnly {
     position: absolute;
     width: 1px;
@@ -100,6 +190,11 @@
 }
 
 @media (max-width: 480px) {
-    .head { align-items: flex-start; }
-    .actions { width: 100%; justify-content: flex-end; }
+    .head {
+        align-items: flex-start;
+    }
+    .actions {
+        width: 100%;
+        justify-content: flex-end;
+    }
 }

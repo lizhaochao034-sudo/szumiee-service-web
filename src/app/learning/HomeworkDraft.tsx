@@ -4,8 +4,16 @@
 import { useRouter } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 import {
-    issueHomeworkUpload, readHomeworkDraft, readResubmission, resubmitHomework, saveHomeworkDraft,
-    saveResubmission, submitHomework, type Attachment, type Course, type Draft,
+    issueHomeworkUpload,
+    readHomeworkDraft,
+    readResubmission,
+    resubmitHomework,
+    saveHomeworkDraft,
+    saveResubmission,
+    submitHomework,
+    type Attachment,
+    type Course,
+    type Draft,
 } from '../../api/generated';
 import { downloadMaterial } from './download-material';
 import styles from './learning.module.css';
@@ -61,27 +69,60 @@ function MaterialPicker({ kind, disabled, stored, file, invalid, onChange }: Mat
         }
     }
 
-    return <div className={styles.material}>
-        <strong>{slides ? '①' : '③'} {label}</strong>
-        <div className={styles.fileRow}>
-            <input hidden ref={picker} type="file" accept={slides ? '.ppt,.pptx,.pdf' : undefined}
-                disabled={disabled} aria-label={label} onChange={event => {
-                    select(event.currentTarget.files?.[0]);
-                    event.currentTarget.value = '';
-                }} />
-            <button type="button" disabled={disabled || downloading} aria-label={`选择${label}`}
-                onClick={() => picker.current?.click()}>选择文件</button>
-            <span aria-live="polite">{file?.name ?? stored?.fileName ?? (slides ? 'PPT、PPTX 或 PDF' : '未选择视频')}</span>
-            <button type="button" disabled={disabled || invalid || downloading || (!file && !stored?.downloadUrl)}
-                aria-label={`下载${label}`} onClick={download}>{downloading ? '下载中…' : '下载'}</button>
+    return (
+        <div className={styles.material}>
+            <strong>
+                {slides ? '①' : '③'} {label}
+            </strong>
+            <div className={styles.fileRow}>
+                <input
+                    hidden
+                    ref={picker}
+                    type="file"
+                    accept={slides ? '.ppt,.pptx,.pdf' : undefined}
+                    disabled={disabled}
+                    aria-label={label}
+                    onChange={(event) => {
+                        select(event.currentTarget.files?.[0]);
+                        event.currentTarget.value = '';
+                    }}
+                />
+                <button
+                    type="button"
+                    disabled={disabled || downloading}
+                    aria-label={`选择${label}`}
+                    onClick={() => picker.current?.click()}
+                >
+                    选择文件
+                </button>
+                <span aria-live="polite">
+                    {file?.name ?? stored?.fileName ?? (slides ? 'PPT、PPTX 或 PDF' : '未选择视频')}
+                </span>
+                <button
+                    type="button"
+                    disabled={disabled || invalid || downloading || (!file && !stored?.downloadUrl)}
+                    aria-label={`下载${label}`}
+                    onClick={download}
+                >
+                    {downloading ? '下载中…' : '下载'}
+                </button>
+            </div>
+            {(file || invalid) && (
+                <button
+                    type="button"
+                    disabled={disabled || downloading}
+                    onClick={() => {
+                        setError('');
+                        onChange(undefined);
+                    }}
+                >
+                    {stored ? '撤销替换' : '取消选择'}
+                </button>
+            )}
+            {!file && stored && !stored.downloadUrl && <p role="alert">文件暂不可下载，请稍后重开草稿。</p>}
+            {error && <p role="alert">{error}</p>}
         </div>
-        {(file || invalid) && <button type="button" disabled={disabled || downloading} onClick={() => {
-            setError('');
-            onChange(undefined);
-        }}>{stored ? '撤销替换' : '取消选择'}</button>}
-        {!file && stored && !stored.downloadUrl && <p role="alert">文件暂不可下载，请稍后重开草稿。</p>}
-        {error && <p role="alert">{error}</p>}
-    </div>;
+    );
 }
 
 /** 每次打开读取本人草稿，上传原件后保存材料版本并按该版本送审。
@@ -105,11 +146,16 @@ export default function HomeworkDraft({ course, assignment, draftScope }: Props)
     const [uploading, setUploading] = useState('');
     const uploaded = useRef(new WeakMap<File, string>());
     const showMaterials = phase === 'editing' || phase === 'saving';
-    const options = { baseUrl: process.env.NEXT_PUBLIC_BASE_PATH ?? '', cache: 'no-store',
-        path: { courseId: course.id } } as const;
-    const missing = course.chapters.reduce((count, chapter) =>
-        count + chapter.totalRequiredTasks - chapter.completedRequiredTasks, 0);
-    const hasRequired = course.chapters.some(chapter => chapter.totalRequiredTasks > 0);
+    const options = {
+        baseUrl: process.env.NEXT_PUBLIC_BASE_PATH ?? '',
+        cache: 'no-store',
+        path: { courseId: course.id },
+    } as const;
+    const missing = course.chapters.reduce(
+        (count, chapter) => count + chapter.totalRequiredTasks - chapter.completedRequiredTasks,
+        0
+    );
+    const hasRequired = course.chapters.some((chapter) => chapter.totalRequiredTasks > 0);
     const missingMaterials = [
         (invalidFiles.ppt || (!files.ppt && !stored?.ppt?.downloadUrl)) && '汇报文件',
         !address.trim() && '仓库链接',
@@ -119,8 +165,8 @@ export default function HomeworkDraft({ course, assignment, draftScope }: Props)
     const canSave = phase === 'editing' && !invalidFiles.ppt && !invalidFiles.video;
 
     function selectMaterial(kind: MaterialKind, file?: File, invalid = false) {
-        setFiles(current => ({ ...current, [kind]: file }));
-        setInvalidFiles(current => ({ ...current, [kind]: invalid }));
+        setFiles((current) => ({ ...current, [kind]: file }));
+        setInvalidFiles((current) => ({ ...current, [kind]: invalid }));
         setNotice('');
     }
 
@@ -169,10 +215,17 @@ export default function HomeworkDraft({ course, assignment, draftScope }: Props)
         setPhase('loading');
         if (!modal.current?.open) modal.current?.showModal();
         const result = previous
-            ? await readResubmission({ ...options, signal: controller.signal, path: { id: previous },
-                query: { courseId: course.id, assignmentId: assignment.assignmentId } })
-            : await readHomeworkDraft({ ...options, signal: controller.signal,
-                query: { assignmentId: assignment.assignmentId } });
+            ? await readResubmission({
+                  ...options,
+                  signal: controller.signal,
+                  path: { id: previous },
+                  query: { courseId: course.id, assignmentId: assignment.assignmentId },
+              })
+            : await readHomeworkDraft({
+                  ...options,
+                  signal: controller.signal,
+                  query: { assignmentId: assignment.assignmentId },
+              });
 
         if (controller.signal.aborted) return;
         if (result.response?.status === 401) return discard(true);
@@ -181,8 +234,13 @@ export default function HomeworkDraft({ course, assignment, draftScope }: Props)
             setNotice(result.response?.status === 409 ? '材料状态已变化，请刷新学习进度。' : '暂时无法读取草稿。');
             return;
         }
-        if (result.data.draftScope !== draftScope || (previous && (!result.data.draft
-            || result.data.draft.assignmentId !== assignment.assignmentId || result.data.draft.courseId !== course.id))) {
+        if (
+            result.data.draftScope !== draftScope ||
+            (previous &&
+                (!result.data.draft ||
+                    result.data.draft.assignmentId !== assignment.assignmentId ||
+                    result.data.draft.courseId !== course.id))
+        ) {
             return discard(false);
         }
         setStored(result.data.draft);
@@ -214,11 +272,18 @@ export default function HomeworkDraft({ course, assignment, draftScope }: Props)
         const label = kind === 'ppt' ? '汇报 PPT' : '演示视频';
         setUploading(`正在上传${label}…`);
         const result = await issueHomeworkUpload({
-            baseUrl: options.baseUrl, cache: 'no-store', signal,
+            baseUrl: options.baseUrl,
+            cache: 'no-store',
+            signal,
             body: {
-                purpose: 'homework-material', courseId: course.id, assignmentId: assignment.assignmentId, draftScope,
+                purpose: 'homework-material',
+                courseId: course.id,
+                assignmentId: assignment.assignmentId,
+                draftScope,
                 ...(previous && { previousId: previous }),
-                fileType: kind, fileName: file.name, ...(file.type ? { contentType: file.type } : {}),
+                fileType: kind,
+                fileName: file.name,
+                ...(file.type ? { contentType: file.type } : {}),
                 size: file.size,
             },
         });
@@ -228,15 +293,22 @@ export default function HomeworkDraft({ course, assignment, draftScope }: Props)
             const status = result.response?.status;
             if (status === 401) return discard(true);
             if (status === 409 || status === 404) return discard(false);
-            setNotice(status === 400 || status === 422 ? `请核对${label}的名称和文件类型后重新选择。`
-                : `${label}暂不能上传。请重试，或取消选择后保存其他内容。`);
+            setNotice(
+                status === 400 || status === 422
+                    ? `请核对${label}的名称和文件类型后重新选择。`
+                    : `${label}暂不能上传。请重试，或取消选择后保存其他内容。`
+            );
             return;
         }
         try {
             const uploadUrl = `${options.baseUrl}${ticket.uploadUrl}`;
             const transfer = await fetch(uploadUrl, {
-                method: ticket.method, body: file, headers: ticket.headers, signal,
-                credentials: 'same-origin', redirect: 'error',
+                method: ticket.method,
+                body: file,
+                headers: ticket.headers,
+                signal,
+                credentials: 'same-origin',
+                redirect: 'error',
             });
             if (!transfer.ok) throw new Error();
             if (signal.aborted) return;
@@ -249,8 +321,12 @@ export default function HomeworkDraft({ course, assignment, draftScope }: Props)
 
     async function submit(draft: Draft, signal: AbortSignal) {
         setUploading('正在提交审核…');
-        const common = { courseId: course.id, assignmentId: assignment.assignmentId, draftScope,
-            expectedUpdatedAt: draft.updatedAt };
+        const common = {
+            courseId: course.id,
+            assignmentId: assignment.assignmentId,
+            draftScope,
+            expectedUpdatedAt: draft.updatedAt,
+        };
         if (previous && (!draft.ppt || !draft.video || !draft.repoUrl)) {
             setPhase('verify');
             setUploading('');
@@ -258,9 +334,18 @@ export default function HomeworkDraft({ course, assignment, draftScope }: Props)
             return;
         }
         const result = previous
-            ? await resubmitHomework({ ...options, signal, path: { id: previous },
-                body: { ...common, requestKey: crypto.randomUUID(), pptKey: draft.ppt!.objectKey,
-                    videoKey: draft.video!.objectKey, repoUrl: draft.repoUrl! } })
+            ? await resubmitHomework({
+                  ...options,
+                  signal,
+                  path: { id: previous },
+                  body: {
+                      ...common,
+                      requestKey: crypto.randomUUID(),
+                      pptKey: draft.ppt!.objectKey,
+                      videoKey: draft.video!.objectKey,
+                      repoUrl: draft.repoUrl!,
+                  },
+              })
             : await submitHomework({ baseUrl: options.baseUrl, cache: 'no-store', signal, body: common });
         if (signal.aborted) return;
         if (result.response?.status === 401) return discard(true);
@@ -269,8 +354,11 @@ export default function HomeworkDraft({ course, assignment, draftScope }: Props)
         clearMaterials();
         setAddress('');
         setPhase('verify');
-        setNotice(result.response?.status === 409 && typeof detail === 'string'
-            ? detail : '未能确认提交结果，请刷新学习进度核对。材料已保存。');
+        setNotice(
+            result.response?.status === 409 && typeof detail === 'string'
+                ? detail
+                : '未能确认提交结果，请刷新学习进度核对。材料已保存。'
+        );
     }
 
     async function save(forReview = false) {
@@ -299,12 +387,25 @@ export default function HomeworkDraft({ course, assignment, draftScope }: Props)
             }
         }
         setUploading('');
-        const materials = { assignmentId: assignment.assignmentId, draftScope, repoUrl: address.trim() || null, ...keys };
+        const materials = {
+            assignmentId: assignment.assignmentId,
+            draftScope,
+            repoUrl: address.trim() || null,
+            ...keys,
+        };
         const result = previous
-            ? await saveResubmission({ ...options, signal: controller.signal, path: { id: previous },
-                query: { courseId: course.id }, body: { ...materials, expectedUpdatedAt: stored!.updatedAt } })
-            : await saveHomeworkDraft({ ...options, signal: controller.signal,
-                body: { ...materials, expectedUpdatedAt: stored?.updatedAt ?? null } });
+            ? await saveResubmission({
+                  ...options,
+                  signal: controller.signal,
+                  path: { id: previous },
+                  query: { courseId: course.id },
+                  body: { ...materials, expectedUpdatedAt: stored!.updatedAt },
+              })
+            : await saveHomeworkDraft({
+                  ...options,
+                  signal: controller.signal,
+                  body: { ...materials, expectedUpdatedAt: stored?.updatedAt ?? null },
+              });
         if (controller.signal.aborted) return;
         const status = result.response?.status;
         if (status === 401) return discard(true);
@@ -317,69 +418,149 @@ export default function HomeworkDraft({ course, assignment, draftScope }: Props)
         }
         if (status === 404 || status === 409) setAddress('');
         setPhase(status === 404 || status === 409 ? 'failed' : 'editing');
-        setNotice(status === 422 ? '请填写不含账号和密码的 HTTP 或 HTTPS 仓库链接。'
-            : status === 404 || status === 409 ? '作业状态已变化，请刷新学习进度。'
-            : '未能确认保存结果，请重新打开核对。');
+        setNotice(
+            status === 422
+                ? '请填写不含账号和密码的 HTTP 或 HTTPS 仓库链接。'
+                : status === 404 || status === 409
+                  ? '作业状态已变化，请刷新学习进度。'
+                  : '未能确认保存结果，请重新打开核对。'
+        );
     }
 
-    return <>
-        <button className={styles.reportButton} onClick={open}>{previous ? '重新汇报' : '我要汇报'}</button>
-        {saved && <small role="status">{uploadsEnabled ? '草稿已保存' : '仓库链接草稿已保存'}</small>}
-        <dialog className={styles.draft} ref={modal} aria-labelledby="draft-heading"
-            onCancel={(event) => { if (phase === 'saving') event.preventDefault(); }}
-            onClose={() => {
-                if (modal.current?.open) return;
-                request.current?.abort();
-                clearMaterials();
-                setPhase('closed');
-                setAddress('');
-            }}>
-            <div className={styles.draftTitle}>
-                <strong id="draft-heading">{course.name} 汇报申请</strong>
-                <small>{assignment.name}</small>
-                <button type="button" aria-label="关闭" disabled={phase === 'saving'}
-                    onClick={() => modal.current?.close()}>×</button>
-            </div>
-            <form onSubmit={(event) => { event.preventDefault(); void save(); }}>
-                <div className={styles.draftBody}>
-                    {previous && <p>可沿用上轮材料或单独替换。提交后将重新审核和排期，上轮记录保留。</p>}
-                    {missing > 0 && <div className={styles.draftWarning}>本课还有 {missing} 项必做任务未完成，
-                        当前进度 {course.progressPercent}%。可以先保存草稿。</div>}
-                    {!hasRequired && <div className={styles.draftWarning}>暂无法确认本课必做任务。可以先保存草稿。</div>}
-                    {showMaterials && <p>{uploadsEnabled
-                        ? '保存草稿时上传所选文件。可以分次补充材料，只有点击“提交”才会送交助教审核。'
-                        : '草稿只保存仓库链接。文件仅供本次选择和下载，未上传，关闭后需重选。'}</p>}
-                    {showMaterials && <MaterialPicker kind="ppt" disabled={phase === 'saving'} stored={stored?.ppt}
-                        file={files.ppt} invalid={invalidFiles.ppt}
-                        onChange={(file, invalid) => selectMaterial('ppt', file, invalid)} />}
-                    {phase !== 'verify' && <div className={styles.material}>
-                        <label htmlFor="draft-repo">② 代码仓库</label>
-                        <input id="draft-repo" value={address} autoComplete="off" inputMode="url"
-                            placeholder="https://github.com/用户名/仓库" disabled={phase !== 'editing'}
-                            onChange={(event) => { setAddress(event.target.value); setNotice(''); }} />
-                        <button type="button" disabled={phase !== 'editing'} onClick={openRepository}>打开仓库 ↗</button>
-                    </div>}
-                    {showMaterials && <MaterialPicker kind="video" disabled={phase === 'saving'} stored={stored?.video}
-                        file={files.video} invalid={invalidFiles.video}
-                        onChange={(file, invalid) => selectMaterial('video', file, invalid)} />}
-                    {phase === 'editing' && uploadsEnabled && missingMaterials.length > 0 &&
-                        <p aria-live="polite">提交前请补齐：{missingMaterials.join('、')}。</p>}
-                    {uploading && <p role="status">{uploading}</p>}
-                    {phase === 'loading' && <p role="status">正在读取草稿…</p>}
-                    {notice && <p role="alert">{notice}</p>}
+    return (
+        <>
+            <button className={styles.reportButton} onClick={open}>
+                {previous ? '重新汇报' : '我要汇报'}
+            </button>
+            {saved && <small role="status">{uploadsEnabled ? '草稿已保存' : '仓库链接草稿已保存'}</small>}
+            <dialog
+                className={styles.draft}
+                ref={modal}
+                aria-labelledby="draft-heading"
+                onCancel={(event) => {
+                    if (phase === 'saving') event.preventDefault();
+                }}
+                onClose={() => {
+                    if (modal.current?.open) return;
+                    request.current?.abort();
+                    clearMaterials();
+                    setPhase('closed');
+                    setAddress('');
+                }}
+            >
+                <div className={styles.draftTitle}>
+                    <strong id="draft-heading">{course.name} 汇报申请</strong>
+                    <small>{assignment.name}</small>
+                    <button
+                        type="button"
+                        aria-label="关闭"
+                        disabled={phase === 'saving'}
+                        onClick={() => modal.current?.close()}
+                    >
+                        ×
+                    </button>
                 </div>
-                <footer>
-                    <button type="button" disabled={phase === 'saving'}
-                        onClick={() => modal.current?.close()}>取消</button>
-                    {phase === 'verify' ? <button type="button" onClick={() => window.location.reload()}>刷新学习进度</button>
-                        : phase === 'failed' ? <button type="button" onClick={open}>重新读取</button>
-                        : <>
-                            <button disabled={!canSave}>{phase === 'saving' ? '保存中…' : '保存草稿'}</button>
-                            {uploadsEnabled && <button type="button" className={styles.reportButton}
-                                disabled={!canSubmit} onClick={() => void save(true)}>提交</button>}
-                        </>}
-                </footer>
-            </form>
-        </dialog>
-    </>;
+                <form
+                    onSubmit={(event) => {
+                        event.preventDefault();
+                        void save();
+                    }}
+                >
+                    <div className={styles.draftBody}>
+                        {previous && <p>可沿用上轮材料或单独替换。提交后将重新审核和排期，上轮记录保留。</p>}
+                        {missing > 0 && (
+                            <div className={styles.draftWarning}>
+                                本课还有 {missing} 项必做任务未完成， 当前进度 {course.progressPercent}
+                                %。可以先保存草稿。
+                            </div>
+                        )}
+                        {!hasRequired && (
+                            <div className={styles.draftWarning}>暂无法确认本课必做任务。可以先保存草稿。</div>
+                        )}
+                        {showMaterials && (
+                            <p>
+                                {uploadsEnabled
+                                    ? '保存草稿时上传所选文件。可以分次补充材料，只有点击“提交”才会送交助教审核。'
+                                    : '草稿只保存仓库链接。文件仅供本次选择和下载，未上传，关闭后需重选。'}
+                            </p>
+                        )}
+                        {showMaterials && (
+                            <MaterialPicker
+                                kind="ppt"
+                                disabled={phase === 'saving'}
+                                stored={stored?.ppt}
+                                file={files.ppt}
+                                invalid={invalidFiles.ppt}
+                                onChange={(file, invalid) => selectMaterial('ppt', file, invalid)}
+                            />
+                        )}
+                        {phase !== 'verify' && (
+                            <div className={styles.material}>
+                                <label htmlFor="draft-repo">② 代码仓库</label>
+                                <input
+                                    id="draft-repo"
+                                    value={address}
+                                    autoComplete="off"
+                                    inputMode="url"
+                                    placeholder="https://github.com/用户名/仓库"
+                                    disabled={phase !== 'editing'}
+                                    onChange={(event) => {
+                                        setAddress(event.target.value);
+                                        setNotice('');
+                                    }}
+                                />
+                                <button type="button" disabled={phase !== 'editing'} onClick={openRepository}>
+                                    打开仓库 ↗
+                                </button>
+                            </div>
+                        )}
+                        {showMaterials && (
+                            <MaterialPicker
+                                kind="video"
+                                disabled={phase === 'saving'}
+                                stored={stored?.video}
+                                file={files.video}
+                                invalid={invalidFiles.video}
+                                onChange={(file, invalid) => selectMaterial('video', file, invalid)}
+                            />
+                        )}
+                        {phase === 'editing' && uploadsEnabled && missingMaterials.length > 0 && (
+                            <p aria-live="polite">提交前请补齐：{missingMaterials.join('、')}。</p>
+                        )}
+                        {uploading && <p role="status">{uploading}</p>}
+                        {phase === 'loading' && <p role="status">正在读取草稿…</p>}
+                        {notice && <p role="alert">{notice}</p>}
+                    </div>
+                    <footer>
+                        <button type="button" disabled={phase === 'saving'} onClick={() => modal.current?.close()}>
+                            取消
+                        </button>
+                        {phase === 'verify' ? (
+                            <button type="button" onClick={() => window.location.reload()}>
+                                刷新学习进度
+                            </button>
+                        ) : phase === 'failed' ? (
+                            <button type="button" onClick={open}>
+                                重新读取
+                            </button>
+                        ) : (
+                            <>
+                                <button disabled={!canSave}>{phase === 'saving' ? '保存中…' : '保存草稿'}</button>
+                                {uploadsEnabled && (
+                                    <button
+                                        type="button"
+                                        className={styles.reportButton}
+                                        disabled={!canSubmit}
+                                        onClick={() => void save(true)}
+                                    >
+                                        提交
+                                    </button>
+                                )}
+                            </>
+                        )}
+                    </footer>
+                </form>
+            </dialog>
+        </>
+    );
 }

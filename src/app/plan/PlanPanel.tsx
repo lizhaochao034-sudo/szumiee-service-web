@@ -8,7 +8,12 @@ import styles from './plan.module.css';
 
 type Scope = PlanItem['scope'];
 type Change = { remove: PlanItem } | { scope: Scope; content: string; date: string; edit?: PlanItem };
-const cards = [['year', '本年'], ['month', '本月'], ['week', '本周'], ['day', '今天']] as const;
+const cards = [
+    ['year', '本年'],
+    ['month', '本月'],
+    ['week', '本周'],
+    ['day', '今天'],
+] as const;
 const options = { baseUrl: process.env.NEXT_PUBLIC_BASE_PATH ?? '', cache: 'no-store' } as const;
 
 function localDay() {
@@ -18,8 +23,18 @@ function localDay() {
 }
 
 /** 每层使用独立表单；未取得规划时仍保留计数位、日期和操作骨架但不可提交。 */
-function PlanCard({ title, scope, items, busy, save }: {
-    title: string; scope: Scope; items?: PlanItem[]; busy: boolean; save: (change: Change) => Promise<boolean>;
+function PlanCard({
+    title,
+    scope,
+    items,
+    busy,
+    save,
+}: {
+    title: string;
+    scope: Scope;
+    items?: PlanItem[];
+    busy: boolean;
+    save: (change: Change) => Promise<boolean>;
 }) {
     const [edit, setEdit] = useState<PlanItem>();
     const [content, setContent] = useState('');
@@ -46,25 +61,65 @@ function PlanCard({ title, scope, items, busy, save }: {
         if (await save({ scope, edit, date, content: content.trim() })) fill();
     }
 
-    return <section className={styles.card} aria-label={title}>
-        <h2>{title}<span>{items ? `${items.length} 项` : '—'}</span></h2>
-        {rows.map(item => <div className={styles.row} key={item.id}>
-            <div>{item.content}<small>目标日期：<time dateTime={item.date}>{item.date}</time></small></div>
-            <button disabled={locked} onClick={() => fill(item)}>编辑</button>
-            <button disabled={locked} onClick={async () => {
-                if (await save({ remove: item }) && edit?.id === item.id) fill();
-            }}>删除</button>
-        </div>)}
-        <form noValidate onSubmit={event => { event.preventDefault(); void submit(); }}>
-            <input ref={input} aria-label={`${title}规划内容`} placeholder={`${title}目标或安排`} value={content}
-                disabled={locked} onChange={event => setContent(event.target.value)} />
-            <input type="date" aria-label={`${title}目标日期`} value={date} disabled={locked}
-                onChange={event => setDate(event.target.value)} />
-            <button disabled={locked}>{edit ? '保存修改' : '添加规划'}</button>
-            {edit && <button type="button" disabled={locked} onClick={() => fill()}>取消</button>}
-            {error && <p role="alert">{error}</p>}
-        </form>
-    </section>;
+    return (
+        <section className={styles.card} aria-label={title}>
+            <h2>
+                {title}
+                <span>{items ? `${items.length} 项` : '—'}</span>
+            </h2>
+            {rows.map((item) => (
+                <div className={styles.row} key={item.id}>
+                    <div>
+                        {item.content}
+                        <small>
+                            目标日期：<time dateTime={item.date}>{item.date}</time>
+                        </small>
+                    </div>
+                    <button disabled={locked} onClick={() => fill(item)}>
+                        编辑
+                    </button>
+                    <button
+                        disabled={locked}
+                        onClick={async () => {
+                            if ((await save({ remove: item })) && edit?.id === item.id) fill();
+                        }}
+                    >
+                        删除
+                    </button>
+                </div>
+            ))}
+            <form
+                noValidate
+                onSubmit={(event) => {
+                    event.preventDefault();
+                    void submit();
+                }}
+            >
+                <input
+                    ref={input}
+                    aria-label={`${title}规划内容`}
+                    placeholder={`${title}目标或安排`}
+                    value={content}
+                    disabled={locked}
+                    onChange={(event) => setContent(event.target.value)}
+                />
+                <input
+                    type="date"
+                    aria-label={`${title}目标日期`}
+                    value={date}
+                    disabled={locked}
+                    onChange={(event) => setDate(event.target.value)}
+                />
+                <button disabled={locked}>{edit ? '保存修改' : '添加规划'}</button>
+                {edit && (
+                    <button type="button" disabled={locked} onClick={() => fill()}>
+                        取消
+                    </button>
+                )}
+                {error && <p role="alert">{error}</p>}
+            </form>
+        </section>
+    );
 }
 
 /**
@@ -101,7 +156,9 @@ export default function PlanPanel({ accountId }: { accountId?: string }) {
     useEffect(() => {
         const controller = new AbortController();
         // 首次读取和后续手动重读共用同一个卸载检查。
-        const start = () => { if (!controller.signal.aborted) void load(); };
+        const start = () => {
+            if (!controller.signal.aborted) void load();
+        };
         start();
         return () => {
             controller.abort();
@@ -116,17 +173,34 @@ export default function PlanPanel({ accountId }: { accountId?: string }) {
         const request = { ...options, signal: controller.signal };
         setBusy(true);
         try {
-            const result = 'remove' in change
-                ? await deleteMyPlan({ ...request, path: { id: change.remove.id },
-                    query: { expectedVersion: change.remove.version } })
-                : change.edit
-                    ? await updateMyPlan({ ...request, path: { id: change.edit.id }, body: {
-                        accountId, content: change.content, date: change.date, expectedVersion: change.edit.version,
-                    } })
-                    : await createMyPlan({ ...request, body: {
-                        accountId, content: change.content, date: change.date, scope: change.scope,
-                        requestKey: crypto.randomUUID(),
-                    } });
+            const result =
+                'remove' in change
+                    ? await deleteMyPlan({
+                          ...request,
+                          path: { id: change.remove.id },
+                          query: { expectedVersion: change.remove.version },
+                      })
+                    : change.edit
+                      ? await updateMyPlan({
+                            ...request,
+                            path: { id: change.edit.id },
+                            body: {
+                                accountId,
+                                content: change.content,
+                                date: change.date,
+                                expectedVersion: change.edit.version,
+                            },
+                        })
+                      : await createMyPlan({
+                            ...request,
+                            body: {
+                                accountId,
+                                content: change.content,
+                                date: change.date,
+                                scope: change.scope,
+                                requestKey: crypto.randomUUID(),
+                            },
+                        });
             if (controller.signal.aborted) return false;
             const status = result.response?.status;
             if (status === 401) {
@@ -138,11 +212,11 @@ export default function PlanPanel({ accountId }: { accountId?: string }) {
                 return false;
             }
             if ('remove' in change && status === 204) {
-                setItems(items.filter(item => item.id !== change.remove.id));
+                setItems(items.filter((item) => item.id !== change.remove.id));
             } else if (!('remove' in change) && status === 200 && result.data) {
                 const saved = result.data;
                 if (saved.scope !== change.scope || (change.edit && saved.id !== change.edit.id)) throw new Error();
-                setItems(change.edit ? items.map(item => item.id === saved.id ? saved : item) : [...items, saved]);
+                setItems(change.edit ? items.map((item) => (item.id === saved.id ? saved : item)) : [...items, saved]);
             } else {
                 throw new Error();
             }
@@ -156,10 +230,25 @@ export default function PlanPanel({ accountId }: { accountId?: string }) {
         }
     }
 
-    return <>
-        {error ? <div role="alert">{error} <button onClick={() => void load()}>重新读取</button></div>
-            : !items && <p role="status">正在读取规划…</p>}
-        {cards.map(([scope, title]) => <PlanCard key={scope} scope={scope} title={title}
-            items={items?.filter(item => item.scope === scope)} busy={busy} save={save} />)}
-    </>;
+    return (
+        <>
+            {error ? (
+                <div role="alert">
+                    {error} <button onClick={() => void load()}>重新读取</button>
+                </div>
+            ) : (
+                !items && <p role="status">正在读取规划…</p>
+            )}
+            {cards.map(([scope, title]) => (
+                <PlanCard
+                    key={scope}
+                    scope={scope}
+                    title={title}
+                    items={items?.filter((item) => item.scope === scope)}
+                    busy={busy}
+                    save={save}
+                />
+            ))}
+        </>
+    );
 }

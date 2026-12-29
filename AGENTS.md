@@ -1,12 +1,23 @@
 # 服务平台前端编码规范
 
+## 全站规范检查范围
+
+适用范围：`src/` 下自维护 TS/TSX/CSS、`scripts/` 下 JS/MJS 和根目录 Next/ESLint 配置；排除 `src/api/generated/`、依赖、构建产物及锁文件。自维护 JavaScript、TypeScript 和 CSS 使用 Prettier 3.7.4，参数为 `tabWidth=4`、`singleQuote=true`、`printWidth=120`、`trailingComma=es5`、`arrowParens=always`。CSS 同样按该配置格式化，但 TypeScript 长行统计只检查 `.ts/.tsx/.js/.mjs`，不混计 CSS。
+
 ## 代码排版与命名
 
 - 团队规范 `js-python-code-style` v1.2.0 适用于自维护代码。只整理本次改动范围，排除自动生成的 SDK、依赖和构建产物。
-- 新写 JS/TS 用 4 空格缩进，每行不超过 120 字符，语句以分号结束，普通字符串用单引号。按处理步骤空行，文件末尾换行。
-- 业务函数用动词加对象的小驼峰，布尔值用 `is`、`has` 等前缀，模块固定常量用大写下划线。组件和 Hook 保留 React 命名。
+- JS/TS 用 4 空格缩进，每行不超过 120 个 Unicode 字符，语句以分号结束，普通字符串用单引号。按处理步骤分块，文件末尾保留单个换行。
+- 除依赖、生成文件和构建产物外，提交前逐行按 Unicode 字符复查 TypeScript 长度；CSS 不混入 TypeScript 行宽统计，长 CSS 声明需人工拆分。
+- 业务函数用动词加对象的小驼峰，布尔状态变量用 `is`、`has`、`can` 等前缀，模块固定常量用大写下划线。组件和 Hook 保留 React 命名。
 - 业务记录字段用 `record['userId']` 读取。框架约定、方法调用、CSS Modules、React ref 和构建期环境变量沿用已有写法。
-- 文件头用一句中文说明职责，保留框架指令。实现说明逐行用 `//`，公开函数用下方 JSDoc 约定。
+- 自维护源码文件头用简体中文说明职责，保留框架的 `use client` 等指令；文件头说明可放在指令前或后，但不能改变指令在文件首部的要求。实现说明用简体中文 `//`，公开组件、Hook 和业务函数用 JSDoc。
+
+## 业务状态命名范围
+
+- 自有布尔状态按语义命名为 `isX`、`hasX`、`canX`；仅对本次触及的状态名做明确重命名，并复查全部读写点。
+- 后端响应、HTTP 字段、契约 DTO 和数据库投影遵从既定字段名，不能为了前端代码风格随意改 key；读取时可在边界转成本地语义变量。
+- CSS 类和属性、React Hook 约定、第三方/Next 配置字段均按其协议原名保留，不做机械中括号替换。
 
 ## Google 风格中文注释
 
@@ -38,6 +49,7 @@ function buildLoginPayload(values: { account: string; password: string }) {
 
 - 主要组件和业务函数的注释是否用中文说明了职责及适用约束。
 - 注释中的参数、返回值和行为是否与实际实现一致。
+- 函数自有的布尔状态使用 `is/has/can` 前缀；API 响应、DTO 和外部协议字段保留契约原名。
 
 <!-- BEGIN:nextjs-agent-rules -->
 

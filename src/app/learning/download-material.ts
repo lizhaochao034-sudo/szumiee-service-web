@@ -23,8 +23,10 @@ export async function downloadMaterial(source: File | string, fileName: string, 
             return;
         }
         const result = await fetch(target, {
-            signal, credentials: 'omit',
-            cache: 'no-store', redirect: 'error',
+            signal,
+            credentials: 'omit',
+            cache: 'no-store',
+            redirect: 'error',
         });
         if (!result.ok) throw new Error('材料暂不可用');
         content = await result.blob();

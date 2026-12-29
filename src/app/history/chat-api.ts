@@ -10,8 +10,16 @@ export type ChatCompletion = {
     accountId: string;
     message: { role: 'assistant'; content: string };
 };
-export type ChatFailureKind = 'unauthorized' | 'not-configured' | 'invalid' | 'rate-limited'
-    | 'timeout' | 'unavailable' | 'not-connected' | 'aborted' | 'failed';
+export type ChatFailureKind =
+    | 'unauthorized'
+    | 'not-configured'
+    | 'invalid'
+    | 'rate-limited'
+    | 'timeout'
+    | 'unavailable'
+    | 'not-connected'
+    | 'aborted'
+    | 'failed';
 export type ChatCompletionResult =
     | { ok: true; data: ChatCompletion }
     | { ok: false; kind: ChatFailureKind; message: string };
@@ -34,7 +42,10 @@ const fallbackByStatus: Record<number, [ChatFailureKind, string]> = {
  * 从当前可见历史中截取最近且连续的上下文，再附加本次用户消息。
  * 聊天页显示完整本地记录，但每次请求有界，避免超过后端限制。
  */
-export function buildChatContext(history: ChatCompletionMessage[], input: string): {
+export function buildChatContext(
+    history: ChatCompletionMessage[],
+    input: string
+): {
     messages: ChatCompletionMessage[];
     truncated: boolean;
 } {
@@ -45,8 +56,11 @@ export function buildChatContext(history: ChatCompletionMessage[], input: string
 
     for (let index = candidates.length - 1; index >= 0; index -= 1) {
         const message = candidates[index];
-        if (selected.length >= CHAT_MAX_MESSAGES || message.content.length > CHAT_MAX_MESSAGE_CHARS
-            || chars + message.content.length > CHAT_MAX_CONTEXT_CHARS) {
+        if (
+            selected.length >= CHAT_MAX_MESSAGES ||
+            message.content.length > CHAT_MAX_MESSAGE_CHARS ||
+            chars + message.content.length > CHAT_MAX_CONTEXT_CHARS
+        ) {
             truncated = true;
             break;
         }
@@ -62,7 +76,11 @@ export function buildChatContext(history: ChatCompletionMessage[], input: string
 }
 
 /** POST 仅含 messages；provider、model、baseUrl、密钥都由后端从当前账号配置读取。 */
-export async function sendChatCompletion({ accountId, messages, signal }: {
+export async function sendChatCompletion({
+    accountId,
+    messages,
+    signal,
+}: {
     accountId: string;
     messages: ChatCompletionMessage[];
     signal: AbortSignal;
@@ -77,19 +95,27 @@ export async function sendChatCompletion({ accountId, messages, signal }: {
             signal,
         });
         let body: unknown;
-        try { body = await response.json(); } catch { body = undefined; }
-        const payload = body && typeof body === 'object' ? body as { detail?: unknown } : undefined;
-        const detail = typeof payload?.detail === 'string' && payload.detail.trim()
-            ? payload.detail.trim().slice(0, 240) : '';
+        try {
+            body = await response.json();
+        } catch {
+            body = undefined;
+        }
+        const payload = body && typeof body === 'object' ? (body as { detail?: unknown }) : undefined;
+        const detail =
+            typeof payload?.detail === 'string' && payload.detail.trim() ? payload.detail.trim().slice(0, 240) : '';
 
         if (!response.ok) {
-            if (response.status === 401) return { ok: false, kind: 'unauthorized', message: '登录状态已失效，请重新登录。' };
-            const [fallbackKind, fallbackMessage] = fallbackByStatus[response.status] ?? ['failed', 'AI 回复失败，请稍后重试。'];
+            if (response.status === 401)
+                return { ok: false, kind: 'unauthorized', message: '登录状态已失效，请重新登录。' };
+            const [fallbackKind, fallbackMessage] = fallbackByStatus[response.status] ?? [
+                'failed',
+                'AI 回复失败，请稍后重试。',
+            ];
             const fixedMessage = [404, 409, 504].includes(response.status);
             return { ok: false, kind: fallbackKind, message: fixedMessage || !detail ? fallbackMessage : detail };
         }
 
-        const data = body && typeof body === 'object' ? body as Partial<ChatCompletion> : undefined;
+        const data = body && typeof body === 'object' ? (body as Partial<ChatCompletion>) : undefined;
         const content = typeof data?.message?.content === 'string' ? data.message.content.trim() : '';
         if (!data || data.accountId !== accountId || data.message?.role !== 'assistant' || !content) {
             return { ok: false, kind: 'failed', message: '模型返回内容不完整，请稍后重试。' };

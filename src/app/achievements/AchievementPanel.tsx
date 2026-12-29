@@ -18,7 +18,10 @@ type AchievementProject = MemberProject & {
 
 const statusNames = { active: '进行中', completed: '已结项', unknown: '待核对' };
 const dateFormat = new Intl.DateTimeFormat('zh-CN', {
-    timeZone: 'Asia/Shanghai', year: 'numeric', month: 'long', day: 'numeric',
+    timeZone: 'Asia/Shanghai',
+    year: 'numeric',
+    month: 'long',
+    day: 'numeric',
 });
 
 function displayDate(value?: string | null) {
@@ -48,133 +51,194 @@ export default function AchievementPanel({ accountId }: { accountId?: string }) 
             baseUrl: process.env.NEXT_PUBLIC_BASE_PATH ?? '',
             cache: 'no-store',
             signal: controller.signal,
-        }).then(reply => {
-            if (controller.signal.aborted) return;
-            if (reply.state === 'unauthorized') {
-                router.replace('/login');
-                return;
-            }
-            if (reply.state !== 'success') {
-                setResult({ key, value: { state: reply.state === 'not-connected' ? 'not-connected' : 'unavailable' } });
-                return;
-            }
-            if (reply.data.accountId !== accountId) {
-                setResult({ key, value: { state: 'unavailable' } });
-                return;
-            }
-            setResult({ key, value: reply });
-        }).catch(() => {
-            if (!controller.signal.aborted) setResult({ key, value: { state: 'unavailable' } });
-        });
+        })
+            .then((reply) => {
+                if (controller.signal.aborted) return;
+                if (reply.state === 'unauthorized') {
+                    router.replace('/login');
+                    return;
+                }
+                if (reply.state !== 'success') {
+                    setResult({
+                        key,
+                        value: { state: reply.state === 'not-connected' ? 'not-connected' : 'unavailable' },
+                    });
+                    return;
+                }
+                if (reply.data.accountId !== accountId) {
+                    setResult({ key, value: { state: 'unavailable' } });
+                    return;
+                }
+                setResult({ key, value: reply });
+            })
+            .catch(() => {
+                if (!controller.signal.aborted) setResult({ key, value: { state: 'unavailable' } });
+            });
         return () => controller.abort();
     }, [accountId, key, router]);
 
     function retry() {
-        setRevision(value => value + 1);
+        setRevision((value) => value + 1);
     }
 
     const total = data?.total ?? 0;
     const badges = data?.badges as AchievementBadge[] | undefined;
     const projects = data?.projects as AchievementProject[] | null | undefined;
 
-    return <div className={styles.page} aria-busy={data === undefined}>
-        <section className={styles.hero} aria-label="全部成就">
-            <span className={styles.medal} data-size="hero" data-muted={!data || total === 0} aria-hidden="true">
-                <span>★</span>
-            </span>
-            <div className={styles.heroBody}>
-                <span className={styles.heroEyebrow}>全部成就</span>
-                <div className={styles.heroCount}>
-                    <strong>{data ? total : '—'}</strong><span>枚已获得</span>
+    return (
+        <div className={styles.page} aria-busy={data === undefined}>
+            <section className={styles.hero} aria-label="全部成就">
+                <span className={styles.medal} data-size="hero" data-muted={!data || total === 0} aria-hidden="true">
+                    <span>★</span>
+                </span>
+                <div className={styles.heroBody}>
+                    <span className={styles.heroEyebrow}>全部成就</span>
+                    <div className={styles.heroCount}>
+                        <strong>{data ? total : '—'}</strong>
+                        <span>枚已获得</span>
+                    </div>
+                    {current === undefined ? (
+                        <p className={styles.heroLead} role="status">
+                            {accountId ? '正在读取成就…' : '等待确认登录身份…'}
+                        </p>
+                    ) : resultState === 'not-connected' || resultState === 'unavailable' ? (
+                        <p className={`${styles.heroLead} ${styles.error}`} role="alert">
+                            {resultState === 'not-connected' ? '成就接口尚未接入后端。' : '成就服务暂不可用。'}{' '}
+                            <button type="button" onClick={retry}>
+                                重新读取
+                            </button>
+                        </p>
+                    ) : total > 0 ? (
+                        <p className={styles.heroLead}>每一份努力，都在这里被记住。</p>
+                    ) : null}
                 </div>
-                {current === undefined ? <p className={styles.heroLead} role="status">
-                    {accountId ? '正在读取成就…' : '等待确认登录身份…'}
-                </p> : resultState === 'not-connected' || resultState === 'unavailable'
-                    ? <p className={`${styles.heroLead} ${styles.error}`} role="alert">
-                        {resultState === 'not-connected' ? '成就接口尚未接入后端。' : '成就服务暂不可用。'}{' '}
-                        <button type="button" onClick={retry}>重新读取</button>
-                    </p>
-                    : total > 0 ? <p className={styles.heroLead}>每一份努力，都在这里被记住。</p> : null}
+                <span className={styles.heroOrbit} aria-hidden="true" />
+            </section>
+
+            <div className={styles.columns}>
+                <section className={`${styles.panel} ${styles.badgePanel}`} aria-label="已获得徽章">
+                    <header className={styles.panelHead}>
+                        <div>
+                            <h2>已获得徽章</h2>
+                        </div>
+                        <span className={styles.panelCount}>{badges ? `${badges.length} 种 · ${total} 枚` : '—'}</span>
+                    </header>
+                    {!badges ? (
+                        <div className={styles.placeholder} aria-hidden="true">
+                            —
+                        </div>
+                    ) : badges.length ? (
+                        <ul className={styles.badgeGrid}>
+                            {badges.map((badge) => {
+                                const awardedAt = displayDate(badge.awardedAt);
+                                const reason = text(badge.reason) ?? '原因待补充';
+                                return (
+                                    <li
+                                        key={badge.id}
+                                        className={styles.badgeCard}
+                                        aria-label={`${badge.name}，${reason}，${badge.count} 枚`}
+                                    >
+                                        <span className={styles.medal} data-size="card" aria-hidden="true">
+                                            <span>★</span>
+                                        </span>
+                                        <div className={styles.badgeBody}>
+                                            <h3>{badge.name}</h3>
+                                            <p>{reason}</p>
+                                            {awardedAt && (
+                                                <time
+                                                    className={styles.badgeDate}
+                                                    dateTime={badge.awardedAt ?? undefined}
+                                                >
+                                                    获得于 {awardedAt}
+                                                </time>
+                                            )}
+                                        </div>
+                                        <span className={styles.badgeCount}>×{badge.count}</span>
+                                    </li>
+                                );
+                            })}
+                        </ul>
+                    ) : (
+                        <div className={styles.badgeEmpty}>
+                            <span className={styles.emptyBadge} aria-hidden="true">
+                                ☆
+                            </span>
+                            <p>暂无已获得徽章</p>
+                        </div>
+                    )}
+                </section>
+
+                <section className={`${styles.panel} ${styles.projectPanel}`} aria-label="参与项目">
+                    <header className={styles.panelHead}>
+                        <div>
+                            <h2>参与项目</h2>
+                        </div>
+                        <span className={styles.panelCount}>
+                            {Array.isArray(projects) ? `${projects.length} 个` : '—'}
+                        </span>
+                    </header>
+                    {!data ? (
+                        <div className={styles.placeholder} aria-hidden="true">
+                            —
+                        </div>
+                    ) : projects === null ? (
+                        <div className={styles.projectEmpty}>
+                            <span className={styles.emptyProject} aria-hidden="true">
+                                ◇
+                            </span>
+                            <p>项目数据待接入</p>
+                        </div>
+                    ) : projects?.length ? (
+                        <ul className={styles.projectList}>
+                            {projects.map((project) => {
+                                const startedAt = displayDate(project.startedAt);
+                                const completedAt = displayDate(project.completedAt);
+                                const role = text(project.role);
+                                const summary = text(project.summary);
+                                const status = Object.hasOwn(statusNames, project.status)
+                                    ? statusNames[project.status as keyof typeof statusNames]
+                                    : '待核对';
+
+                                return (
+                                    <li key={project.id} className={styles.projectCard}>
+                                        <div className={styles.projectInfo}>
+                                            <strong>{project.name}</strong>
+                                            {role && <span className={styles.projectRole}>{role}</span>}
+                                            {summary && <p className={styles.projectSummary}>{summary}</p>}
+                                            {startedAt && (
+                                                <time
+                                                    className={styles.projectDate}
+                                                    dateTime={project.startedAt ?? undefined}
+                                                >
+                                                    开始于 {startedAt}
+                                                </time>
+                                            )}
+                                            {completedAt && (
+                                                <time
+                                                    className={styles.projectDate}
+                                                    dateTime={project.completedAt ?? undefined}
+                                                >
+                                                    完成于 {completedAt}
+                                                </time>
+                                            )}
+                                        </div>
+                                        <span className={styles.projectStatus} data-status={project.status}>
+                                            {status}
+                                        </span>
+                                    </li>
+                                );
+                            })}
+                        </ul>
+                    ) : (
+                        <div className={styles.projectEmpty}>
+                            <span className={styles.emptyProject} aria-hidden="true">
+                                ◇
+                            </span>
+                            <p>暂无参与项目</p>
+                        </div>
+                    )}
+                </section>
             </div>
-            <span className={styles.heroOrbit} aria-hidden="true" />
-        </section>
-
-        <div className={styles.columns}>
-            <section className={`${styles.panel} ${styles.badgePanel}`} aria-label="已获得徽章">
-                <header className={styles.panelHead}>
-                    <div>
-                        <h2>已获得徽章</h2>
-                    </div>
-                    <span className={styles.panelCount}>{badges ? `${badges.length} 种 · ${total} 枚` : '—'}</span>
-                </header>
-                {!badges ? <div className={styles.placeholder} aria-hidden="true">—</div>
-                    : badges.length ? <ul className={styles.badgeGrid}>
-                        {badges.map(badge => {
-                            const awardedAt = displayDate(badge.awardedAt);
-                            const reason = text(badge.reason) ?? '原因待补充';
-                            return <li key={badge.id} className={styles.badgeCard}
-                                aria-label={`${badge.name}，${reason}，${badge.count} 枚`}>
-                                <span className={styles.medal} data-size="card" aria-hidden="true"><span>★</span></span>
-                                <div className={styles.badgeBody}>
-                                    <h3>{badge.name}</h3>
-                                    <p>{reason}</p>
-                                    {awardedAt && <time className={styles.badgeDate} dateTime={badge.awardedAt ?? undefined}>
-                                        获得于 {awardedAt}
-                                    </time>}
-                                </div>
-                                <span className={styles.badgeCount}>×{badge.count}</span>
-                            </li>;
-                        })}
-                    </ul>
-                    : <div className={styles.badgeEmpty}>
-                        <span className={styles.emptyBadge} aria-hidden="true">☆</span>
-                        <p>暂无已获得徽章</p>
-                    </div>}
-            </section>
-
-            <section className={`${styles.panel} ${styles.projectPanel}`} aria-label="参与项目">
-                <header className={styles.panelHead}>
-                    <div>
-                        <h2>参与项目</h2>
-                    </div>
-                    <span className={styles.panelCount}>{Array.isArray(projects) ? `${projects.length} 个` : '—'}</span>
-                </header>
-                {!data ? <div className={styles.placeholder} aria-hidden="true">—</div>
-                    : projects === null ? <div className={styles.projectEmpty}>
-                        <span className={styles.emptyProject} aria-hidden="true">◇</span>
-                        <p>项目数据待接入</p>
-                    </div>
-                    : projects?.length ? <ul className={styles.projectList}>
-                        {projects.map(project => {
-                            const startedAt = displayDate(project.startedAt);
-                            const completedAt = displayDate(project.completedAt);
-                            const role = text(project.role);
-                            const summary = text(project.summary);
-                            const status = Object.hasOwn(statusNames, project.status)
-                                ? statusNames[project.status as keyof typeof statusNames] : '待核对';
-
-                            return <li key={project.id} className={styles.projectCard}>
-                                <div className={styles.projectInfo}>
-                                    <strong>{project.name}</strong>
-                                    {role && <span className={styles.projectRole}>{role}</span>}
-                                    {summary && <p className={styles.projectSummary}>{summary}</p>}
-                                    {startedAt && <time className={styles.projectDate} dateTime={project.startedAt ?? undefined}>
-                                        开始于 {startedAt}
-                                    </time>}
-                                    {completedAt && <time className={styles.projectDate} dateTime={project.completedAt ?? undefined}>
-                                        完成于 {completedAt}
-                                    </time>}
-                                </div>
-                                <span className={styles.projectStatus} data-status={project.status}>{status}</span>
-                            </li>;
-                        })}
-                    </ul>
-                    : <div className={styles.projectEmpty}>
-                        <span className={styles.emptyProject} aria-hidden="true">◇</span>
-                        <p>暂无参与项目</p>
-                    </div>}
-            </section>
         </div>
-
-    </div>;
+    );
 }

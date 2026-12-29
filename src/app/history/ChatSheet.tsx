@@ -6,9 +6,7 @@ import { useRouter } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 import { readMyChat, type ChatMessage } from '../../api/generated';
 import { readModelApiConfig, type ModelApiConfig } from '../settings/settings-api';
-import {
-    buildChatContext, CHAT_MAX_INPUT_CHARS, sendChatCompletion, type ChatCompletionMessage,
-} from './chat-api';
+import { buildChatContext, CHAT_MAX_INPUT_CHARS, sendChatCompletion, type ChatCompletionMessage } from './chat-api';
 import styles from './history.module.css';
 
 type Props = { accountId: string; id: string; close: () => void; expire: () => void };
@@ -20,7 +18,9 @@ type ModelState =
     | { kind: 'not-configured' | 'not-connected' | 'unavailable' | 'incomplete' };
 
 const providerNames: Record<NonNullable<ModelApiConfig['provider']>, string> = {
-    openai: 'OpenAI', deepseek: 'DeepSeek', openai_compatible: '自定义兼容接口',
+    openai: 'OpenAI',
+    deepseek: 'DeepSeek',
+    openai_compatible: '自定义兼容接口',
 };
 const CHAT_TIMEOUT_MS = 120000;
 
@@ -66,19 +66,27 @@ export default function ChatSheet({ accountId, id, close, expire }: Props) {
         const controller = new AbortController();
         const started = Date.now();
         const failed = '暂时无法读取此会话。';
-        void readMyChat({ baseUrl: process.env.NEXT_PUBLIC_BASE_PATH ?? '', path: { id },
-            signal: controller.signal, cache: 'no-store' }).then(({ data, response }) => {
-            if (controller.signal.aborted) return;
-            if (response?.status === 401) return router.replace('/login');
-            if (response?.status === 410) return expire();
-            if (!data || data.accountId !== accountId || data.id !== id || !Number.isFinite(data.remainingMs)) {
-                return setError(response?.status === 404 ? '会话不存在' : failed);
-            }
-            // 从发起请求时保守计时，不能借传输耗时延长可见时间。
-            const until = started + data.remainingMs;
-            if (Date.now() > until) return expire();
-            setTranscript({ title: data.title, messages: data.messages, until });
-        }).catch(() => { if (!controller.signal.aborted) setError(failed); });
+        void readMyChat({
+            baseUrl: process.env.NEXT_PUBLIC_BASE_PATH ?? '',
+            path: { id },
+            signal: controller.signal,
+            cache: 'no-store',
+        })
+            .then(({ data, response }) => {
+                if (controller.signal.aborted) return;
+                if (response?.status === 401) return router.replace('/login');
+                if (response?.status === 410) return expire();
+                if (!data || data.accountId !== accountId || data.id !== id || !Number.isFinite(data.remainingMs)) {
+                    return setError(response?.status === 404 ? '会话不存在' : failed);
+                }
+                // 从发起请求时保守计时，不能借传输耗时延长可见时间。
+                const until = started + data.remainingMs;
+                if (Date.now() > until) return expire();
+                setTranscript({ title: data.title, messages: data.messages, until });
+            })
+            .catch(() => {
+                if (!controller.signal.aborted) setError(failed);
+            });
         return () => controller.abort();
     }, [accountId, expire, id, revision, router]);
 
@@ -97,8 +105,12 @@ export default function ChatSheet({ accountId, id, close, expire }: Props) {
                 state = { kind: 'unavailable' };
             } else if (!data.configured) {
                 state = { kind: 'not-configured' };
-            } else if (!data.provider || !data.model?.trim() || data.apiKeyConfigured !== true
-                || (data.provider === 'openai_compatible' && !data.baseUrl?.trim())) {
+            } else if (
+                !data.provider ||
+                !data.model?.trim() ||
+                data.apiKeyConfigured !== true ||
+                (data.provider === 'openai_compatible' && !data.baseUrl?.trim())
+            ) {
                 state = { kind: 'incomplete' };
             } else {
                 state = { kind: 'ready', config: { ...data, provider: data.provider, model: data.model.trim() } };
@@ -110,7 +122,9 @@ export default function ChatSheet({ accountId, id, close, expire }: Props) {
 
     useEffect(() => {
         if (!transcript) return;
-        const check = () => { if (Date.now() > transcript.until) expire(); };
+        const check = () => {
+            if (Date.now() > transcript.until) expire();
+        };
         const timer = window.setTimeout(expire, Math.max(0, transcript.until - Date.now() + 1));
         document.addEventListener('visibilitychange', check);
         return () => {
@@ -128,7 +142,7 @@ export default function ChatSheet({ accountId, id, close, expire }: Props) {
     }, [canChat]);
 
     function retryModel() {
-        setModelRevision(value => value + 1);
+        setModelRevision((value) => value + 1);
     }
 
     async function send() {
@@ -137,8 +151,10 @@ export default function ChatSheet({ accountId, id, close, expire }: Props) {
         const prompt = draft.trim();
         if (!prompt || prompt.length > CHAT_MAX_INPUT_CHARS) return;
 
-        const history: ChatCompletionMessage[] = [...transcript?.messages ?? [], ...messages]
-            .map(message => ({ role: message.role, content: message.text }));
+        const history: ChatCompletionMessage[] = [...(transcript?.messages ?? []), ...messages].map((message) => ({
+            role: message.role,
+            content: message.text,
+        }));
         const context = buildChatContext(history, prompt);
         const controller = new AbortController();
         let timedOut = false;
@@ -153,7 +169,11 @@ export default function ChatSheet({ accountId, id, close, expire }: Props) {
         setNotice('');
 
         try {
-            const reply = await sendChatCompletion({ accountId, messages: context.messages, signal: controller.signal });
+            const reply = await sendChatCompletion({
+                accountId,
+                messages: context.messages,
+                signal: controller.signal,
+            });
             if (controller.signal.aborted) {
                 if (timedOut) {
                     setPending(undefined);
@@ -170,15 +190,17 @@ export default function ChatSheet({ accountId, id, close, expire }: Props) {
                 }
                 setDraft(prompt);
                 if (reply.kind === 'not-configured') {
-                    setModelRevision(value => value + 1);
+                    setModelRevision((value) => value + 1);
                 } else {
                     setSendError(reply.message);
                 }
                 return;
             }
-            setMessages(current => [...current,
+            setMessages((current) => [
+                ...current,
                 { role: 'user', text: prompt },
-                { role: 'assistant', text: reply.data.message.content }]);
+                { role: 'assistant', text: reply.data.message.content },
+            ]);
             setPending(undefined);
             setNotice(context.truncated ? '较早的消息超出上下文限制，本次只向模型发送了最近的消息。' : '');
         } finally {
@@ -193,73 +215,171 @@ export default function ChatSheet({ accountId, id, close, expire }: Props) {
         activeRequest.current = null;
         controller.abort();
         setPending(undefined);
-        setDraft(value => value || pending.text);
+        setDraft((value) => value || pending.text);
         setNotice('已停止生成。');
     }
 
-    const shownMessages: ChatMessage[] = [...transcript?.messages ?? [], ...messages];
-    const placeholder = pending ? '模型正在回答…'
-        : config ? (conversation ? '继续说…' : '跟 Agent 说点什么…')
-            : modelState.kind === 'loading' ? '正在读取模型配置…'
-                : modelState.kind === 'not-configured' || modelState.kind === 'incomplete' ? '请先完成模型配置'
-                    : 'AI 对话暂不可用';
+    const shownMessages: ChatMessage[] = [...(transcript?.messages ?? []), ...messages];
+    const placeholder = pending
+        ? '模型正在回答…'
+        : config
+          ? conversation
+              ? '继续说…'
+              : '跟 Agent 说点什么…'
+          : modelState.kind === 'loading'
+            ? '正在读取模型配置…'
+            : modelState.kind === 'not-configured' || modelState.kind === 'incomplete'
+              ? '请先完成模型配置'
+              : 'AI 对话暂不可用';
 
-    return <div className={styles.overlay} onClick={event => { if (event.target === event.currentTarget) close(); }}>
-        <section className={styles.sheet} role="dialog" aria-labelledby="chat-title">
-            <header>
-                <h2 id="chat-title">{transcript?.title ?? 'AI 对话'}</h2>
-                <button type="button" className={styles.close} onClick={close}>收起</button>
-            </header>
-            <p className={styles.modelStatus} data-state={modelState.kind}
-                role={modelState.kind === 'not-connected' || modelState.kind === 'unavailable' ? 'alert' : 'status'}>
-                {modelState.kind === 'loading' && '正在读取模型配置…'}
-                {modelState.kind === 'ready' && <>当前模型：{providerNames[modelState.config.provider]} · {modelState.config.model}</>}
-                {modelState.kind === 'not-configured' && <>
-                    尚未配置大模型。<Link href="/settings" onClick={close}>前往设置</Link>
-                </>}
-                {modelState.kind === 'incomplete' && <>
-                    模型配置不完整。<Link href="/settings" onClick={close}>检查设置</Link>
-                </>}
-                {modelState.kind === 'not-connected' && <>
-                    AI 对话服务尚未接入后端。<button type="button" onClick={retryModel}>重新读取</button>
-                </>}
-                {modelState.kind === 'unavailable' && <>
-                    模型配置暂不可用。<button type="button" onClick={retryModel}>重新读取</button>
-                </>}
-            </p>
-            {!ready ? error ? <p role="alert">{error}<button onClick={() => {
-                setError('');
-                setRevision(value => value + 1);
-            }}>重新读取</button></p> : <p role="status">正在核对会话…</p> : <>
-                {conversation ? <div ref={flow} className={styles.flow} role="log" aria-label="当前会话">
-                    {!shownMessages.length && !pending && <p>暂无消息</p>}
-                    {shownMessages.map((message, index) =>
-                        <p key={`${message.role}-${index}`} data-role={message.role}>{message.text}</p>)}
-                    {pending && <p data-role="user">{pending.text}</p>}
-                    {pending && <p className={styles.typing} role="status">正在等待模型回答…</p>}
-                </div> : <div className={styles.welcome}>
-                    <span className={styles.welcomeMark} aria-hidden="true">✦</span>
-                    <p>有什么想聊的？</p>
-                </div>}
-                {sendError && <div className={styles.chatError} role="alert" data-error={sendError}>
-                    <span>{sendError}</span>
-                    {draft.trim() && !pending && <button type="button" onClick={() => void send()}>重试</button>}
-                </div>}
-                {notice && <p className={styles.chatNotice} role="status">{notice}</p>}
-                <textarea ref={input} rows={conversation ? 1 : 3} aria-label="对话输入" value={draft}
-                    maxLength={CHAT_MAX_INPUT_CHARS} disabled={!canChat}
-                    placeholder={placeholder}
-                    onChange={event => setDraft(event.target.value)} onKeyDown={event => {
-                        if (event.key !== 'Enter' || event.shiftKey || event.nativeEvent.isComposing) return;
-                        event.preventDefault();
-                        void send();
-                    }} />
-                <footer>{pending
-                    ? <button type="button" className={styles.stop} onClick={stop}>停止生成</button>
-                    : <button type="button" className={styles.primary} disabled={!canChat || !draft.trim()}
-                        onClick={() => void send()}>发送</button>}
-                </footer>
-            </>}
-        </section>
-    </div>;
+    return (
+        <div
+            className={styles.overlay}
+            onClick={(event) => {
+                if (event.target === event.currentTarget) close();
+            }}
+        >
+            <section className={styles.sheet} role="dialog" aria-labelledby="chat-title">
+                <header>
+                    <h2 id="chat-title">{transcript?.title ?? 'AI 对话'}</h2>
+                    <button type="button" className={styles.close} onClick={close}>
+                        收起
+                    </button>
+                </header>
+                <p
+                    className={styles.modelStatus}
+                    data-state={modelState.kind}
+                    role={modelState.kind === 'not-connected' || modelState.kind === 'unavailable' ? 'alert' : 'status'}
+                >
+                    {modelState.kind === 'loading' && '正在读取模型配置…'}
+                    {modelState.kind === 'ready' && (
+                        <>
+                            当前模型：{providerNames[modelState.config.provider]} · {modelState.config.model}
+                        </>
+                    )}
+                    {modelState.kind === 'not-configured' && (
+                        <>
+                            尚未配置大模型。
+                            <Link href="/settings" onClick={close}>
+                                前往设置
+                            </Link>
+                        </>
+                    )}
+                    {modelState.kind === 'incomplete' && (
+                        <>
+                            模型配置不完整。
+                            <Link href="/settings" onClick={close}>
+                                检查设置
+                            </Link>
+                        </>
+                    )}
+                    {modelState.kind === 'not-connected' && (
+                        <>
+                            AI 对话服务尚未接入后端。
+                            <button type="button" onClick={retryModel}>
+                                重新读取
+                            </button>
+                        </>
+                    )}
+                    {modelState.kind === 'unavailable' && (
+                        <>
+                            模型配置暂不可用。
+                            <button type="button" onClick={retryModel}>
+                                重新读取
+                            </button>
+                        </>
+                    )}
+                </p>
+                {!ready ? (
+                    error ? (
+                        <p role="alert">
+                            {error}
+                            <button
+                                onClick={() => {
+                                    setError('');
+                                    setRevision((value) => value + 1);
+                                }}
+                            >
+                                重新读取
+                            </button>
+                        </p>
+                    ) : (
+                        <p role="status">正在核对会话…</p>
+                    )
+                ) : (
+                    <>
+                        {conversation ? (
+                            <div ref={flow} className={styles.flow} role="log" aria-label="当前会话">
+                                {!shownMessages.length && !pending && <p>暂无消息</p>}
+                                {shownMessages.map((message, index) => (
+                                    <p key={`${message.role}-${index}`} data-role={message.role}>
+                                        {message.text}
+                                    </p>
+                                ))}
+                                {pending && <p data-role="user">{pending.text}</p>}
+                                {pending && (
+                                    <p className={styles.typing} role="status">
+                                        正在等待模型回答…
+                                    </p>
+                                )}
+                            </div>
+                        ) : (
+                            <div className={styles.welcome}>
+                                <span className={styles.welcomeMark} aria-hidden="true">
+                                    ✦
+                                </span>
+                                <p>有什么想聊的？</p>
+                            </div>
+                        )}
+                        {sendError && (
+                            <div className={styles.chatError} role="alert" data-error={sendError}>
+                                <span>{sendError}</span>
+                                {draft.trim() && !pending && (
+                                    <button type="button" onClick={() => void send()}>
+                                        重试
+                                    </button>
+                                )}
+                            </div>
+                        )}
+                        {notice && (
+                            <p className={styles.chatNotice} role="status">
+                                {notice}
+                            </p>
+                        )}
+                        <textarea
+                            ref={input}
+                            rows={conversation ? 1 : 3}
+                            aria-label="对话输入"
+                            value={draft}
+                            maxLength={CHAT_MAX_INPUT_CHARS}
+                            disabled={!canChat}
+                            placeholder={placeholder}
+                            onChange={(event) => setDraft(event.target.value)}
+                            onKeyDown={(event) => {
+                                if (event.key !== 'Enter' || event.shiftKey || event.nativeEvent.isComposing) return;
+                                event.preventDefault();
+                                void send();
+                            }}
+                        />
+                        <footer>
+                            {pending ? (
+                                <button type="button" className={styles.stop} onClick={stop}>
+                                    停止生成
+                                </button>
+                            ) : (
+                                <button
+                                    type="button"
+                                    className={styles.primary}
+                                    disabled={!canChat || !draft.trim()}
+                                    onClick={() => void send()}
+                                >
+                                    发送
+                                </button>
+                            )}
+                        </footer>
+                    </>
+                )}
+            </section>
+        </div>
+    );
 }

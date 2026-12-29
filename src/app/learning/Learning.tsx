@@ -35,10 +35,7 @@ function buildLearningLink(courseId: string, chapter?: string) {
 }
 
 function areRequiredTasksDone(chapter: Chapter) {
-    return (
-        chapter['totalRequiredTasks'] > 0 &&
-        chapter['completedRequiredTasks'] === chapter['totalRequiredTasks']
-    );
+    return chapter['totalRequiredTasks'] > 0 && chapter['completedRequiredTasks'] === chapter['totalRequiredTasks'];
 }
 
 // 管理后台维护的课程/章节内容和附件由接口返回，前端按可选字段校验并渲染。
@@ -119,11 +116,12 @@ function normalizeResource(item: unknown, position = 0): LearningResource | null
         memo: firstText('memo', 'description') || null,
         fileName,
         mediaType: firstText('mediaType', 'media_type') || null,
-        sizeBytes: typeof source['sizeBytes'] === 'number'
-            ? source['sizeBytes']
-            : typeof source['size_bytes'] === 'number'
-              ? source['size_bytes']
-              : null,
+        sizeBytes:
+            typeof source['sizeBytes'] === 'number'
+                ? source['sizeBytes']
+                : typeof source['size_bytes'] === 'number'
+                  ? source['size_bytes']
+                  : null,
     };
 }
 
@@ -138,9 +136,7 @@ function normalizeResources(items: unknown): LearningResource[] {
 
 /** 任务级资料沿用课程资料结构；接口未返回或结构不完整时不提供空入口。 */
 function getTaskResources(task: Task): LearningResource[] {
-    return normalizeResources((task as TaskDetails)['resources']).filter((item) =>
-        Boolean(getResourceHref(item.url))
-    );
+    return normalizeResources((task as TaskDetails)['resources']).filter((item) => Boolean(getResourceHref(item.url)));
 }
 
 /** 任务资料统一并入本章参考资料，并保留来源任务名称供定位。 */
@@ -247,9 +243,7 @@ function ResourceList({
     return (
         <>
             <ul
-                className={[styles.resourceList, compact ? styles.resourceListCompact : '']
-                    .filter(Boolean)
-                    .join(' ')}
+                className={[styles.resourceList, compact ? styles.resourceListCompact : ''].filter(Boolean).join(' ')}
                 aria-label={label}
             >
                 {items.map((item, index) => {
@@ -262,21 +256,20 @@ function ResourceList({
 
                     if (isFile) {
                         return (
-                            <li className={styles.resourceRow} data-kind="file"
-                                key={`${item.id ?? item.fileName ?? item.name}-${index}`}>
+                            <li
+                                className={styles.resourceRow}
+                                data-kind="file"
+                                key={`${item.id ?? item.fileName ?? item.name}-${index}`}
+                            >
                                 <div className={styles.resourceFileInfo}>
-                                    <strong className={styles.resourceName}>
-                                        {item.name || '未命名资料'}
-                                    </strong>
+                                    <strong className={styles.resourceName}>{item.name || '未命名资料'}</strong>
                                     {item.sourceTask && (
                                         <span className={styles.resourceSource}>任务资料 · {item.sourceTask}</span>
                                     )}
                                     {item.memo && <p className={styles.resourceMemo}>{item.memo}</p>}
                                     {(fileType || sizeText || (item.fileName && item.fileName !== item.name)) && (
                                         <div className={styles.resourceFileMeta}>
-                                            {fileType && (
-                                                <span className={styles.resourceFileTag}>{fileType}</span>
-                                            )}
+                                            {fileType && <span className={styles.resourceFileTag}>{fileType}</span>}
                                             {item.fileName && item.fileName !== item.name && (
                                                 <span className={styles.resourceFileName}>{item.fileName}</span>
                                             )}
@@ -304,16 +297,11 @@ function ResourceList({
                     }
 
                     return (
-                        <li className={styles.resourceRow} data-kind="link"
-                            key={`${item.id ?? item.name}-${index}`}>
+                        <li className={styles.resourceRow} data-kind="link" key={`${item.id ?? item.name}-${index}`}>
                             <div className={styles.resourceInfo}>
-                                <strong className={styles.resourceName}>
-                                    {item.name || '未命名资料'}
-                                </strong>
+                                <strong className={styles.resourceName}>{item.name || '未命名资料'}</strong>
                                 <span className={styles.resourceUrl}>{url || '—'}</span>
-                                {item.code && (
-                                    <span className={styles.resourceCode}>提取码 {item.code}</span>
-                                )}
+                                {item.code && <span className={styles.resourceCode}>提取码 {item.code}</span>}
                                 {item.sourceTask && (
                                     <span className={styles.resourceSource}>任务资料 · {item.sourceTask}</span>
                                 )}
@@ -387,7 +375,9 @@ export default function Learning({
             const result = await readProgress({ ...PROGRESS_OPTIONS, signal });
 
             // 切换账号或开始保存后，旧请求即使晚到也不能覆盖新快照。
-            if (signal?.aborted || requestId !== latestRequestId.current) return;
+            if (signal?.aborted || requestId !== latestRequestId.current) {
+                return;
+            }
             if (result['response']?.['status'] === 401) {
                 setSnapshot(undefined);
                 router.replace('/login');
@@ -493,10 +483,7 @@ export default function Learning({
     return (
         <div className={styles.shell} data-dark={dark}>
             <div className={styles.content} role="region" aria-label="本人学习进度" aria-busy={saving}>
-                <div
-                    className={styles.heading}
-                    data-chapter={chapter && !isInvalidSelection ? 'true' : undefined}
-                >
+                <div className={styles.heading} data-chapter={chapter && !isInvalidSelection ? 'true' : undefined}>
                     {chapter && course && !isInvalidSelection && (
                         <Link
                             className={styles.backButton}
@@ -517,9 +504,7 @@ export default function Learning({
                         </span>
                     )}
                     {!chapter && course && !isInvalidSelection && resumeIndex >= 0 && (
-                        <Link href={buildLearningLink(course['id'], resumeId)}>
-                            继续第 {resumeIndex + 1} 章 →
-                        </Link>
+                        <Link href={buildLearningLink(course['id'], resumeId)}>继续第 {resumeIndex + 1} 章 →</Link>
                     )}
                 </div>
                 {saving && (
@@ -535,10 +520,7 @@ export default function Learning({
                 ) : !courses.length ? (
                     <p>暂未分配课程，请等待培养安排。</p>
                 ) : chapter && course ? (
-                    <ChapterDetail
-                        {...{ chapter, course, saving, save, notice }}
-                        levelName={level?.['name']}
-                    />
+                    <ChapterDetail {...{ chapter, course, saving, save, notice }} levelName={level?.['name']} />
                 ) : (
                     <div className={styles.columns}>
                         <section>
@@ -574,10 +556,7 @@ export default function Learning({
                             ))}
                         </section>
                         {course ? (
-                            <CourseList
-                                {...{ course, saving, save, notice }}
-                                draftScope={snapshot['draftScope']}
-                            />
+                            <CourseList {...{ course, saving, save, notice }} draftScope={snapshot['draftScope']} />
                         ) : (
                             <p>该等级暂无课程。</p>
                         )}
@@ -710,13 +689,7 @@ function HomeworkProgress({
 }) {
     const rejection = homework['reportRejection'];
     const { step, label, badge, rejected } = reportStage(homework);
-    const tone = rejected
-        ? 'rejected'
-        : homework['reportPassed']
-          ? 'passed'
-          : step === 4
-            ? 'scheduled'
-            : 'pending';
+    const tone = rejected ? 'rejected' : homework['reportPassed'] ? 'passed' : step === 4 ? 'scheduled' : 'pending';
 
     return (
         <section className={styles.homework} aria-label="作业汇报进度">
@@ -757,16 +730,13 @@ function HomeworkProgress({
                 </div>
             </div>
             {rejection && (
-                <p className={styles.feedback}>
-                    现场未通过原因：{rejection['reason'] ?? '原记录未填写，待核对'}
-                </p>
+                <p className={styles.feedback}>现场未通过原因：{rejection['reason'] ?? '原记录未填写，待核对'}</p>
             )}
-            {homework['reviewComment'] && (
-                <p className={styles.feedback}>审核意见：{homework['reviewComment']}</p>
-            )}
+            {homework['reviewComment'] && <p className={styles.feedback}>审核意见：{homework['reviewComment']}</p>}
             {homework['schedule'] && (
                 <p className={styles.feedback}>
-                    {homework['schedule']['batchName']}{' · '}
+                    {homework['schedule']['batchName']}
+                    {' · '}
                     {reportTime(homework['schedule']['date'], homework['schedule']['period'])} · 评审助教
                     {homework['schedule']['assistantName'] ?? '未安排'}
                 </p>
@@ -784,11 +754,7 @@ function ProgressBar({ chapter, showCount = true }: { chapter: Chapter; showCoun
                     必做 {chapter['completedRequiredTasks']}/{chapter['totalRequiredTasks']}
                 </small>
             )}
-            <progress
-                aria-label={`${chapter['name']}必做进度`}
-                max={100}
-                value={chapter['progressPercent']}
-            />
+            <progress aria-label={`${chapter['name']}必做进度`} max={100} value={chapter['progressPercent']} />
             <span>{chapter['progressPercent']}%</span>
         </div>
     );
@@ -815,43 +781,41 @@ function TaskItem({
 
     return (
         <div className={`${styles.row} ${styles.taskRow}`} data-done={task['done'] ? 'true' : 'false'}>
-                <span className={styles.taskNumber} aria-hidden="true">
-                    {String(index).padStart(2, '0')}
-                </span>
-                <div className={styles.taskBody}>
-                    <div className={styles.taskTitle}>
-                        <strong className={styles.taskName}>{task['name']}</strong>
-                        <em data-kind={task['requirement']}>
-                            {task['requirement'] === 'required'
-                                ? '必做'
-                                : task['requirement'] === 'optional'
-                                  ? '选做'
-                                  : '未分类'}
-                        </em>
-                    </div>
-                    <div className={styles.taskMeta}>
-                        {minutes ? `预计 ${minutes} 分钟 · ` : ''}
-                        {progressText}
-                    </div>
-                    {task['description'] && <p className={styles.taskDescription}>{task['description']}</p>}
+            <span className={styles.taskNumber} aria-hidden="true">
+                {String(index).padStart(2, '0')}
+            </span>
+            <div className={styles.taskBody}>
+                <div className={styles.taskTitle}>
+                    <strong className={styles.taskName}>{task['name']}</strong>
+                    <em data-kind={task['requirement']}>
+                        {task['requirement'] === 'required'
+                            ? '必做'
+                            : task['requirement'] === 'optional'
+                              ? '选做'
+                              : '未分类'}
+                    </em>
                 </div>
-                <div className={styles.taskSide}>
-                    <label className={styles.taskCheck}>
-                        <input
-                            type="checkbox"
-                            checked={task['done']}
-                            aria-label={task['name']}
-                            disabled={
-                                saving ||
-                                (task['requirement'] === 'required' &&
-                                    course['requiredTasksLocked'] !== false)
-                            }
-                            onChange={() => save(course, chapter, !task['done'], task['id'])}
-                        />
-                        <span>{task['done'] ? '已完成' : '未完成'}</span>
-                    </label>
+                <div className={styles.taskMeta}>
+                    {minutes ? `预计 ${minutes} 分钟 · ` : ''}
+                    {progressText}
                 </div>
+                {task['description'] && <p className={styles.taskDescription}>{task['description']}</p>}
             </div>
+            <div className={styles.taskSide}>
+                <label className={styles.taskCheck}>
+                    <input
+                        type="checkbox"
+                        checked={task['done']}
+                        aria-label={task['name']}
+                        disabled={
+                            saving || (task['requirement'] === 'required' && course['requiredTasksLocked'] !== false)
+                        }
+                        onChange={() => save(course, chapter, !task['done'], task['id'])}
+                    />
+                    <span>{task['done'] ? '已完成' : '未完成'}</span>
+                </label>
+            </div>
+        </div>
     );
 }
 
@@ -899,11 +863,7 @@ function ChapterDetail({
                     </h2>
                     {materialNotes && <p className={styles.asideNote}>{materialNotes}</p>}
                     {courseResources.length > 0 ? (
-                        <ResourceList
-                            items={courseResources}
-                            label={`${course['name']}课程资源与资料`}
-                            compact
-                        />
+                        <ResourceList items={courseResources} label={`${course['name']}课程资源与资料`} compact />
                     ) : (
                         <p className={styles.asideEmpty}>暂无课程资料</p>
                     )}
@@ -914,11 +874,7 @@ function ChapterDetail({
                     </h2>
                     {referenceNotes && <p className={styles.asideNote}>{referenceNotes}</p>}
                     {references.length > 0 ? (
-                        <ResourceList
-                            items={references}
-                            label={`${chapter['name']}本章参考资料`}
-                            compact
-                        />
+                        <ResourceList items={references} label={`${chapter['name']}本章参考资料`} compact />
                     ) : (
                         <p className={styles.asideEmpty}>暂无参考资料</p>
                     )}
@@ -944,10 +900,7 @@ function ChapterDetail({
                 {notice && <ProgressNotice message={notice} />}
                 <nav className={styles.chapterNav} aria-label="章节导航">
                     {previous ? (
-                        <Link
-                            className={styles.navButton}
-                            href={buildLearningLink(course['id'], previous.id)}
-                        >
+                        <Link className={styles.navButton} href={buildLearningLink(course['id'], previous.id)}>
                             ← 上一章
                         </Link>
                     ) : (

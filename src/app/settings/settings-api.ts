@@ -57,7 +57,7 @@ async function request<Result>(path: string, init?: RequestInit): Promise<Settin
             ...init,
         });
         if (!response.ok) return { response };
-        const data = await response.json().catch(() => undefined) as Result | undefined;
+        const data = (await response.json().catch(() => undefined)) as Result | undefined;
         return { data, response };
     } catch {
         return {};
@@ -73,10 +73,22 @@ export function responseFailure(response: Response | undefined, fallback: string
     return fallback;
 }
 
+/**
+ * 读取当前账号的通知偏好，不从浏览器缓存补造后端状态。
+ *
+ * @param signal 可选的请求取消信号。
+ * @returns 通知偏好读取结果或服务端响应状态。
+ */
 export function readNotificationSettings(signal?: AbortSignal) {
     return request<NotificationSettings>('/api/v1/me/notification-preferences', { signal });
 }
 
+/**
+ * 一次性保存当前账号完整通知偏好。
+ *
+ * @param preferences 用户确认的整组通知开关值。
+ * @returns 服务端保存结果或响应状态。
+ */
 export function saveNotificationSettings(preferences: NotificationPreferences) {
     return request<NotificationSettings>('/api/v1/me/notification-preferences', {
         method: 'PUT',
@@ -85,10 +97,22 @@ export function saveNotificationSettings(preferences: NotificationPreferences) {
     });
 }
 
+/**
+ * 读取当前账号模型 API 配置摘要，不返回密钥明文。
+ *
+ * @param signal 可选的请求取消信号。
+ * @returns 脱敏模型配置或服务端响应状态。
+ */
 export function readModelApiConfig(signal?: AbortSignal) {
     return request<ModelApiConfig>('/api/v1/me/model-api-config', { signal });
 }
 
+/**
+ * 保存当前账号模型服务商、模型和密钥。
+ *
+ * @param input 当前确认的模型配置及可选新密钥。
+ * @returns 脱敏配置结果或服务端响应状态。
+ */
 export function saveModelApiConfig(input: ModelApiInput) {
     return request<ModelApiConfig>('/api/v1/me/model-api-config', {
         method: 'PUT',
@@ -97,6 +121,12 @@ export function saveModelApiConfig(input: ModelApiInput) {
     });
 }
 
+/**
+ * 用本次输入的模型配置测试服务商连接。
+ *
+ * @param input 本次测试使用的配置和密钥。
+ * @returns 连通结果及服务端响应状态。
+ */
 export function testModelApiConfig(input: ModelApiInput) {
     return request<ModelApiTestResult>('/api/v1/me/model-api-config/test', {
         method: 'POST',
@@ -105,10 +135,21 @@ export function testModelApiConfig(input: ModelApiInput) {
     });
 }
 
+/**
+ * 删除当前登录账号的模型 API 配置。
+ *
+ * @returns 删除回执或服务端响应状态。
+ */
 export function deleteModelApiConfig() {
     return request<{ deleted: boolean }>('/api/v1/me/model-api-config', { method: 'DELETE' });
 }
 
+/**
+ * 读取当前登录账号所属协会的管理资料。
+ *
+ * @param signal 可选的请求取消信号。
+ * @returns 协会资料或服务端响应状态。
+ */
 export function readAssociationProfile(signal?: AbortSignal) {
     return request<AssociationProfile>('/api/v1/me/association-profile', { signal });
 }

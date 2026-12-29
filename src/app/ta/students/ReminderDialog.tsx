@@ -49,7 +49,10 @@ export default function ReminderDialog({ recipient, tutorId, courseId, close, re
         setStatus('pending');
         try {
             const { data, response, error } = await sendTutorReminder({
-                baseUrl: process.env.NEXT_PUBLIC_BASE_PATH ?? '', signal, path: { id: recipient.id }, body,
+                baseUrl: process.env.NEXT_PUBLIC_BASE_PATH ?? '',
+                signal,
+                path: { id: recipient.id },
+                body,
             });
             if (signal.aborted || denied(response?.status)) return;
             if (response?.status === 404) return removed();
@@ -62,9 +65,17 @@ export default function ReminderDialog({ recipient, tutorId, courseId, close, re
                 setStatus('rejected');
                 return;
             }
-            if (!data || data.tutorId !== tutorId || data.studentId !== recipient.id || data.courseId !== body.courseId
-                || data.requestKey !== requestKey || !data.messageId?.trim() || !Number.isSafeInteger(data.sentAtMs)
-                || data.sentAtMs < 0) throw new Error();
+            if (
+                !data ||
+                data.tutorId !== tutorId ||
+                data.studentId !== recipient.id ||
+                data.courseId !== body.courseId ||
+                data.requestKey !== requestKey ||
+                !data.messageId?.trim() ||
+                !Number.isSafeInteger(data.sentAtMs) ||
+                data.sentAtMs < 0
+            )
+                throw new Error();
             setNotice(`已向${recipient.name}发送站内提醒。`);
             setStatus('sent');
         } catch {
@@ -76,20 +87,41 @@ export default function ReminderDialog({ recipient, tutorId, courseId, close, re
         }
     }
 
-    return <dialog ref={dialog} className={styles.reminder} aria-label="发送站内提醒" onCancel={event => {
-        event.preventDefault();
-        if (!pending.current) close();
-    }}>
-        <h2>发送站内提醒</h2>
-        <p>收件人：<b>{recipient.name}</b></p>
-        <label>提醒内容<textarea rows={4} value={content} readOnly={status !== 'editing'}
-            onChange={event => setContent(event.target.value)} /></label>
-        <small>同一学员当天只接收一次学习提醒。</small>
-        {notice && <p role={status === 'sent' ? 'status' : 'alert'}>{notice}</p>}
-        <div className={styles.actions}>
-            <button disabled={status === 'pending'} onClick={close}>{finished ? '关闭' : '取消'}</button>
-            {!finished && <button className={styles.send} disabled={!content.trim() || status === 'pending'}
-                onClick={send}>{status === 'pending' ? '发送中…' : status === 'retry' ? '重试发送' : '确认发送'}</button>}
-        </div>
-    </dialog>;
+    return (
+        <dialog
+            ref={dialog}
+            className={styles.reminder}
+            aria-label="发送站内提醒"
+            onCancel={(event) => {
+                event.preventDefault();
+                if (!pending.current) close();
+            }}
+        >
+            <h2>发送站内提醒</h2>
+            <p>
+                收件人：<b>{recipient.name}</b>
+            </p>
+            <label>
+                提醒内容
+                <textarea
+                    rows={4}
+                    value={content}
+                    readOnly={status !== 'editing'}
+                    onChange={(event) => setContent(event.target.value)}
+                />
+            </label>
+            <small>同一学员当天只接收一次学习提醒。</small>
+            {notice && <p role={status === 'sent' ? 'status' : 'alert'}>{notice}</p>}
+            <div className={styles.actions}>
+                <button disabled={status === 'pending'} onClick={close}>
+                    {finished ? '关闭' : '取消'}
+                </button>
+                {!finished && (
+                    <button className={styles.send} disabled={!content.trim() || status === 'pending'} onClick={send}>
+                        {status === 'pending' ? '发送中…' : status === 'retry' ? '重试发送' : '确认发送'}
+                    </button>
+                )}
+            </div>
+        </dialog>
+    );
 }

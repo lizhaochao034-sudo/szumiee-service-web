@@ -61,7 +61,9 @@ export default function LoginForm() {
                 if (active) setSessionChecked(true);
             });
 
-        return () => { active = false; };
+        return () => {
+            active = false;
+        };
     }, [router]);
 
     function handleRememberPreference(event: ChangeEvent<HTMLInputElement>) {
@@ -105,8 +107,12 @@ export default function LoginForm() {
             });
 
             if (!response.ok) {
-                const formError = response.status === 401 ? '用户名或密码不正确'
-                    : response.status === 503 ? '登录服务暂不可用，请稍后重试。' : '登录失败，请稍后重试。';
+                const formError =
+                    response.status === 401
+                        ? '用户名或密码不正确'
+                        : response.status === 503
+                          ? '登录服务暂不可用，请稍后重试。'
+                          : '登录失败，请稍后重试。';
 
                 setErrors({ ...validation, form: formError });
                 return;
@@ -140,42 +146,83 @@ export default function LoginForm() {
     const isWaiting = pending || !sessionChecked;
 
     return (
-        <form ref={formRef} method="post" action={`${base}/api/auth/login`} noValidate
-            onSubmit={handleSubmit} aria-busy={isWaiting}>
+        <form
+            ref={formRef}
+            method="post"
+            action={`${base}/api/auth/login`}
+            noValidate
+            onSubmit={handleSubmit}
+            aria-busy={isWaiting}
+        >
             <div className={styles.field}>
                 <label htmlFor="username">用户名</label>
-                <input id="username" name="username" autoComplete="username" placeholder="请输入用户名"
-                    required readOnly={isWaiting} aria-invalid={!!errors.username}
+                <input
+                    id="username"
+                    name="username"
+                    autoComplete="username"
+                    placeholder="请输入用户名"
+                    required
+                    readOnly={isWaiting}
+                    aria-invalid={!!errors.username}
                     aria-describedby={errors.username ? 'username-error' : undefined}
-                    onChange={() => setErrors((value) => ({ ...value, username: '', form: '' }))} />
-                {errors.username && <p id="username-error" className={styles.error}>{errors.username}</p>}
+                    onChange={() => setErrors((value) => ({ ...value, username: '', form: '' }))}
+                />
+                {errors.username && (
+                    <p id="username-error" className={styles.error}>
+                        {errors.username}
+                    </p>
+                )}
             </div>
             <div className={styles.field}>
                 <label htmlFor="password">密码</label>
                 <div className={styles.password}>
-                    <input id="password" name="password" type={passwordVisible ? 'text' : 'password'}
-                        autoComplete="current-password" placeholder="请输入密码" required readOnly={isWaiting}
+                    <input
+                        id="password"
+                        name="password"
+                        type={passwordVisible ? 'text' : 'password'}
+                        autoComplete="current-password"
+                        placeholder="请输入密码"
+                        required
+                        readOnly={isWaiting}
                         aria-invalid={!!errors.password}
                         aria-describedby={errors.password ? 'password-error' : undefined}
-                        onChange={() => setErrors((value) => ({ ...value, password: '', form: '' }))} />
-                    <button type="button" className={styles.toggle} aria-controls="password"
+                        onChange={() => setErrors((value) => ({ ...value, password: '', form: '' }))}
+                    />
+                    <button
+                        type="button"
+                        className={styles.toggle}
+                        aria-controls="password"
                         aria-label={passwordVisible ? '隐藏密码' : '显示密码'}
-                        onClick={() => setPasswordVisible(!passwordVisible)}>
-                        <span aria-hidden="true"
-                            className={passwordVisible ? styles.eye : [styles.eye, styles.eyeClosed].join(' ')} />
+                        onClick={() => setPasswordVisible(!passwordVisible)}
+                    >
+                        <span
+                            aria-hidden="true"
+                            className={passwordVisible ? styles.eye : [styles.eye, styles.eyeClosed].join(' ')}
+                        />
                     </button>
                 </div>
-                {errors.password && <p id="password-error" className={styles.error}>{errors.password}</p>}
+                {errors.password && (
+                    <p id="password-error" className={styles.error}>
+                        {errors.password}
+                    </p>
+                )}
             </div>
             <label className={styles.rememberDevice}>
-                <input type="checkbox" name="rememberDevice" defaultChecked={false}
-                    disabled={isWaiting} onChange={handleRememberPreference} />
+                <input
+                    type="checkbox"
+                    name="rememberDevice"
+                    defaultChecked={false}
+                    disabled={isWaiting}
+                    onChange={handleRememberPreference}
+                />
                 <span>
                     <strong>记住本机登录（30天）</strong>
                     <span className={styles.rememberNote}>仅建议在个人设备启用；退出登录后会立即失效。</span>
                 </span>
             </label>
-            <p className={[styles.error, styles.formError].join(' ')} role="alert">{errors.form}</p>
+            <p className={[styles.error, styles.formError].join(' ')} role="alert">
+                {errors.form}
+            </p>
             <button type="submit" className={styles.submit} disabled={isWaiting}>
                 {pending ? '登录中…' : '登录'}
             </button>

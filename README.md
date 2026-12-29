@@ -96,46 +96,37 @@ npm run api:check -- ../szumiee-service-api/docs/learning.openapi.json
 
 ## 代码地图
 
-主要目录与学习进度入口（节选）：
+主要模块和入口文件职责：
 
 ```text
 szumiee-service-web/
-├── api/learning.openapi.json   # 生成客户端所用的接口快照
-├── deploy/                     # Web 服务部署配置
-├── docs/                       # 前后端对接说明
-├── public/                     # 静态资源与旧页面
-├── scripts/                    # 接口一致性检查和联调脚本
+├── api/learning.openapi.json          # OpenAPI 契约快照
+├── deploy/                            # Web 部署配置
+├── docs/                              # 前后端接口协作说明
+├── public/                            # 静态资源与兼容旧页面
+├── scripts/                           # 契约检查和联调脚本
 └── src/
-    ├── api/generated/          # 自动生成的客户端和类型，不手改
+    ├── api/generated/                 # 生成客户端与类型，不手改
     └── app/
-        ├── layout.tsx          # 根布局与全局样式入口
-        ├── api/                # 同源请求代理
-        ├── today/Today.tsx     # 登录后的公共导航和内容区
-        ├── learning/
-        │   ├── page.tsx             # 解析课程、章节等链接参数
-        │   ├── Learning.tsx         # 总览、任务勾选、进度回读和章节详情
-        │   ├── learning.module.css  # 学习进度与作业弹窗样式
-        │   ├── HomeworkDraft.tsx    # 作业材料草稿与提交
-        │   └── HomeworkHistory.tsx  # 作业申请历史和材料查看
-        ├── ta/                 # 助教页面
-        └── mgmt/               # 部长页面
+        ├── layout.tsx                 # 根布局与全站基础样式
+        ├── api/auth/                  # 登录、登出和会话读取代理
+        ├── api/v1/[...path]/route.ts  # 业务 API 同源代理、文件上传下载
+        ├── today/Today.tsx            # 登录后公共框架与页面编排
+        ├── learning/                  # 学习总览、章节详情、材料草稿与历史
+        │   ├── page.tsx               # 解析等级、课程、章节链接参数
+        │   ├── Learning.tsx           # 进度总览、任务保存、章节详情和数据回读
+        │   ├── HomeworkDraft.tsx      # 作业材料草稿、上传和首次提交
+        │   └── HomeworkHistory.tsx    # 申请历史、材料详情与下载
+        ├── level/                     # 本人等级资格、申请和证书
+        ├── achievements/              # 本人成就与参与项目
+        ├── profile/、plan/、todos/、messages/ # 本人资料与日常功能
+        ├── settings/                  # 外观、通知、资料、协会和模型配置
+        ├── history/                   # 历史会话与 AI 对话
+        ├── ta/                        # 助教名册、关注、审核和汇报
+        └── mgmt/                      # 部长学生情况、发布和等级认定
 ```
 
-| 路径 | 作用 |
-| --- | --- |
-| `src/app/today/Today.tsx`、`today.module.css` | 统一页面壳、菜单、路由状态、底部对话入口；主题/宽屏由 `usePreferences` + `appearance.module.css` 提供 `--content`、色板。 |
-| `src/app/history/ChatSheet.tsx`、`chat-api.ts`、`history.module.css` | 历史会话/真实 AI 对话的展开层、模型摘要状态、请求适配、停止/重试与底部栏样式（同宽规则）。 |
-| `src/app/learning/`、`src/app/level/`、`src/app/plan/`、`src/app/todos/`、`src/app/messages/`、`src/app/profile/`、`src/app/achievements/`、`src/app/settings/` | 学员与通用功能。 |
-| `src/app/ta/students/StudentsPanel.tsx`、`students.module.css` | 负责学员六列、工作台三列/筛选、抽屉与提醒；助教工作台与名册读取严格校验。 |
-| `src/app/ta/review/ReviewPanel.tsx`、`ScorePreview.tsx` | 助教大作业审核、汇报队列、材料/评分与现场汇报评价。 |
-| `src/app/mgmt/publish/PublishForm.tsx`、`CandidatePanel.tsx`、`PublishedList.tsx`、`BatchPicker.tsx`、`AssistantPicker.tsx`、`ReportPeriodPicker.tsx`、`publish.module.css` | 部长汇报发布、改期、批次目录、评价助教选择、预览与已发布安排。 |
-| `src/app/mgmt/cert/MinisterPanel.tsx`、`minister.module.css` | 部长等级认定队列与批量/单条确认。 |
-| `src/app/mgmt/students/` | 部长学生概览、课程矩阵、汇报进展、只读学习详情。 |
-| `src/app/report-period.ts`、`report-period.css` | 全站共用日期+时段显示与选择控件。 |
-| `src/api/generated/` | 由 OpenAPI 生成的类型/SDK；禁止手工改。 `src/app/api/` 为同源认证/接口代理。 |
-| `scripts/check-api.mjs` | 在临时目录重新生成 SDK 并比对当前生成产物。 |
-| `scripts/check_home.*` | 历史隔离场景验证脚本，使用自建临时库/样本；不是当前真实副本的日常回归，可能需适配。 |
-| `api/learning.openapi.json` | API 契约快照。 |
+文件分工遵循：`page.tsx` 解析路由参数并进入 `Today.tsx`；`*Panel.tsx` 或同层主要组件负责页面与交互；`*.module.css` 负责模块样式；读写接口使用 `src/api/generated/`，由 Next Route Handler 转发至 API。
 
 ## 协作约定
 
