@@ -1,4 +1,4 @@
-/** 设置页后端接口的类型化适配；后端 OpenAPI 发布前先按协作文档保持请求与响应一致。 */
+/** 设置页同源请求适配，统一处理网络失败和 HTTP 状态。 */
 import type { ModelProvider } from './ModelProviderPicker';
 
 export type SettingsReply<Result> = { data?: Result; response?: Response };
@@ -36,6 +36,19 @@ export type ModelApiTestResult = {
     message?: string;
 };
 
+export type AppearanceSettings = {
+    accountId: string;
+    theme: 'light' | 'dark';
+    layout: 'standard' | 'wide';
+};
+
+export type SavedAiContext = {
+    accountId: string;
+    conversationId: string | null;
+    messages: { role: 'user' | 'assistant'; content: string }[];
+    updatedAt: string | null;
+};
+
 export type AssociationProfile = {
     accountId: string;
     configured: boolean;
@@ -57,7 +70,7 @@ async function request<Result>(path: string, init?: RequestInit): Promise<Settin
             ...init,
         });
         if (!response.ok) return { response };
-        const data = (await response.json().catch(() => undefined)) as Result | undefined;
+        const data = await response.json().catch(() => undefined) as Result | undefined;
         return { data, response };
     } catch {
         return {};
@@ -73,22 +86,10 @@ export function responseFailure(response: Response | undefined, fallback: string
     return fallback;
 }
 
-/**
- * 读取当前账号的通知偏好，不从浏览器缓存补造后端状态。
- *
- * @param signal 可选的请求取消信号。
- * @returns 通知偏好读取结果或服务端响应状态。
- */
 export function readNotificationSettings(signal?: AbortSignal) {
     return request<NotificationSettings>('/api/v1/me/notification-preferences', { signal });
 }
 
-/**
- * 一次性保存当前账号完整通知偏好。
- *
- * @param preferences 用户确认的整组通知开关值。
- * @returns 服务端保存结果或响应状态。
- */
 export function saveNotificationSettings(preferences: NotificationPreferences) {
     return request<NotificationSettings>('/api/v1/me/notification-preferences', {
         method: 'PUT',
@@ -97,22 +98,10 @@ export function saveNotificationSettings(preferences: NotificationPreferences) {
     });
 }
 
-/**
- * 读取当前账号模型 API 配置摘要，不返回密钥明文。
- *
- * @param signal 可选的请求取消信号。
- * @returns 脱敏模型配置或服务端响应状态。
- */
 export function readModelApiConfig(signal?: AbortSignal) {
     return request<ModelApiConfig>('/api/v1/me/model-api-config', { signal });
 }
 
-/**
- * 保存当前账号模型服务商、模型和密钥。
- *
- * @param input 当前确认的模型配置及可选新密钥。
- * @returns 脱敏配置结果或服务端响应状态。
- */
 export function saveModelApiConfig(input: ModelApiInput) {
     return request<ModelApiConfig>('/api/v1/me/model-api-config', {
         method: 'PUT',
@@ -121,12 +110,6 @@ export function saveModelApiConfig(input: ModelApiInput) {
     });
 }
 
-/**
- * 用本次输入的模型配置测试服务商连接。
- *
- * @param input 本次测试使用的配置和密钥。
- * @returns 连通结果及服务端响应状态。
- */
 export function testModelApiConfig(input: ModelApiInput) {
     return request<ModelApiTestResult>('/api/v1/me/model-api-config/test', {
         method: 'POST',
@@ -135,21 +118,34 @@ export function testModelApiConfig(input: ModelApiInput) {
     });
 }
 
-/**
- * 删除当前登录账号的模型 API 配置。
- *
- * @returns 删除回执或服务端响应状态。
- */
 export function deleteModelApiConfig() {
     return request<{ deleted: boolean }>('/api/v1/me/model-api-config', { method: 'DELETE' });
 }
 
-/**
- * 读取当前登录账号所属协会的管理资料。
- *
- * @param signal 可选的请求取消信号。
- * @returns 协会资料或服务端响应状态。
- */
 export function readAssociationProfile(signal?: AbortSignal) {
     return request<AssociationProfile>('/api/v1/me/association-profile', { signal });
+}
+
+/** 读取当前登录账号保存的主题和内容宽度。 */
+export function readAppearanceSettings(signal?: AbortSignal) {
+    return request<AppearanceSettings>('/api/v1/me/appearance', { signal });
+}
+
+/** 同时保存主题和内容宽度，账号由服务端根据会话确定。 */
+export function saveAppearanceSettings(input: Pick<AppearanceSettings, 'theme' | 'layout'>) {
+    return request<AppearanceSettings>('/api/v1/me/appearance', {
+        method: 'PUT',
+        headers: jsonHeaders,
+        body: JSON.stringify(input),
+    });
+}
+
+/** 获取当前账号最近一次对话的上下文。 */
+export function readAiContext(signal?: AbortSignal) {
+    return request<SavedAiContext>('/api/v1/me/chat/context', { signal });
+}
+
+/** 在用户确认后清空当前账号的所有 AI 会话。 */
+export function deleteAiContext() {
+    return request<{ deleted: boolean }>('/api/v1/me/chat/context', { method: 'DELETE' });
 }

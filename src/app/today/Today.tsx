@@ -45,11 +45,13 @@ import NavIcon from './NavIcon';
 import styles from './today.module.css';
 
 type Scope = 'ta' | 'department_head';
-type Identity = { id: string; name: string; menu_scopes?: string[] };
+type Identity = { id: string; name: string; role_label?: string; menu_scopes?: string[] };
 type Roster = { scope: Scope; members?: RosterMember[]; failed?: boolean };
 const base = process.env.NEXT_PUBLIC_BASE_PATH ?? '';
 const titles = { ta: '我负责的学员', department_head: '学生情况' };
 const levelNames = { basic: '初阶', mid: '中阶', high: '高阶', top: '卓越' };
+// 新个人服务没有消息模块；确认 404 后本页壳不再重复请求未读数，旧 API 不受影响。
+let messageCountUnsupported = false;
 
 /** 基础名单缺少账号或姓名时整份重读，避免展示半份名单或将同一学员重复计数。 */
 function validRoster(items?: RosterMember[]): items is RosterMember[] {
@@ -100,7 +102,12 @@ function getCurrentChapter(course: Progress['levels'][number]['courses'][number]
 
 /** 展示今日前四项和全天未完成数，勾选学习任务后同时刷新首页进度。 */
 function HomeTodos({ accountId, refreshProgress }: { accountId: string; refreshProgress: () => void }) {
-    const { result, failed, busy, notice, reload, save } = useTodos(accountId, 'today', '', refreshProgress);
+    const { result, failed, unsupported, busy, notice, reload, save } = useTodos(
+        accountId,
+        'today',
+        '',
+        refreshProgress
+    );
     return (
         <section className={styles.homeTodos} aria-label="首页本人待办">
             <h2>
@@ -108,7 +115,9 @@ function HomeTodos({ accountId, refreshProgress }: { accountId: string; refreshP
                 <Link href="/todos">全部 ›</Link>
             </h2>
             {notice && <p role="status">{notice}</p>}
-            {failed ? (
+            {unsupported ? (
+                <p role="status">当前后端版本暂未提供待办功能。</p>
+            ) : failed ? (
                 <p role="alert">
                     暂时无法读取本人待办。
                     <button onClick={reload}>重新读取</button>
@@ -210,33 +219,42 @@ export default function Today({
     const [inbox, setInbox] = useState<InboxCount>();
     const [error, setError] = useState('');
     const [notice, setNotice] = useState('');
-    const { dark, setDark, wide, setWide, warning } = usePreferences();
+    const { dark, setDark, wide, setWide, warning } = usePreferences(identity?.id);
     const [menu, setMenu] = useState(false);
     const [preview, setPreview] = useState('');
     const dialog = useRef<HTMLDialogElement>(null);
     const request = useRef(0);
     const generation = useRef(0);
-    const [chat, setChat] = useState<{ id: string; key: number }>();
+    const [chat, setChat] = useState<{ id: string; key: number; newConversation: boolean }>();
     const [historyVersion, setHistoryVersion] = useState(0);
-    const closeChat = useCallback(() => setChat(undefined), []);
+    const closeChat = useCallback(() => {
+        setChat(undefined);
+        if (history && chat) setHistoryVersion((value) => value + 1);
+    }, [history, chat]);
     const expireChat = useCallback(() => {
         setChat(undefined);
         setNotice(expiredMessage);
         setHistoryVersion((value) => value + 1);
     }, []);
 
-    function openChat(id = '') {
+    function openChat(id = '', newConversation = false) {
         setMenu(false);
         setNotice('');
-        setChat({ id, key: ++generation.current });
+        setChat({ id, key: ++generation.current, newConversation });
     }
 
     useEffect(() => {
-        if (!identity || (messages && !roster)) return;
+        if (!identity || (messages && !roster) || messageCountUnsupported) return;
         const controller = new AbortController();
         void readMyMessageCount({ baseUrl: base, cache: 'no-store', signal: controller.signal })
-            .then(({ data }) => {
-                if (!controller.signal.aborted) setInbox(data?.accountId === identity.id ? data : undefined);
+            .then(({ data, response }) => {
+                if (controller.signal.aborted) return;
+                if (response?.status === 404) {
+                    messageCountUnsupported = true;
+                    setInbox(undefined);
+                    return;
+                }
+                setInbox(data?.accountId === identity.id ? data : undefined);
             })
             .catch(() => {
                 if (!controller.signal.aborted) setInbox(undefined);
@@ -405,7 +423,7 @@ export default function Today({
 
     const ta = identity?.menu_scopes?.includes('ta');
     const head = identity?.menu_scopes?.includes('department_head');
-    const roles = ['学员', ta && '助教', head && '部长'].filter(Boolean).join(' · ');
+    const roles = identity?.role_label ?? ['学员', ta && '助教', head && '部长'].filter(Boolean).join(' · ');
     const granted = grantedLevels(applications);
     const reviewing = review && !roster;
     const reviewWorkspace = !roster && (review || onsite);
@@ -669,7 +687,7 @@ export default function Today({
                         </>
                     )}
                     <hr />
-                    <button disabled={!identity} onClick={() => openChat()}>
+                    <button disabled={!identity} onClick={() => openChat('', true)}>
                         <NavIcon name="dialog" />
                         新建对话
                     </button>
@@ -908,6 +926,7 @@ export default function Today({
                     key={`${identity.id}:${chat.key}`}
                     id={chat.id}
                     accountId={identity.id}
+                    newConversation={chat.newConversation}
                     close={closeChat}
                     expire={expireChat}
                 />

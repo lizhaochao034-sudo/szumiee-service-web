@@ -23,7 +23,7 @@ type Change =
     | { action: 'edit'; item: TodoItem; date: string; content?: string }
     | { action: 'complete' | 'delete'; item: TodoItem }
     | { action: 'restore'; item: DeletedTodo };
-type Snapshot = { key: string; result?: MyTodos; failed?: boolean };
+type Snapshot = { key: string; result?: MyTodos; failed?: boolean; unsupported?: boolean };
 const options = { baseUrl: process.env.NEXT_PUBLIC_BASE_PATH ?? '', cache: 'no-store' } as const;
 
 /** 关联项的章节版本只来自当前快照，不接收用户输入的任务目标。 */
@@ -98,6 +98,10 @@ export function useTodos(accountId: string | undefined, scope: Scope, date: stri
             .then((response) => {
                 if (controller.signal.aborted) return;
                 if (response.response?.status === 401) return router.replace('/login');
+                if (response.response?.status === 404) {
+                    setLoaded({ key, unsupported: true });
+                    return;
+                }
                 if (!response.data || response.data.accountId !== accountId) throw new Error();
                 setLoaded({ key, result: response.data });
             })
@@ -156,5 +160,13 @@ export function useTodos(accountId: string | undefined, scope: Scope, date: stri
         }
     }
 
-    return { result: current?.result, failed: current?.failed, busy, notice, save, reload };
+    return {
+        result: current?.result,
+        failed: current?.failed,
+        unsupported: current?.unsupported,
+        busy,
+        notice,
+        save,
+        reload,
+    };
 }

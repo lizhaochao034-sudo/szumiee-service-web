@@ -2,6 +2,7 @@
 import type { Metadata } from 'next';
 import type { ReactNode } from 'react';
 import './globals.css';
+import { PreferencesProvider } from './settings/usePreferences';
 
 export const metadata: Metadata = {
     title: '培养服务平台',
@@ -11,7 +12,9 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: { children: ReactNode }) {
     return (
         <html lang="zh-CN">
-            <body>{children}</body>
+            <body>
+                <PreferencesProvider>{children}</PreferencesProvider>
+            </body>
         </html>
     );
 }

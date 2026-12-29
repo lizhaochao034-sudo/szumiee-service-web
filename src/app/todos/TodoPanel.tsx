@@ -29,11 +29,11 @@ export default function TodoPanel({ accountId }: { accountId?: string }) {
     const [dateError, setDateError] = useState('');
     const [draft, setDraft] = useState<Draft>({ input: '', items: [] });
     const choices = useTaskChoices(accountId);
-    const { result, busy, notice, failed, reload, save } = useTodos(accountId, scope, date);
-    const isDisabled = busy || !!editing;
+    const { result, busy, notice, failed, unsupported, reload, save } = useTodos(accountId, scope, date);
+    const isDisabled = busy || !!editing || !!unsupported;
     const title =
         scope === 'week' ? '本周要做' : scope === 'today' ? '今天要做' : scope === 'date' ? '指定日期安排' : '全部安排';
-    const isLoading = !result && !failed && !(scope === 'date' && !date);
+    const isLoading = !result && !failed && !unsupported && !(scope === 'date' && !date);
 
     function reschedule(item: TodoItem, value: string) {
         if (!value) {
@@ -78,7 +78,9 @@ export default function TodoPanel({ accountId }: { accountId?: string }) {
                 </p>
             )}
             {dateError && <p role="alert">{dateError}</p>}
-            {failed ? (
+            {unsupported ? (
+                <p role="status">当前后端版本暂未提供待办功能。</p>
+            ) : failed ? (
                 <p role="alert">
                     暂时无法读取本人待办，请重试。<button onClick={reload}>重新读取</button>
                 </p>

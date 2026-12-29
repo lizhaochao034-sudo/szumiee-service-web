@@ -132,18 +132,24 @@ export default function PlanPanel({ accountId }: { accountId?: string }) {
     const [items, setItems] = useState<PlanItem[]>();
     const [busy, setBusy] = useState(false);
     const [error, setError] = useState('');
+    const [unsupported, setUnsupported] = useState(false);
 
     const load = useCallback(async () => {
         pending.current?.abort();
         const controller = new AbortController();
         pending.current = controller;
         setError('');
+        setUnsupported(false);
         setItems(undefined);
         if (!accountId) return;
         try {
             const result = await readMyPlans({ ...options, signal: controller.signal });
             if (controller.signal.aborted) return;
             if (result.response?.status === 401) return router.replace('/login');
+            if (result.response?.status === 404) {
+                setUnsupported(true);
+                return;
+            }
             if (!result.data || result.data.accountId !== accountId) throw new Error();
             setItems(result.data.items);
         } catch {
@@ -232,7 +238,9 @@ export default function PlanPanel({ accountId }: { accountId?: string }) {
 
     return (
         <>
-            {error ? (
+            {unsupported ? (
+                <p role="status">当前后端版本暂未提供规划功能。</p>
+            ) : error ? (
                 <div role="alert">
                     {error} <button onClick={() => void load()}>重新读取</button>
                 </div>

@@ -2,7 +2,7 @@
 
 import type { Client, ClientMeta, Options as Options2, RequestResult, TDataShape } from './client';
 import { client } from './client.gen';
-import type { AccessReviewMaterialData, AccessReviewMaterialErrors, AccessReviewMaterialResponses, ApplyCertificationData, ApplyCertificationErrors, ApplyCertificationResponses, AssignReportAssistantData, AssignReportAssistantErrors, AssignReportAssistantResponses, CompleteMyTodoData, CompleteMyTodoErrors, CompleteMyTodoResponses, ConfirmCertificationData, ConfirmCertificationErrors, ConfirmCertificationResponses, CreateMyPlanData, CreateMyPlanErrors, CreateMyPlanResponses, CreateMyTodoData, CreateMyTodoErrors, CreateMyTodoResponses, CreateReportBatchCatalogEntryData, CreateReportBatchCatalogEntryErrors, CreateReportBatchCatalogEntryResponses, DeleteMyMessageData, DeleteMyMessageErrors, DeleteMyMessageResponses, DeleteMyPlanData, DeleteMyPlanErrors, DeleteMyPlanResponses, DeleteMyTodoData, DeleteMyTodoErrors, DeleteMyTodoResponses, DeleteReportBatchCatalogEntryData, DeleteReportBatchCatalogEntryErrors, DeleteReportBatchCatalogEntryResponses, DownloadHomeworkMaterialData, DownloadHomeworkMaterialErrors, DownloadHomeworkMaterialResponses, DownloadLearningMaterialData, DownloadLearningMaterialErrors, DownloadLearningMaterialResponses, DownloadReviewMaterialData, DownloadReviewMaterialErrors, DownloadReviewMaterialResponses, EvaluatePresentationData, EvaluatePresentationErrors, EvaluatePresentationResponses, ExportTutorStudentsData, ExportTutorStudentsErrors, ExportTutorStudentsResponses, IssueHomeworkUploadData, IssueHomeworkUploadErrors, IssueHomeworkUploadResponses, MarkAllMyMessagesReadData, MarkAllMyMessagesReadErrors, MarkAllMyMessagesReadResponses, MarkMyMessageReadData, MarkMyMessageReadErrors, MarkMyMessageReadResponses, PublishReportBatchData, PublishReportBatchErrors, PublishReportBatchResponses, ReadApplicationsData, ReadApplicationsErrors, ReadApplicationsResponses, ReadCertificatesData, ReadCertificatesErrors, ReadCertificatesResponses, ReadEligibilityData, ReadEligibilityErrors, ReadEligibilityResponses, ReadHomeworkDraftData, ReadHomeworkDraftErrors, ReadHomeworkDraftResponses, ReadManagementAttentionData, ReadManagementAttentionErrors, ReadManagementAttentionResponses, ReadManagementHomeworkStatusData, ReadManagementHomeworkStatusErrors, ReadManagementHomeworkStatusResponses, ReadManagementStudentLearningProgressData, ReadManagementStudentLearningProgressErrors, ReadManagementStudentLearningProgressResponses, ReadManagementStudentMatrixData, ReadManagementStudentMatrixErrors, ReadManagementStudentMatrixResponses, ReadManagementStudentOverviewData, ReadManagementStudentOverviewErrors, ReadManagementStudentOverviewResponses, ReadMinisterQueueData, ReadMinisterQueueErrors, ReadMinisterQueueResponses, ReadMyAchievementsData, ReadMyAchievementsErrors, ReadMyAchievementsResponses, ReadMyBadgesData, ReadMyBadgesErrors, ReadMyBadgesResponses, ReadMyChatData, ReadMyChatErrors, ReadMyChatResponses, ReadMyChatsData, ReadMyChatsErrors, ReadMyChatsResponses, ReadMyHomeworkHistoryData, ReadMyHomeworkHistoryErrors, ReadMyHomeworkHistoryResponses, ReadMyHomeworkSubmissionData, ReadMyHomeworkSubmissionErrors, ReadMyHomeworkSubmissionResponses, ReadMyMessageCountData, ReadMyMessageCountErrors, ReadMyMessageCountResponses, ReadMyMessageData, ReadMyMessageErrors, ReadMyMessageResponses, ReadMyMessagesData, ReadMyMessagesErrors, ReadMyMessagesResponses, ReadMyPlansData, ReadMyPlansErrors, ReadMyPlansResponses, ReadMyProfileData, ReadMyProfileErrors, ReadMyProfileResponses, ReadMyTodosData, ReadMyTodosErrors, ReadMyTodosResponses, ReadProgressData, ReadProgressErrors, ReadProgressResponses, ReadPublishedBatchesData, ReadPublishedBatchesErrors, ReadPublishedBatchesResponses, ReadReportAssignmentsData, ReadReportAssignmentsErrors, ReadReportAssignmentsResponses, ReadReportAssistantsData, ReadReportAssistantsErrors, ReadReportAssistantsResponses, ReadReportBatchCatalogData, ReadReportBatchCatalogErrors, ReadReportBatchCatalogResponses, ReadReportCandidatesData, ReadReportCandidatesErrors, ReadReportCandidatesResponses, ReadResubmissionData, ReadResubmissionErrors, ReadResubmissionResponses, ReadReviewDetailData, ReadReviewDetailErrors, ReadReviewDetailResponses, ReadReviewQueueData, ReadReviewQueueErrors, ReadReviewQueueResponses, ReadStaffRosterData, ReadStaffRosterErrors, ReadStaffRosterResponses, ReadTutorAttentionData, ReadTutorAttentionErrors, ReadTutorAttentionResponses, ReadTutorStudentData, ReadTutorStudentErrors, ReadTutorStudentResponses, ReadTutorStudentsData, ReadTutorStudentsErrors, ReadTutorStudentsResponses, RescheduleReportBatchData, RescheduleReportBatchErrors, RescheduleReportBatchResponses, RestoreMyTodoData, RestoreMyTodoErrors, RestoreMyTodoResponses, ResubmitHomeworkData, ResubmitHomeworkErrors, ResubmitHomeworkResponses, ReviewHomeworkData, ReviewHomeworkErrors, ReviewHomeworkResponses, SaveHomeworkDraftData, SaveHomeworkDraftErrors, SaveHomeworkDraftResponses, SaveResubmissionData, SaveResubmissionErrors, SaveResubmissionResponses, ScoreHomeworkData, ScoreHomeworkErrors, ScoreHomeworkResponses, SendManagementReminderData, SendManagementReminderErrors, SendManagementReminderResponses, SendTutorReminderData, SendTutorReminderErrors, SendTutorReminderResponses, SetChapterData, SetChapterErrors, SetChapterResponses, SetTaskData, SetTaskErrors, SetTaskResponses, SubmitHomeworkData, SubmitHomeworkErrors, SubmitHomeworkResponses, UpdateMyPlanData, UpdateMyPlanErrors, UpdateMyPlanResponses, UpdateMyTodoData, UpdateMyTodoErrors, UpdateMyTodoResponses, UploadHomeworkMaterialData, UploadHomeworkMaterialErrors, UploadHomeworkMaterialResponses } from './types.gen';
+import type { AccessReviewMaterialData, AccessReviewMaterialErrors, AccessReviewMaterialResponses, ApplyCertificationData, ApplyCertificationErrors, ApplyCertificationResponses, AssignReportAssistantData, AssignReportAssistantErrors, AssignReportAssistantResponses, CompleteMyTodoData, CompleteMyTodoErrors, CompleteMyTodoResponses, ConfirmCertificationData, ConfirmCertificationErrors, ConfirmCertificationResponses, CreateCompletionApiV1MeChatCompletionsPostData, CreateCompletionApiV1MeChatCompletionsPostErrors, CreateCompletionApiV1MeChatCompletionsPostResponses, CreateMyPlanData, CreateMyPlanErrors, CreateMyPlanResponses, CreateMyTodoData, CreateMyTodoErrors, CreateMyTodoResponses, CreateReportBatchCatalogEntryData, CreateReportBatchCatalogEntryErrors, CreateReportBatchCatalogEntryResponses, DeleteChatContextApiV1MeChatContextDeleteData, DeleteChatContextApiV1MeChatContextDeleteResponses, DeleteChatConversationApiV1MeChatContextConversationIdDeleteData, DeleteChatConversationApiV1MeChatContextConversationIdDeleteErrors, DeleteChatConversationApiV1MeChatContextConversationIdDeleteResponses, DeleteModelApiConfigApiV1MeModelApiConfigDeleteData, DeleteModelApiConfigApiV1MeModelApiConfigDeleteResponses, DeleteMyMessageData, DeleteMyMessageErrors, DeleteMyMessageResponses, DeleteMyPlanData, DeleteMyPlanErrors, DeleteMyPlanResponses, DeleteMyTodoData, DeleteMyTodoErrors, DeleteMyTodoResponses, DeleteReportBatchCatalogEntryData, DeleteReportBatchCatalogEntryErrors, DeleteReportBatchCatalogEntryResponses, DownloadHomeworkMaterialData, DownloadHomeworkMaterialErrors, DownloadHomeworkMaterialResponses, DownloadReviewMaterialData, DownloadReviewMaterialErrors, DownloadReviewMaterialResponses, EvaluatePresentationData, EvaluatePresentationErrors, EvaluatePresentationResponses, ExportTutorStudentsData, ExportTutorStudentsErrors, ExportTutorStudentsResponses, IssueHomeworkUploadData, IssueHomeworkUploadErrors, IssueHomeworkUploadResponses, MarkAllMyMessagesReadData, MarkAllMyMessagesReadErrors, MarkAllMyMessagesReadResponses, MarkMyMessageReadData, MarkMyMessageReadErrors, MarkMyMessageReadResponses, PublishReportBatchData, PublishReportBatchErrors, PublishReportBatchResponses, ReadAppearanceApiV1MeAppearanceGetData, ReadAppearanceApiV1MeAppearanceGetResponses, ReadApplicationsData, ReadApplicationsErrors, ReadApplicationsResponses, ReadAssociationProfileApiV1MeAssociationProfileGetData, ReadAssociationProfileApiV1MeAssociationProfileGetResponses, ReadCertificatesData, ReadCertificatesErrors, ReadCertificatesResponses, ReadChatContextApiV1MeChatContextGetData, ReadChatContextApiV1MeChatContextGetResponses, ReadEligibilityData, ReadEligibilityErrors, ReadEligibilityResponses, ReadHomeworkDraftData, ReadHomeworkDraftErrors, ReadHomeworkDraftResponses, ReadManagementAttentionData, ReadManagementAttentionErrors, ReadManagementAttentionResponses, ReadManagementHomeworkStatusData, ReadManagementHomeworkStatusErrors, ReadManagementHomeworkStatusResponses, ReadManagementStudentLearningProgressData, ReadManagementStudentLearningProgressErrors, ReadManagementStudentLearningProgressResponses, ReadManagementStudentMatrixData, ReadManagementStudentMatrixErrors, ReadManagementStudentMatrixResponses, ReadManagementStudentOverviewData, ReadManagementStudentOverviewErrors, ReadManagementStudentOverviewResponses, ReadMinisterQueueData, ReadMinisterQueueErrors, ReadMinisterQueueResponses, ReadModelApiConfigApiV1MeModelApiConfigGetData, ReadModelApiConfigApiV1MeModelApiConfigGetResponses, ReadMyAchievementsData, ReadMyAchievementsErrors, ReadMyAchievementsResponses, ReadMyBadgesData, ReadMyBadgesErrors, ReadMyBadgesResponses, ReadMyChatData, ReadMyChatErrors, ReadMyChatResponses, ReadMyChatsData, ReadMyChatsErrors, ReadMyChatsResponses, ReadMyHomeworkHistoryData, ReadMyHomeworkHistoryErrors, ReadMyHomeworkHistoryResponses, ReadMyHomeworkSubmissionData, ReadMyHomeworkSubmissionErrors, ReadMyHomeworkSubmissionResponses, ReadMyMessageCountData, ReadMyMessageCountErrors, ReadMyMessageCountResponses, ReadMyMessageData, ReadMyMessageErrors, ReadMyMessageResponses, ReadMyMessagesData, ReadMyMessagesErrors, ReadMyMessagesResponses, ReadMyPlansData, ReadMyPlansErrors, ReadMyPlansResponses, ReadMyProfileData, ReadMyProfileErrors, ReadMyProfileResponses, ReadMyTodosData, ReadMyTodosErrors, ReadMyTodosResponses, ReadNotificationPreferencesApiV1MeNotificationPreferencesGetData, ReadNotificationPreferencesApiV1MeNotificationPreferencesGetResponses, ReadProgressData, ReadProgressErrors, ReadProgressResponses, ReadPublishedBatchesData, ReadPublishedBatchesErrors, ReadPublishedBatchesResponses, ReadReportAssignmentsData, ReadReportAssignmentsErrors, ReadReportAssignmentsResponses, ReadReportAssistantsData, ReadReportAssistantsErrors, ReadReportAssistantsResponses, ReadReportBatchCatalogData, ReadReportBatchCatalogErrors, ReadReportBatchCatalogResponses, ReadReportCandidatesData, ReadReportCandidatesErrors, ReadReportCandidatesResponses, ReadResubmissionData, ReadResubmissionErrors, ReadResubmissionResponses, ReadReviewDetailData, ReadReviewDetailErrors, ReadReviewDetailResponses, ReadReviewQueueData, ReadReviewQueueErrors, ReadReviewQueueResponses, ReadStaffRosterData, ReadStaffRosterErrors, ReadStaffRosterResponses, ReadTutorAttentionData, ReadTutorAttentionErrors, ReadTutorAttentionResponses, ReadTutorStudentData, ReadTutorStudentErrors, ReadTutorStudentResponses, ReadTutorStudentsData, ReadTutorStudentsErrors, ReadTutorStudentsResponses, RescheduleReportBatchData, RescheduleReportBatchErrors, RescheduleReportBatchResponses, RestoreMyTodoData, RestoreMyTodoErrors, RestoreMyTodoResponses, ResubmitHomeworkData, ResubmitHomeworkErrors, ResubmitHomeworkResponses, ReviewHomeworkData, ReviewHomeworkErrors, ReviewHomeworkResponses, SaveAppearanceApiV1MeAppearancePutData, SaveAppearanceApiV1MeAppearancePutErrors, SaveAppearanceApiV1MeAppearancePutResponses, SaveHomeworkDraftData, SaveHomeworkDraftErrors, SaveHomeworkDraftResponses, SaveModelApiConfigApiV1MeModelApiConfigPutData, SaveModelApiConfigApiV1MeModelApiConfigPutErrors, SaveModelApiConfigApiV1MeModelApiConfigPutResponses, SaveNotificationPreferencesApiV1MeNotificationPreferencesPutData, SaveNotificationPreferencesApiV1MeNotificationPreferencesPutErrors, SaveNotificationPreferencesApiV1MeNotificationPreferencesPutResponses, SaveResubmissionData, SaveResubmissionErrors, SaveResubmissionResponses, ScoreHomeworkData, ScoreHomeworkErrors, ScoreHomeworkResponses, SendManagementReminderData, SendManagementReminderErrors, SendManagementReminderResponses, SendTutorReminderData, SendTutorReminderErrors, SendTutorReminderResponses, SetChapterData, SetChapterErrors, SetChapterResponses, SetTaskData, SetTaskErrors, SetTaskResponses, SubmitHomeworkData, SubmitHomeworkErrors, SubmitHomeworkResponses, TestModelApiConfigApiV1MeModelApiConfigTestPostData, TestModelApiConfigApiV1MeModelApiConfigTestPostErrors, TestModelApiConfigApiV1MeModelApiConfigTestPostResponses, UpdateMyPlanData, UpdateMyPlanErrors, UpdateMyPlanResponses, UpdateMyTodoData, UpdateMyTodoErrors, UpdateMyTodoResponses, UploadHomeworkMaterialData, UploadHomeworkMaterialErrors, UploadHomeworkMaterialResponses } from './types.gen';
 
 export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends boolean = boolean, TResponse = unknown> = Options2<TData, ThrowOnError, TResponse> & {
     /**
@@ -24,6 +24,28 @@ export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends 
  * 一次读取本人奖章、总数和项目，管理角色不能扩大范围。
  */
 export const readMyAchievements = <ThrowOnError extends boolean = false>(options?: Options<ReadMyAchievementsData, ThrowOnError>): RequestResult<ReadMyAchievementsResponses, ReadMyAchievementsErrors, ThrowOnError> => (options?.client ?? client).get<ReadMyAchievementsResponses, ReadMyAchievementsErrors, ThrowOnError>({ url: '/api/v1/me/achievements', ...options });
+
+/**
+ * Read Appearance
+ */
+export const readAppearanceApiV1MeAppearanceGet = <ThrowOnError extends boolean = false>(options?: Options<ReadAppearanceApiV1MeAppearanceGetData, ThrowOnError>): RequestResult<ReadAppearanceApiV1MeAppearanceGetResponses, unknown, ThrowOnError> => (options?.client ?? client).get<ReadAppearanceApiV1MeAppearanceGetResponses, unknown, ThrowOnError>({ url: '/api/v1/me/appearance', ...options });
+
+/**
+ * Save Appearance
+ */
+export const saveAppearanceApiV1MeAppearancePut = <ThrowOnError extends boolean = false>(options: Options<SaveAppearanceApiV1MeAppearancePutData, ThrowOnError>): RequestResult<SaveAppearanceApiV1MeAppearancePutResponses, SaveAppearanceApiV1MeAppearancePutErrors, ThrowOnError> => (options.client ?? client).put<SaveAppearanceApiV1MeAppearancePutResponses, SaveAppearanceApiV1MeAppearancePutErrors, ThrowOnError>({
+    url: '/api/v1/me/appearance',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Read Association Profile
+ */
+export const readAssociationProfileApiV1MeAssociationProfileGet = <ThrowOnError extends boolean = false>(options?: Options<ReadAssociationProfileApiV1MeAssociationProfileGetData, ThrowOnError>): RequestResult<ReadAssociationProfileApiV1MeAssociationProfileGetResponses, unknown, ThrowOnError> => (options?.client ?? client).get<ReadAssociationProfileApiV1MeAssociationProfileGetResponses, unknown, ThrowOnError>({ url: '/api/v1/me/association-profile', ...options });
 
 /**
  * Read Badges
@@ -80,6 +102,35 @@ export const readMyChats = <ThrowOnError extends boolean = false>(options?: Opti
  * 按本人和会话标识重新核对截止时刻；超期时不读取任何消息。
  */
 export const readMyChat = <ThrowOnError extends boolean = false>(options: Options<ReadMyChatData, ThrowOnError>): RequestResult<ReadMyChatResponses, ReadMyChatErrors, ThrowOnError> => (options.client ?? client).get<ReadMyChatResponses, ReadMyChatErrors, ThrowOnError>({ url: '/api/v1/me/chat-sessions/{id}', ...options });
+
+/**
+ * Create Completion
+ */
+export const createCompletionApiV1MeChatCompletionsPost = <ThrowOnError extends boolean = false>(options: Options<CreateCompletionApiV1MeChatCompletionsPostData, ThrowOnError>): RequestResult<CreateCompletionApiV1MeChatCompletionsPostResponses, CreateCompletionApiV1MeChatCompletionsPostErrors, ThrowOnError> => (options.client ?? client).post<CreateCompletionApiV1MeChatCompletionsPostResponses, CreateCompletionApiV1MeChatCompletionsPostErrors, ThrowOnError>({
+    url: '/api/v1/me/chat/completions',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Delete Chat Context
+ */
+export const deleteChatContextApiV1MeChatContextDelete = <ThrowOnError extends boolean = false>(options?: Options<DeleteChatContextApiV1MeChatContextDeleteData, ThrowOnError>): RequestResult<DeleteChatContextApiV1MeChatContextDeleteResponses, unknown, ThrowOnError> => (options?.client ?? client).delete<DeleteChatContextApiV1MeChatContextDeleteResponses, unknown, ThrowOnError>({ url: '/api/v1/me/chat/context', ...options });
+
+/**
+ * Read Chat Context
+ */
+export const readChatContextApiV1MeChatContextGet = <ThrowOnError extends boolean = false>(options?: Options<ReadChatContextApiV1MeChatContextGetData, ThrowOnError>): RequestResult<ReadChatContextApiV1MeChatContextGetResponses, unknown, ThrowOnError> => (options?.client ?? client).get<ReadChatContextApiV1MeChatContextGetResponses, unknown, ThrowOnError>({ url: '/api/v1/me/chat/context', ...options });
+
+/**
+ * Delete Chat Conversation
+ *
+ * 删除当前账号拥有的一条持久化 AI 会话；不存在时不泄露其他账号信息。
+ */
+export const deleteChatConversationApiV1MeChatContextConversationIdDelete = <ThrowOnError extends boolean = false>(options: Options<DeleteChatConversationApiV1MeChatContextConversationIdDeleteData, ThrowOnError>): RequestResult<DeleteChatConversationApiV1MeChatContextConversationIdDeleteResponses, DeleteChatConversationApiV1MeChatContextConversationIdDeleteErrors, ThrowOnError> => (options.client ?? client).delete<DeleteChatConversationApiV1MeChatContextConversationIdDeleteResponses, DeleteChatConversationApiV1MeChatContextConversationIdDeleteErrors, ThrowOnError>({ url: '/api/v1/me/chat/context/{conversation_id}', ...options });
 
 /**
  * Read Draft
@@ -198,25 +249,6 @@ export const saveResubmission = <ThrowOnError extends boolean = false>(options: 
 export const readMyHomeworkSubmission = <ThrowOnError extends boolean = false>(options: Options<ReadMyHomeworkSubmissionData, ThrowOnError>): RequestResult<ReadMyHomeworkSubmissionResponses, ReadMyHomeworkSubmissionErrors, ThrowOnError> => (options.client ?? client).get<ReadMyHomeworkSubmissionResponses, ReadMyHomeworkSubmissionErrors, ThrowOnError>({ url: '/api/v1/me/homework-submissions/{submission_id}', ...options });
 
 /**
- * Download Learning Material
- *
- * 仅允许已选该课程的本人在固定版本上读取课程或章节引用的附件。
- *
- * Args:
- * material_id: 管理后台资料库的稳定文件 ID。
- * request: 携带当前会话 Cookie 的请求。
- * course_id: 已读学习快照中的课程 ID，用于核对本人选课范围。
- * version: 引用的不可变资料内容版本。
- *
- * Returns:
- * 带安全响应头的附件二进制响应。
- *
- * Raises:
- * HTTPException: 会话无效返回 401；不存在或不在本人已选课程中返回 404；服务不可用返回 503。
- */
-export const downloadLearningMaterial = <ThrowOnError extends boolean = false>(options: Options<DownloadLearningMaterialData, ThrowOnError>): RequestResult<DownloadLearningMaterialResponses, DownloadLearningMaterialErrors, ThrowOnError> => (options.client ?? client).get<DownloadLearningMaterialResponses, DownloadLearningMaterialErrors, ThrowOnError>({ url: '/api/v1/me/learning-materials/{material_id}/content', ...options });
-
-/**
  * Read Progress
  *
  * 返回当前学员的完整学习进度快照。
@@ -307,6 +339,57 @@ export const readMyMessage = <ThrowOnError extends boolean = false>(options: Opt
  */
 export const markMyMessageRead = <ThrowOnError extends boolean = false>(options: Options<MarkMyMessageReadData, ThrowOnError>): RequestResult<MarkMyMessageReadResponses, MarkMyMessageReadErrors, ThrowOnError> => (options.client ?? client).post<MarkMyMessageReadResponses, MarkMyMessageReadErrors, ThrowOnError>({
     url: '/api/v1/me/messages/{id}/read',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Delete Model Api Config
+ */
+export const deleteModelApiConfigApiV1MeModelApiConfigDelete = <ThrowOnError extends boolean = false>(options?: Options<DeleteModelApiConfigApiV1MeModelApiConfigDeleteData, ThrowOnError>): RequestResult<DeleteModelApiConfigApiV1MeModelApiConfigDeleteResponses, unknown, ThrowOnError> => (options?.client ?? client).delete<DeleteModelApiConfigApiV1MeModelApiConfigDeleteResponses, unknown, ThrowOnError>({ url: '/api/v1/me/model-api-config', ...options });
+
+/**
+ * Read Model Api Config
+ */
+export const readModelApiConfigApiV1MeModelApiConfigGet = <ThrowOnError extends boolean = false>(options?: Options<ReadModelApiConfigApiV1MeModelApiConfigGetData, ThrowOnError>): RequestResult<ReadModelApiConfigApiV1MeModelApiConfigGetResponses, unknown, ThrowOnError> => (options?.client ?? client).get<ReadModelApiConfigApiV1MeModelApiConfigGetResponses, unknown, ThrowOnError>({ url: '/api/v1/me/model-api-config', ...options });
+
+/**
+ * Save Model Api Config
+ */
+export const saveModelApiConfigApiV1MeModelApiConfigPut = <ThrowOnError extends boolean = false>(options: Options<SaveModelApiConfigApiV1MeModelApiConfigPutData, ThrowOnError>): RequestResult<SaveModelApiConfigApiV1MeModelApiConfigPutResponses, SaveModelApiConfigApiV1MeModelApiConfigPutErrors, ThrowOnError> => (options.client ?? client).put<SaveModelApiConfigApiV1MeModelApiConfigPutResponses, SaveModelApiConfigApiV1MeModelApiConfigPutErrors, ThrowOnError>({
+    url: '/api/v1/me/model-api-config',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Test Model Api Config
+ */
+export const testModelApiConfigApiV1MeModelApiConfigTestPost = <ThrowOnError extends boolean = false>(options: Options<TestModelApiConfigApiV1MeModelApiConfigTestPostData, ThrowOnError>): RequestResult<TestModelApiConfigApiV1MeModelApiConfigTestPostResponses, TestModelApiConfigApiV1MeModelApiConfigTestPostErrors, ThrowOnError> => (options.client ?? client).post<TestModelApiConfigApiV1MeModelApiConfigTestPostResponses, TestModelApiConfigApiV1MeModelApiConfigTestPostErrors, ThrowOnError>({
+    url: '/api/v1/me/model-api-config/test',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Read Notification Preferences
+ */
+export const readNotificationPreferencesApiV1MeNotificationPreferencesGet = <ThrowOnError extends boolean = false>(options?: Options<ReadNotificationPreferencesApiV1MeNotificationPreferencesGetData, ThrowOnError>): RequestResult<ReadNotificationPreferencesApiV1MeNotificationPreferencesGetResponses, unknown, ThrowOnError> => (options?.client ?? client).get<ReadNotificationPreferencesApiV1MeNotificationPreferencesGetResponses, unknown, ThrowOnError>({ url: '/api/v1/me/notification-preferences', ...options });
+
+/**
+ * Save Notification Preferences
+ */
+export const saveNotificationPreferencesApiV1MeNotificationPreferencesPut = <ThrowOnError extends boolean = false>(options: Options<SaveNotificationPreferencesApiV1MeNotificationPreferencesPutData, ThrowOnError>): RequestResult<SaveNotificationPreferencesApiV1MeNotificationPreferencesPutResponses, SaveNotificationPreferencesApiV1MeNotificationPreferencesPutErrors, ThrowOnError> => (options.client ?? client).put<SaveNotificationPreferencesApiV1MeNotificationPreferencesPutResponses, SaveNotificationPreferencesApiV1MeNotificationPreferencesPutErrors, ThrowOnError>({
+    url: '/api/v1/me/notification-preferences',
     ...options,
     headers: {
         'Content-Type': 'application/json',

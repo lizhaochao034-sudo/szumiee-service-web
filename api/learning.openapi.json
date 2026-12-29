@@ -22,6 +22,87 @@
         "title": "AcceptanceMetric",
         "type": "object"
       },
+      "AiChatMessage": {
+        "additionalProperties": false,
+        "properties": {
+          "content": {
+            "maxLength": 16000,
+            "title": "Content",
+            "type": "string"
+          },
+          "role": {
+            "enum": [
+              "user",
+              "assistant"
+            ],
+            "title": "Role",
+            "type": "string"
+          }
+        },
+        "required": [
+          "role",
+          "content"
+        ],
+        "title": "AiChatMessage",
+        "type": "object"
+      },
+      "AppearanceInput": {
+        "properties": {
+          "layout": {
+            "enum": [
+              "standard",
+              "wide"
+            ],
+            "title": "Layout",
+            "type": "string"
+          },
+          "theme": {
+            "enum": [
+              "light",
+              "dark"
+            ],
+            "title": "Theme",
+            "type": "string"
+          }
+        },
+        "required": [
+          "theme",
+          "layout"
+        ],
+        "title": "AppearanceInput",
+        "type": "object"
+      },
+      "AppearanceSettings": {
+        "properties": {
+          "accountId": {
+            "title": "Accountid",
+            "type": "string"
+          },
+          "layout": {
+            "enum": [
+              "standard",
+              "wide"
+            ],
+            "title": "Layout",
+            "type": "string"
+          },
+          "theme": {
+            "enum": [
+              "light",
+              "dark"
+            ],
+            "title": "Theme",
+            "type": "string"
+          }
+        },
+        "required": [
+          "theme",
+          "layout",
+          "accountId"
+        ],
+        "title": "AppearanceSettings",
+        "type": "object"
+      },
       "ApplyLevel": {
         "additionalProperties": false,
         "description": "只接收页面所属账号、等级和本次操作编号，资格只能从服务端核实。",
@@ -170,6 +251,85 @@
         "title": "AssistantOptions",
         "type": "object"
       },
+      "AssociationProfile": {
+        "properties": {
+          "accountId": {
+            "title": "Accountid",
+            "type": "string"
+          },
+          "configured": {
+            "title": "Configured",
+            "type": "boolean"
+          },
+          "contact": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Contact"
+          },
+          "description": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Description"
+          },
+          "name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name"
+          },
+          "summary": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Summary"
+          },
+          "updatedAt": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Updatedat"
+          }
+        },
+        "required": [
+          "accountId",
+          "configured",
+          "name",
+          "summary",
+          "description",
+          "contact",
+          "updatedAt"
+        ],
+        "title": "AssociationProfile",
+        "type": "object"
+      },
       "Attachment": {
         "properties": {
           "downloadUrl": {
@@ -264,6 +424,18 @@
       "BadgeDetail": {
         "description": "本人获章明细，不按名称合并不同原因的记录。",
         "properties": {
+          "awardedAt": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Awardedat"
+          },
           "count": {
             "exclusiveMinimum": 0.0,
             "title": "Count",
@@ -472,18 +644,6 @@
             "title": "Completedtasks",
             "type": "integer"
           },
-          "description": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "本章说明；选填",
-            "title": "Description"
-          },
           "id": {
             "title": "Id",
             "type": "string"
@@ -492,43 +652,11 @@
             "title": "Name",
             "type": "string"
           },
-          "no": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "管理后台设置的展示序号，如 01",
-            "title": "No"
-          },
           "progressPercent": {
             "maximum": 100.0,
             "minimum": 0.0,
             "title": "Progresspercent",
             "type": "integer"
-          },
-          "referenceNotes": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "本章参考资料整组说明；选填",
-            "title": "Referencenotes"
-          },
-          "references": {
-            "description": "本章参考资料，可含外链和资料库附件",
-            "items": {
-              "$ref": "#/components/schemas/Resource"
-            },
-            "title": "References",
-            "type": "array"
           },
           "sections": {
             "items": {
@@ -703,6 +831,64 @@
           "items"
         ],
         "title": "ChatPage",
+        "type": "object"
+      },
+      "ChatReply": {
+        "properties": {
+          "accountId": {
+            "title": "Accountid",
+            "type": "string"
+          },
+          "conversationId": {
+            "title": "Conversationid",
+            "type": "string"
+          },
+          "message": {
+            "$ref": "#/components/schemas/AiChatMessage"
+          }
+        },
+        "required": [
+          "accountId",
+          "conversationId",
+          "message"
+        ],
+        "title": "ChatReply",
+        "type": "object"
+      },
+      "ChatRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "conversationId": {
+            "anyOf": [
+              {
+                "maxLength": 128,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Conversationid"
+          },
+          "messages": {
+            "items": {
+              "$ref": "#/components/schemas/AiChatMessage"
+            },
+            "maxItems": 40,
+            "minItems": 1,
+            "title": "Messages",
+            "type": "array"
+          },
+          "newConversation": {
+            "default": false,
+            "title": "Newconversation",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "messages"
+        ],
+        "title": "ChatRequest",
         "type": "object"
       },
       "CompleteTodo": {
@@ -889,18 +1075,6 @@
             "description": "本人账号记录的课程完成时间，未完成或未记录时间时为空",
             "title": "Coursefinishedat"
           },
-          "description": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "管理后台设置的课程简介；选填",
-            "title": "Description"
-          },
           "homework": {
             "anyOf": [
               {
@@ -914,18 +1088,6 @@
           "id": {
             "title": "Id",
             "type": "string"
-          },
-          "materialNotes": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "课程资源与资料的整组说明；选填",
-            "title": "Materialnotes"
           },
           "name": {
             "title": "Name",
@@ -3255,6 +3417,18 @@
       "MemberProject": {
         "description": "仅显示本人项目，无法映射的结项状态保留为未知。",
         "properties": {
+          "completedAt": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Completedat"
+          },
           "id": {
             "minLength": 1,
             "title": "Id",
@@ -3265,6 +3439,30 @@
             "title": "Name",
             "type": "string"
           },
+          "role": {
+            "anyOf": [
+              {
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Role"
+          },
+          "startedAt": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Startedat"
+          },
           "status": {
             "enum": [
               "active",
@@ -3273,6 +3471,17 @@
             ],
             "title": "Status",
             "type": "string"
+          },
+          "summary": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Summary"
           }
         },
         "required": [
@@ -3400,6 +3609,182 @@
           "items"
         ],
         "title": "MinisterQueue",
+        "type": "object"
+      },
+      "ModelApiConfig": {
+        "properties": {
+          "accountId": {
+            "title": "Accountid",
+            "type": "string"
+          },
+          "apiKeyConfigured": {
+            "title": "Apikeyconfigured",
+            "type": "boolean"
+          },
+          "apiKeyMasked": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Apikeymasked"
+          },
+          "available": {
+            "title": "Available",
+            "type": "boolean"
+          },
+          "baseUrl": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Baseurl"
+          },
+          "configured": {
+            "title": "Configured",
+            "type": "boolean"
+          },
+          "model": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Model"
+          },
+          "provider": {
+            "anyOf": [
+              {
+                "enum": [
+                  "openai",
+                  "deepseek",
+                  "openai_compatible"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Provider"
+          },
+          "status": {
+            "enum": [
+              "configured",
+              "not_configured",
+              "unavailable"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "updatedAt": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Updatedat"
+          }
+        },
+        "required": [
+          "accountId",
+          "available",
+          "configured",
+          "provider",
+          "model",
+          "baseUrl",
+          "apiKeyConfigured",
+          "apiKeyMasked",
+          "status",
+          "updatedAt"
+        ],
+        "title": "ModelApiConfig",
+        "type": "object"
+      },
+      "ModelApiInput": {
+        "properties": {
+          "apiKey": {
+            "anyOf": [
+              {
+                "maxLength": 4096,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Apikey"
+          },
+          "baseUrl": {
+            "anyOf": [
+              {
+                "maxLength": 2048,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Baseurl"
+          },
+          "model": {
+            "maxLength": 128,
+            "minLength": 1,
+            "title": "Model",
+            "type": "string"
+          },
+          "provider": {
+            "enum": [
+              "openai",
+              "deepseek",
+              "openai_compatible"
+            ],
+            "title": "Provider",
+            "type": "string"
+          }
+        },
+        "required": [
+          "provider",
+          "model"
+        ],
+        "title": "ModelApiInput",
+        "type": "object"
+      },
+      "ModelApiTestResult": {
+        "properties": {
+          "message": {
+            "title": "Message",
+            "type": "string"
+          },
+          "ok": {
+            "title": "Ok",
+            "type": "boolean"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "ok",
+          "status",
+          "message"
+        ],
+        "title": "ModelApiTestResult",
         "type": "object"
       },
       "MyAchievements": {
@@ -3552,11 +3937,53 @@
         "type": "object"
       },
       "MyProfile": {
-        "description": "账号只供页面核对，等级为空数组表示尚未认定，空值表示待核对。",
+        "additionalProperties": false,
+        "description": "``GET /api/v1/me/profile`` 的响应模型。\n\n所有字段都出现在响应中；资料依赖没有可靠值时使用 ``null``，而不是\n省略字段。这样前端可以按一个稳定的 JSON 契约渲染空状态。",
         "properties": {
           "accountId": {
+            "minLength": 1,
             "title": "Accountid",
             "type": "string"
+          },
+          "affiliation": {
+            "anyOf": [
+              {
+                "enum": [
+                  "training_camp",
+                  "association"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Affiliation"
+          },
+          "associationStatus": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Associationstatus"
+          },
+          "campPeriods": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "integer"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Campperiods"
           },
           "department": {
             "anyOf": [
@@ -3644,6 +4071,16 @@
             ],
             "title": "School"
           },
+          "seatInfo": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SeatInfo"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "studentNumber": {
             "anyOf": [
               {
@@ -3668,6 +4105,7 @@
           }
         },
         "required": [
+          "accountId",
           "name",
           "school",
           "major",
@@ -3676,8 +4114,11 @@
           "department",
           "identity",
           "trainingStatus",
-          "accountId",
-          "engineerLevels"
+          "engineerLevels",
+          "affiliation",
+          "associationStatus",
+          "campPeriods",
+          "seatInfo"
         ],
         "title": "MyProfile",
         "type": "object"
@@ -3742,6 +4183,80 @@
           "lastDeleted"
         ],
         "title": "MyTodos",
+        "type": "object"
+      },
+      "NotificationInput": {
+        "properties": {
+          "agent": {
+            "title": "Agent",
+            "type": "boolean"
+          },
+          "forum": {
+            "title": "Forum",
+            "type": "boolean"
+          },
+          "learning": {
+            "title": "Learning",
+            "type": "boolean"
+          },
+          "master": {
+            "title": "Master",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "master",
+          "forum",
+          "learning",
+          "agent"
+        ],
+        "title": "NotificationInput",
+        "type": "object"
+      },
+      "NotificationSettings": {
+        "properties": {
+          "accountId": {
+            "title": "Accountid",
+            "type": "string"
+          },
+          "agent": {
+            "title": "Agent",
+            "type": "boolean"
+          },
+          "forum": {
+            "title": "Forum",
+            "type": "boolean"
+          },
+          "learning": {
+            "title": "Learning",
+            "type": "boolean"
+          },
+          "master": {
+            "title": "Master",
+            "type": "boolean"
+          },
+          "updatedAt": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Updatedat"
+          }
+        },
+        "required": [
+          "master",
+          "forum",
+          "learning",
+          "agent",
+          "accountId",
+          "updatedAt"
+        ],
+        "title": "NotificationSettings",
         "type": "object"
       },
       "PlanItem": {
@@ -4480,90 +4995,16 @@
         "type": "object"
       },
       "Resource": {
-        "description": "学习的链接资料或上传附件；文件 url 为受当前会话保护的下载地址。",
         "properties": {
           "code": {
-            "description": "网盘提取码；没有时为空字符串",
             "title": "Code",
             "type": "string"
           },
-          "fileName": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "附件原文件名；仅 file 类型可能有值",
-            "title": "Filename"
-          },
-          "id": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "稳定资料标识；附件为资料库文件 ID",
-            "title": "Id"
-          },
-          "kind": {
-            "default": "link",
-            "description": "link 为外部链接；file 为管理后台上传的附件",
-            "enum": [
-              "link",
-              "file"
-            ],
-            "title": "Kind",
-            "type": "string"
-          },
-          "mediaType": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "附件 MIME 类型",
-            "title": "Mediatype"
-          },
-          "memo": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "资料说明/阅读建议；选填",
-            "title": "Memo"
-          },
           "name": {
-            "description": "显示名称；后台未命名时取链接地址或文件名",
             "title": "Name",
             "type": "string"
           },
-          "sizeBytes": {
-            "anyOf": [
-              {
-                "type": "integer"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "附件字节数",
-            "title": "Sizebytes"
-          },
           "url": {
-            "description": "链接地址；附件则为当前服务受保护下载地址",
             "title": "Url",
             "type": "string"
           }
@@ -5196,6 +5637,52 @@
         "title": "SaveDraft",
         "type": "object"
       },
+      "SavedChatContext": {
+        "properties": {
+          "accountId": {
+            "title": "Accountid",
+            "type": "string"
+          },
+          "conversationId": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Conversationid"
+          },
+          "messages": {
+            "items": {
+              "$ref": "#/components/schemas/AiChatMessage"
+            },
+            "title": "Messages",
+            "type": "array"
+          },
+          "updatedAt": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Updatedat"
+          }
+        },
+        "required": [
+          "accountId",
+          "conversationId",
+          "messages",
+          "updatedAt"
+        ],
+        "title": "SavedChatContext",
+        "type": "object"
+      },
       "SavedReportBatch": {
         "description": "尚未与已发布安排合并展示的应用保存批次。",
         "properties": {
@@ -5273,6 +5760,47 @@
           "result"
         ],
         "title": "ScoreConfirmation",
+        "type": "object"
+      },
+      "SeatInfo": {
+        "additionalProperties": false,
+        "description": "本人当前座位；没有可靠座位记录时整个字段为 ``null``。",
+        "properties": {
+          "campYear": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Campyear"
+          },
+          "classroom": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Classroom"
+          },
+          "seatNumber": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Seatnumber"
+          }
+        },
+        "title": "SeatInfo",
         "type": "object"
       },
       "Section": {
@@ -5556,18 +6084,6 @@
       },
       "Task": {
         "properties": {
-          "countsTowardProgress": {
-            "anyOf": [
-              {
-                "type": "boolean"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "是否计入学习进度；由管理后台设置",
-            "title": "Countstowardprogress"
-          },
           "description": {
             "title": "Description",
             "type": "string"
@@ -5575,18 +6091,6 @@
           "done": {
             "title": "Done",
             "type": "boolean"
-          },
-          "estimatedMinutes": {
-            "anyOf": [
-              {
-                "type": "integer"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "管理后台设置的预计完成分钟数；未设置为空",
-            "title": "Estimatedminutes"
           },
           "id": {
             "title": "Id",
@@ -5610,14 +6114,6 @@
               }
             ],
             "title": "Requirement"
-          },
-          "resources": {
-            "description": "任务级补充资料；选填，无资料时为空数组",
-            "items": {
-              "$ref": "#/components/schemas/Resource"
-            },
-            "title": "Resources",
-            "type": "array"
           }
         },
         "required": [
@@ -6279,6 +6775,87 @@
         ]
       }
     },
+    "/api/v1/me/appearance": {
+      "get": {
+        "operationId": "read_appearance_api_v1_me_appearance_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AppearanceSettings"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Read Appearance",
+        "tags": [
+          "settings"
+        ]
+      },
+      "put": {
+        "operationId": "save_appearance_api_v1_me_appearance_put",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AppearanceInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AppearanceSettings"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Save Appearance",
+        "tags": [
+          "settings"
+        ]
+      }
+    },
+    "/api/v1/me/association-profile": {
+      "get": {
+        "operationId": "read_association_profile_api_v1_me_association_profile_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AssociationProfile"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Read Association Profile",
+        "tags": [
+          "settings"
+        ]
+      }
+    },
     "/api/v1/me/badges": {
       "get": {
         "description": "独立读取本人徽章，不依赖项目服务。",
@@ -6775,6 +7352,128 @@
         "summary": "Read Chat",
         "tags": [
           "history"
+        ]
+      }
+    },
+    "/api/v1/me/chat/completions": {
+      "post": {
+        "operationId": "create_completion_api_v1_me_chat_completions_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChatRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChatReply"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Create Completion",
+        "tags": [
+          "ai-chat"
+        ]
+      }
+    },
+    "/api/v1/me/chat/context": {
+      "delete": {
+        "operationId": "delete_chat_context_api_v1_me_chat_context_delete",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Delete Chat Context",
+        "tags": [
+          "ai-chat"
+        ]
+      },
+      "get": {
+        "operationId": "read_chat_context_api_v1_me_chat_context_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SavedChatContext"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Read Chat Context",
+        "tags": [
+          "ai-chat"
+        ]
+      }
+    },
+    "/api/v1/me/chat/context/{conversation_id}": {
+      "delete": {
+        "description": "删除当前账号拥有的一条持久化 AI 会话；不存在时不泄露其他账号信息。",
+        "operationId": "delete_chat_conversation_api_v1_me_chat_context__conversation_id__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "conversation_id",
+            "required": true,
+            "schema": {
+              "maxLength": 128,
+              "minLength": 1,
+              "title": "Conversation Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Delete Chat Conversation",
+        "tags": [
+          "ai-chat"
         ]
       }
     },
@@ -7629,68 +8328,6 @@
         "summary": "Read Submission",
         "tags": [
           "homework-history"
-        ]
-      }
-    },
-    "/api/v1/me/learning-materials/{material_id}/content": {
-      "get": {
-        "description": "仅允许已选该课程的本人在固定版本上读取课程或章节引用的附件。\n\nArgs:\n    material_id: 管理后台资料库的稳定文件 ID。\n    request: 携带当前会话 Cookie 的请求。\n    course_id: 已读学习快照中的课程 ID，用于核对本人选课范围。\n    version: 引用的不可变资料内容版本。\n\nReturns:\n    带安全响应头的附件二进制响应。\n\nRaises:\n    HTTPException: 会话无效返回 401；不存在或不在本人已选课程中返回 404；服务不可用返回 503。",
-        "operationId": "downloadLearningMaterial",
-        "parameters": [
-          {
-            "in": "path",
-            "name": "material_id",
-            "required": true,
-            "schema": {
-              "format": "uuid",
-              "title": "Material Id",
-              "type": "string"
-            }
-          },
-          {
-            "in": "query",
-            "name": "courseId",
-            "required": true,
-            "schema": {
-              "minLength": 1,
-              "title": "Courseid",
-              "type": "string"
-            }
-          },
-          {
-            "in": "query",
-            "name": "version",
-            "required": true,
-            "schema": {
-              "minimum": 1,
-              "title": "Version",
-              "type": "integer"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {}
-              }
-            },
-            "description": "Successful Response"
-          },
-          "422": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            },
-            "description": "Validation Error"
-          }
-        },
-        "summary": "Download Learning Material",
-        "tags": [
-          "learning-materials"
         ]
       }
     },
@@ -8566,6 +9203,184 @@
         "summary": "Mark Read",
         "tags": [
           "messages"
+        ]
+      }
+    },
+    "/api/v1/me/model-api-config": {
+      "delete": {
+        "operationId": "delete_model_api_config_api_v1_me_model_api_config_delete",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Delete Model Api Config",
+        "tags": [
+          "settings"
+        ]
+      },
+      "get": {
+        "operationId": "read_model_api_config_api_v1_me_model_api_config_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ModelApiConfig"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Read Model Api Config",
+        "tags": [
+          "settings"
+        ]
+      },
+      "put": {
+        "operationId": "save_model_api_config_api_v1_me_model_api_config_put",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ModelApiInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ModelApiConfig"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Save Model Api Config",
+        "tags": [
+          "settings"
+        ]
+      }
+    },
+    "/api/v1/me/model-api-config/test": {
+      "post": {
+        "operationId": "test_model_api_config_api_v1_me_model_api_config_test_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ModelApiInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ModelApiTestResult"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Test Model Api Config",
+        "tags": [
+          "settings"
+        ]
+      }
+    },
+    "/api/v1/me/notification-preferences": {
+      "get": {
+        "operationId": "read_notification_preferences_api_v1_me_notification_preferences_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotificationSettings"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Read Notification Preferences",
+        "tags": [
+          "settings"
+        ]
+      },
+      "put": {
+        "operationId": "save_notification_preferences_api_v1_me_notification_preferences_put",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NotificationInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotificationSettings"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Save Notification Preferences",
+        "tags": [
+          "settings"
         ]
       }
     },

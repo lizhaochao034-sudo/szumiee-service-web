@@ -21,6 +21,52 @@ export type AcceptanceMetric = {
 };
 
 /**
+ * AiChatMessage
+ */
+export type AiChatMessage = {
+    /**
+     * Content
+     */
+    content: string;
+    /**
+     * Role
+     */
+    role: 'user' | 'assistant';
+};
+
+/**
+ * AppearanceInput
+ */
+export type AppearanceInput = {
+    /**
+     * Layout
+     */
+    layout: 'standard' | 'wide';
+    /**
+     * Theme
+     */
+    theme: 'light' | 'dark';
+};
+
+/**
+ * AppearanceSettings
+ */
+export type AppearanceSettings = {
+    /**
+     * Accountid
+     */
+    accountId: string;
+    /**
+     * Layout
+     */
+    layout: 'standard' | 'wide';
+    /**
+     * Theme
+     */
+    theme: 'light' | 'dark';
+};
+
+/**
  * ApplyLevel
  *
  * 只接收页面所属账号、等级和本次操作编号，资格只能从服务端核实。
@@ -114,6 +160,40 @@ export type AssistantOptions = {
 };
 
 /**
+ * AssociationProfile
+ */
+export type AssociationProfile = {
+    /**
+     * Accountid
+     */
+    accountId: string;
+    /**
+     * Configured
+     */
+    configured: boolean;
+    /**
+     * Contact
+     */
+    contact: string | null;
+    /**
+     * Description
+     */
+    description: string | null;
+    /**
+     * Name
+     */
+    name: string | null;
+    /**
+     * Summary
+     */
+    summary: string | null;
+    /**
+     * Updatedat
+     */
+    updatedAt: string | null;
+};
+
+/**
  * Attachment
  */
 export type Attachment = {
@@ -179,6 +259,10 @@ export type AttentionSummary = {
  * 本人获章明细，不按名称合并不同原因的记录。
  */
 export type BadgeDetail = {
+    /**
+     * Awardedat
+     */
+    awardedAt?: string | null;
     /**
      * Count
      */
@@ -307,12 +391,6 @@ export type Chapter = {
      */
     completedTasks: number;
     /**
-     * Description
-     *
-     * 本章说明；选填
-     */
-    description?: string | null;
-    /**
      * Id
      */
     id: string;
@@ -321,27 +399,9 @@ export type Chapter = {
      */
     name: string;
     /**
-     * No
-     *
-     * 管理后台设置的展示序号，如 01
-     */
-    no?: string | null;
-    /**
      * Progresspercent
      */
     progressPercent: number;
-    /**
-     * Referencenotes
-     *
-     * 本章参考资料整组说明；选填
-     */
-    referenceNotes?: string | null;
-    /**
-     * References
-     *
-     * 本章参考资料，可含外链和资料库附件
-     */
-    references?: Array<Resource>;
     /**
      * Sections
      */
@@ -458,6 +518,39 @@ export type ChatPage = {
      * Total
      */
     total: number;
+};
+
+/**
+ * ChatReply
+ */
+export type ChatReply = {
+    /**
+     * Accountid
+     */
+    accountId: string;
+    /**
+     * Conversationid
+     */
+    conversationId: string;
+    message: AiChatMessage;
+};
+
+/**
+ * ChatRequest
+ */
+export type ChatRequest = {
+    /**
+     * Conversationid
+     */
+    conversationId?: string | null;
+    /**
+     * Messages
+     */
+    messages: Array<AiChatMessage>;
+    /**
+     * Newconversation
+     */
+    newConversation?: boolean;
 };
 
 /**
@@ -586,23 +679,11 @@ export type Course = {
      * 本人账号记录的课程完成时间，未完成或未记录时间时为空
      */
     courseFinishedAt: string | null;
-    /**
-     * Description
-     *
-     * 管理后台设置的课程简介；选填
-     */
-    description?: string | null;
     homework?: Homework | null;
     /**
      * Id
      */
     id: string;
-    /**
-     * Materialnotes
-     *
-     * 课程资源与资料的整组说明；选填
-     */
-    materialNotes?: string | null;
     /**
      * Name
      */
@@ -1993,6 +2074,10 @@ export type MaterialAccess = {
  */
 export type MemberProject = {
     /**
+     * Completedat
+     */
+    completedAt?: string | null;
+    /**
      * Id
      */
     id: string;
@@ -2001,9 +2086,21 @@ export type MemberProject = {
      */
     name: string;
     /**
+     * Role
+     */
+    role?: string | null;
+    /**
+     * Startedat
+     */
+    startedAt?: string | null;
+    /**
      * Status
      */
     status: 'active' | 'completed' | 'unknown';
+    /**
+     * Summary
+     */
+    summary?: string | null;
 };
 
 /**
@@ -2080,6 +2177,92 @@ export type MinisterQueue = {
      * Managerid
      */
     managerId: string;
+};
+
+/**
+ * ModelApiConfig
+ */
+export type ModelApiConfig = {
+    /**
+     * Accountid
+     */
+    accountId: string;
+    /**
+     * Apikeyconfigured
+     */
+    apiKeyConfigured: boolean;
+    /**
+     * Apikeymasked
+     */
+    apiKeyMasked: string | null;
+    /**
+     * Available
+     */
+    available: boolean;
+    /**
+     * Baseurl
+     */
+    baseUrl: string | null;
+    /**
+     * Configured
+     */
+    configured: boolean;
+    /**
+     * Model
+     */
+    model: string | null;
+    /**
+     * Provider
+     */
+    provider: 'openai' | 'deepseek' | 'openai_compatible' | null;
+    /**
+     * Status
+     */
+    status: 'configured' | 'not_configured' | 'unavailable';
+    /**
+     * Updatedat
+     */
+    updatedAt: string | null;
+};
+
+/**
+ * ModelApiInput
+ */
+export type ModelApiInput = {
+    /**
+     * Apikey
+     */
+    apiKey?: string | null;
+    /**
+     * Baseurl
+     */
+    baseUrl?: string | null;
+    /**
+     * Model
+     */
+    model: string;
+    /**
+     * Provider
+     */
+    provider: 'openai' | 'deepseek' | 'openai_compatible';
+};
+
+/**
+ * ModelApiTestResult
+ */
+export type ModelApiTestResult = {
+    /**
+     * Message
+     */
+    message: string;
+    /**
+     * Ok
+     */
+    ok: boolean;
+    /**
+     * Status
+     */
+    status: string;
 };
 
 /**
@@ -2187,13 +2370,28 @@ export type MyPlans = {
 /**
  * MyProfile
  *
- * 账号只供页面核对，等级为空数组表示尚未认定，空值表示待核对。
+ * ``GET /api/v1/me/profile`` 的响应模型。
+ *
+ * 所有字段都出现在响应中；资料依赖没有可靠值时使用 ``null``，而不是
+ * 省略字段。这样前端可以按一个稳定的 JSON 契约渲染空状态。
  */
 export type MyProfile = {
     /**
      * Accountid
      */
     accountId: string;
+    /**
+     * Affiliation
+     */
+    affiliation: 'training_camp' | 'association' | null;
+    /**
+     * Associationstatus
+     */
+    associationStatus: string | null;
+    /**
+     * Campperiods
+     */
+    campPeriods: Array<number> | null;
     /**
      * Department
      */
@@ -2222,6 +2420,7 @@ export type MyProfile = {
      * School
      */
     school: string | null;
+    seatInfo: SeatInfo | null;
     /**
      * Studentnumber
      */
@@ -2266,6 +2465,58 @@ export type MyTodos = {
      * Total
      */
     total: number;
+};
+
+/**
+ * NotificationInput
+ */
+export type NotificationInput = {
+    /**
+     * Agent
+     */
+    agent: boolean;
+    /**
+     * Forum
+     */
+    forum: boolean;
+    /**
+     * Learning
+     */
+    learning: boolean;
+    /**
+     * Master
+     */
+    master: boolean;
+};
+
+/**
+ * NotificationSettings
+ */
+export type NotificationSettings = {
+    /**
+     * Accountid
+     */
+    accountId: string;
+    /**
+     * Agent
+     */
+    agent: boolean;
+    /**
+     * Forum
+     */
+    forum: boolean;
+    /**
+     * Learning
+     */
+    learning: boolean;
+    /**
+     * Master
+     */
+    master: boolean;
+    /**
+     * Updatedat
+     */
+    updatedAt: string | null;
 };
 
 /**
@@ -2704,62 +2955,18 @@ export type RescheduleRequest = {
 
 /**
  * Resource
- *
- * 学习的链接资料或上传附件；文件 url 为受当前会话保护的下载地址。
  */
 export type Resource = {
     /**
      * Code
-     *
-     * 网盘提取码；没有时为空字符串
      */
     code: string;
     /**
-     * Filename
-     *
-     * 附件原文件名；仅 file 类型可能有值
-     */
-    fileName?: string | null;
-    /**
-     * Id
-     *
-     * 稳定资料标识；附件为资料库文件 ID
-     */
-    id?: string | null;
-    /**
-     * Kind
-     *
-     * link 为外部链接；file 为管理后台上传的附件
-     */
-    kind?: 'link' | 'file';
-    /**
-     * Mediatype
-     *
-     * 附件 MIME 类型
-     */
-    mediaType?: string | null;
-    /**
-     * Memo
-     *
-     * 资料说明/阅读建议；选填
-     */
-    memo?: string | null;
-    /**
      * Name
-     *
-     * 显示名称；后台未命名时取链接地址或文件名
      */
     name: string;
     /**
-     * Sizebytes
-     *
-     * 附件字节数
-     */
-    sizeBytes?: number | null;
-    /**
      * Url
-     *
-     * 链接地址；附件则为当前服务受保护下载地址
      */
     url: string;
 };
@@ -3135,6 +3342,28 @@ export type SaveDraft = {
 };
 
 /**
+ * SavedChatContext
+ */
+export type SavedChatContext = {
+    /**
+     * Accountid
+     */
+    accountId: string;
+    /**
+     * Conversationid
+     */
+    conversationId: string | null;
+    /**
+     * Messages
+     */
+    messages: Array<AiChatMessage>;
+    /**
+     * Updatedat
+     */
+    updatedAt: string | null;
+};
+
+/**
  * SavedReportBatch
  *
  * 尚未与已发布安排合并展示的应用保存批次。
@@ -3180,6 +3409,26 @@ export type ScoreConfirmation = {
      * Rubricversion
      */
     rubricVersion: string;
+};
+
+/**
+ * SeatInfo
+ *
+ * 本人当前座位；没有可靠座位记录时整个字段为 ``null``。
+ */
+export type SeatInfo = {
+    /**
+     * Campyear
+     */
+    campYear?: string | null;
+    /**
+     * Classroom
+     */
+    classroom?: string | null;
+    /**
+     * Seatnumber
+     */
+    seatNumber?: string | null;
 };
 
 /**
@@ -3373,12 +3622,6 @@ export type SubmittedDimension = {
  */
 export type Task = {
     /**
-     * Countstowardprogress
-     *
-     * 是否计入学习进度；由管理后台设置
-     */
-    countsTowardProgress?: boolean | null;
-    /**
      * Description
      */
     description: string;
@@ -3386,12 +3629,6 @@ export type Task = {
      * Done
      */
     done: boolean;
-    /**
-     * Estimatedminutes
-     *
-     * 管理后台设置的预计完成分钟数；未设置为空
-     */
-    estimatedMinutes?: number | null;
     /**
      * Id
      */
@@ -3404,12 +3641,6 @@ export type Task = {
      * Requirement
      */
     requirement: 'required' | 'optional' | null;
-    /**
-     * Resources
-     *
-     * 任务级补充资料；选填，无资料时为空数组
-     */
-    resources?: Array<Resource>;
 };
 
 /**
@@ -3840,6 +4071,63 @@ export type ReadMyAchievementsResponses = {
 
 export type ReadMyAchievementsResponse = ReadMyAchievementsResponses[keyof ReadMyAchievementsResponses];
 
+export type ReadAppearanceApiV1MeAppearanceGetData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/v1/me/appearance';
+};
+
+export type ReadAppearanceApiV1MeAppearanceGetResponses = {
+    /**
+     * Successful Response
+     */
+    200: AppearanceSettings;
+};
+
+export type ReadAppearanceApiV1MeAppearanceGetResponse = ReadAppearanceApiV1MeAppearanceGetResponses[keyof ReadAppearanceApiV1MeAppearanceGetResponses];
+
+export type SaveAppearanceApiV1MeAppearancePutData = {
+    body: AppearanceInput;
+    path?: never;
+    query?: never;
+    url: '/api/v1/me/appearance';
+};
+
+export type SaveAppearanceApiV1MeAppearancePutErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type SaveAppearanceApiV1MeAppearancePutError = SaveAppearanceApiV1MeAppearancePutErrors[keyof SaveAppearanceApiV1MeAppearancePutErrors];
+
+export type SaveAppearanceApiV1MeAppearancePutResponses = {
+    /**
+     * Successful Response
+     */
+    200: AppearanceSettings;
+};
+
+export type SaveAppearanceApiV1MeAppearancePutResponse = SaveAppearanceApiV1MeAppearancePutResponses[keyof SaveAppearanceApiV1MeAppearancePutResponses];
+
+export type ReadAssociationProfileApiV1MeAssociationProfileGetData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/v1/me/association-profile';
+};
+
+export type ReadAssociationProfileApiV1MeAssociationProfileGetResponses = {
+    /**
+     * Successful Response
+     */
+    200: AssociationProfile;
+};
+
+export type ReadAssociationProfileApiV1MeAssociationProfileGetResponse = ReadAssociationProfileApiV1MeAssociationProfileGetResponses[keyof ReadAssociationProfileApiV1MeAssociationProfileGetResponses];
+
 export type ReadMyBadgesData = {
     body?: never;
     path?: never;
@@ -4109,6 +4397,89 @@ export type ReadMyChatResponses = {
 };
 
 export type ReadMyChatResponse = ReadMyChatResponses[keyof ReadMyChatResponses];
+
+export type CreateCompletionApiV1MeChatCompletionsPostData = {
+    body: ChatRequest;
+    path?: never;
+    query?: never;
+    url: '/api/v1/me/chat/completions';
+};
+
+export type CreateCompletionApiV1MeChatCompletionsPostErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type CreateCompletionApiV1MeChatCompletionsPostError = CreateCompletionApiV1MeChatCompletionsPostErrors[keyof CreateCompletionApiV1MeChatCompletionsPostErrors];
+
+export type CreateCompletionApiV1MeChatCompletionsPostResponses = {
+    /**
+     * Successful Response
+     */
+    200: ChatReply;
+};
+
+export type CreateCompletionApiV1MeChatCompletionsPostResponse = CreateCompletionApiV1MeChatCompletionsPostResponses[keyof CreateCompletionApiV1MeChatCompletionsPostResponses];
+
+export type DeleteChatContextApiV1MeChatContextDeleteData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/v1/me/chat/context';
+};
+
+export type DeleteChatContextApiV1MeChatContextDeleteResponses = {
+    /**
+     * Successful Response
+     */
+    200: unknown;
+};
+
+export type ReadChatContextApiV1MeChatContextGetData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/v1/me/chat/context';
+};
+
+export type ReadChatContextApiV1MeChatContextGetResponses = {
+    /**
+     * Successful Response
+     */
+    200: SavedChatContext;
+};
+
+export type ReadChatContextApiV1MeChatContextGetResponse = ReadChatContextApiV1MeChatContextGetResponses[keyof ReadChatContextApiV1MeChatContextGetResponses];
+
+export type DeleteChatConversationApiV1MeChatContextConversationIdDeleteData = {
+    body?: never;
+    path: {
+        /**
+         * Conversation Id
+         */
+        conversation_id: string;
+    };
+    query?: never;
+    url: '/api/v1/me/chat/context/{conversation_id}';
+};
+
+export type DeleteChatConversationApiV1MeChatContextConversationIdDeleteErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type DeleteChatConversationApiV1MeChatContextConversationIdDeleteError = DeleteChatConversationApiV1MeChatContextConversationIdDeleteErrors[keyof DeleteChatConversationApiV1MeChatContextConversationIdDeleteErrors];
+
+export type DeleteChatConversationApiV1MeChatContextConversationIdDeleteResponses = {
+    /**
+     * Successful Response
+     */
+    200: unknown;
+};
 
 export type ReadHomeworkDraftData = {
     body?: never;
@@ -4549,43 +4920,6 @@ export type ReadMyHomeworkSubmissionResponses = {
 };
 
 export type ReadMyHomeworkSubmissionResponse = ReadMyHomeworkSubmissionResponses[keyof ReadMyHomeworkSubmissionResponses];
-
-export type DownloadLearningMaterialData = {
-    body?: never;
-    path: {
-        /**
-         * Material Id
-         */
-        material_id: string;
-    };
-    query: {
-        /**
-         * Courseid
-         */
-        courseId: string;
-        /**
-         * Version
-         */
-        version: number;
-    };
-    url: '/api/v1/me/learning-materials/{material_id}/content';
-};
-
-export type DownloadLearningMaterialErrors = {
-    /**
-     * Validation Error
-     */
-    422: HttpValidationError;
-};
-
-export type DownloadLearningMaterialError = DownloadLearningMaterialErrors[keyof DownloadLearningMaterialErrors];
-
-export type DownloadLearningMaterialResponses = {
-    /**
-     * Successful Response
-     */
-    200: unknown;
-};
 
 export type ReadProgressData = {
     body?: never;
@@ -5034,6 +5368,127 @@ export type MarkMyMessageReadResponses = {
 };
 
 export type MarkMyMessageReadResponse = MarkMyMessageReadResponses[keyof MarkMyMessageReadResponses];
+
+export type DeleteModelApiConfigApiV1MeModelApiConfigDeleteData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/v1/me/model-api-config';
+};
+
+export type DeleteModelApiConfigApiV1MeModelApiConfigDeleteResponses = {
+    /**
+     * Successful Response
+     */
+    200: unknown;
+};
+
+export type ReadModelApiConfigApiV1MeModelApiConfigGetData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/v1/me/model-api-config';
+};
+
+export type ReadModelApiConfigApiV1MeModelApiConfigGetResponses = {
+    /**
+     * Successful Response
+     */
+    200: ModelApiConfig;
+};
+
+export type ReadModelApiConfigApiV1MeModelApiConfigGetResponse = ReadModelApiConfigApiV1MeModelApiConfigGetResponses[keyof ReadModelApiConfigApiV1MeModelApiConfigGetResponses];
+
+export type SaveModelApiConfigApiV1MeModelApiConfigPutData = {
+    body: ModelApiInput;
+    path?: never;
+    query?: never;
+    url: '/api/v1/me/model-api-config';
+};
+
+export type SaveModelApiConfigApiV1MeModelApiConfigPutErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type SaveModelApiConfigApiV1MeModelApiConfigPutError = SaveModelApiConfigApiV1MeModelApiConfigPutErrors[keyof SaveModelApiConfigApiV1MeModelApiConfigPutErrors];
+
+export type SaveModelApiConfigApiV1MeModelApiConfigPutResponses = {
+    /**
+     * Successful Response
+     */
+    200: ModelApiConfig;
+};
+
+export type SaveModelApiConfigApiV1MeModelApiConfigPutResponse = SaveModelApiConfigApiV1MeModelApiConfigPutResponses[keyof SaveModelApiConfigApiV1MeModelApiConfigPutResponses];
+
+export type TestModelApiConfigApiV1MeModelApiConfigTestPostData = {
+    body: ModelApiInput;
+    path?: never;
+    query?: never;
+    url: '/api/v1/me/model-api-config/test';
+};
+
+export type TestModelApiConfigApiV1MeModelApiConfigTestPostErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type TestModelApiConfigApiV1MeModelApiConfigTestPostError = TestModelApiConfigApiV1MeModelApiConfigTestPostErrors[keyof TestModelApiConfigApiV1MeModelApiConfigTestPostErrors];
+
+export type TestModelApiConfigApiV1MeModelApiConfigTestPostResponses = {
+    /**
+     * Successful Response
+     */
+    200: ModelApiTestResult;
+};
+
+export type TestModelApiConfigApiV1MeModelApiConfigTestPostResponse = TestModelApiConfigApiV1MeModelApiConfigTestPostResponses[keyof TestModelApiConfigApiV1MeModelApiConfigTestPostResponses];
+
+export type ReadNotificationPreferencesApiV1MeNotificationPreferencesGetData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/v1/me/notification-preferences';
+};
+
+export type ReadNotificationPreferencesApiV1MeNotificationPreferencesGetResponses = {
+    /**
+     * Successful Response
+     */
+    200: NotificationSettings;
+};
+
+export type ReadNotificationPreferencesApiV1MeNotificationPreferencesGetResponse = ReadNotificationPreferencesApiV1MeNotificationPreferencesGetResponses[keyof ReadNotificationPreferencesApiV1MeNotificationPreferencesGetResponses];
+
+export type SaveNotificationPreferencesApiV1MeNotificationPreferencesPutData = {
+    body: NotificationInput;
+    path?: never;
+    query?: never;
+    url: '/api/v1/me/notification-preferences';
+};
+
+export type SaveNotificationPreferencesApiV1MeNotificationPreferencesPutErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type SaveNotificationPreferencesApiV1MeNotificationPreferencesPutError = SaveNotificationPreferencesApiV1MeNotificationPreferencesPutErrors[keyof SaveNotificationPreferencesApiV1MeNotificationPreferencesPutErrors];
+
+export type SaveNotificationPreferencesApiV1MeNotificationPreferencesPutResponses = {
+    /**
+     * Successful Response
+     */
+    200: NotificationSettings;
+};
+
+export type SaveNotificationPreferencesApiV1MeNotificationPreferencesPutResponse = SaveNotificationPreferencesApiV1MeNotificationPreferencesPutResponses[keyof SaveNotificationPreferencesApiV1MeNotificationPreferencesPutResponses];
 
 export type ReadMyPlansData = {
     body?: never;

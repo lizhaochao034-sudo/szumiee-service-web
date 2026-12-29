@@ -60,7 +60,7 @@ export default function MessagePanel({ accountId, counts, report }: Props) {
     const [from, setFrom] = useState('');
     const [until, setUntil] = useState('');
     const [revision, setRevision] = useState(0);
-    const [loaded, setLoaded] = useState<{ key: string; page?: InboxPage }>();
+    const [loaded, setLoaded] = useState<{ key: string; page?: InboxPage; unsupported?: boolean }>();
     const [busy, setBusy] = useState(false);
     const [notice, setNotice] = useState('');
     const active = useRef<AbortController | null>(null);
@@ -77,6 +77,11 @@ export default function MessagePanel({ accountId, counts, report }: Props) {
             .then((response) => {
                 if (controller.signal.aborted) return;
                 if (response.response?.status === 401) return router.replace('/login');
+                if (response.response?.status === 404) {
+                    setLoaded({ key, unsupported: true });
+                    report(undefined);
+                    return;
+                }
                 const data = response.data;
                 if (!data || data.accountId !== accountId) throw new Error();
                 setLoaded({ key, page: data });
@@ -140,7 +145,7 @@ export default function MessagePanel({ accountId, counts, report }: Props) {
                 {filters.map(([value, label]) => (
                     <button
                         key={value}
-                        disabled={busy}
+                        disabled={busy || !!current?.unsupported}
                         aria-pressed={scope === value}
                         onClick={() => changeFilter(value)}
                     >
@@ -177,7 +182,9 @@ export default function MessagePanel({ accountId, counts, report }: Props) {
                 )}
             </div>
             {notice && <p role="status">{notice}</p>}
-            {error ? (
+            {current?.unsupported ? (
+                <p role="status">当前后端版本暂未提供消息功能。</p>
+            ) : error ? (
                 <p role="status">{error}</p>
             ) : !current ? (
                 <p role="status">正在读取消息…</p>

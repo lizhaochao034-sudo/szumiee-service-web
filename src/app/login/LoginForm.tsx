@@ -19,6 +19,7 @@ export default function LoginForm() {
     const [passwordVisible, setPasswordVisible] = useState(false);
     const [pending, setPending] = useState(false);
     const [sessionChecked, setSessionChecked] = useState(false);
+    const [rememberSupported, setRememberSupported] = useState(true);
     const [errors, setErrors] = useState(EMPTY_ERRORS);
 
     // 只用本机存储回填账号和选项，密码与登录令牌不进入 Web Storage。
@@ -40,13 +41,28 @@ export default function LoginForm() {
         }
     }, []);
 
+    // 新个人服务没有 rememberDevice，登录 Cookie 固定为30分钟；旧 API 才提供30天。
+    useEffect(() => {
+        if (sessionChecked && !rememberSupported) {
+            const checkbox = formRef.current?.elements.namedItem('rememberDevice');
+            if (checkbox instanceof HTMLInputElement) checkbox.checked = false;
+        }
+    }, [rememberSupported, sessionChecked]);
+
     // 回到登录地址时先回读服务端会话；有效时视作已登录，否则才显示可提交的表单。
     useEffect(() => {
         let active = true;
 
         void fetch(`${base}/api/auth/me`, { credentials: 'same-origin', cache: 'no-store' })
             .then(async (response) => {
-                if (!response.ok) return null;
+                if (!response.ok) {
+                    const probe = await fetch(`${base}/api/v1/me/appearance`, {
+                        credentials: 'same-origin',
+                        cache: 'no-store',
+                    }).catch(() => null);
+                    if (active) setRememberSupported(probe?.status === 404);
+                    return null;
+                }
                 const identity: unknown = await response.json().catch(() => null);
 
                 return getRoleDestination(identity);
@@ -82,7 +98,7 @@ export default function LoginForm() {
         const data = new FormData(form);
         const loginName = String(data.get('username') ?? '').trim();
         const password = String(data.get('password') ?? '');
-        const rememberDevice = data.get('rememberDevice') === 'on';
+        const rememberDevice = rememberSupported && data.get('rememberDevice') === 'on';
         const validation = {
             username: loginName ? '' : '请输入用户名',
             password: password ? '' : '请输入密码',
@@ -117,6 +133,15 @@ export default function LoginForm() {
                 setErrors({ ...validation, form: formError });
                 return;
             }
+            // 登录响应只负责建立会话；回读服务端当前身份，使用最新 menu_scopes / role_label。
+            const identityResponse = await fetch(`${base}/api/auth/me`, {
+                credentials: 'same-origin',
+                cache: 'no-store',
+            });
+            if (!identityResponse.ok) {
+                setErrors({ ...validation, form: '暂时无法确认登录身份，请联系培训部管理员。' });
+                return;
+            }
             notifySessionChange();
             try {
                 localStorage.setItem(REMEMBER_DEVICE_KEY, rememberDevice ? 'true' : 'false');
@@ -125,7 +150,7 @@ export default function LoginForm() {
             } catch {
                 // 本地存储仅用于回填用户名；服务端 Cookie 不依赖本地存储。
             }
-            const destination = getRoleDestination(await response.json().catch(() => null));
+            const destination = getRoleDestination(await identityResponse.json().catch(() => null));
 
             if (!destination) {
                 setErrors({ ...validation, form: '暂时无法确认登录身份，请联系培训部管理员。' });
@@ -212,12 +237,18 @@ export default function LoginForm() {
                     type="checkbox"
                     name="rememberDevice"
                     defaultChecked={false}
-                    disabled={isWaiting}
+                    disabled={isWaiting || !rememberSupported}
                     onChange={handleRememberPreference}
                 />
                 <span>
-                    <strong>记住本机登录（30天）</strong>
-                    <span className={styles.rememberNote}>仅建议在个人设备启用；退出登录后会立即失效。</span>
+                    <strong>
+                        {rememberSupported ? '记住本机登录（30天）' : '记住本机登录（当前后端未启用）'}
+                    </strong>
+                    <span className={styles.rememberNote}>
+                        {rememberSupported
+                            ? '仅建议在个人设备启用；退出登录后会立即失效。'
+                            : '当前后端只提供会话级登录（30分钟），本次仍可正常登录。'}
+                    </span>
                 </span>
             </label>
             <p className={[styles.error, styles.formError].join(' ')} role="alert">
