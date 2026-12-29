@@ -20,21 +20,19 @@ type View =
     | { state: 'list'; data: HomeworkHistoryPage }
     | { state: 'detail'; data: HomeworkSubmissionDetail };
 const pageSize = 10;
-const statusLabels: Record<string, string> = {
-    review: '待助教审核',
-    approved: '材料已通过',
-    scheduled: '已排期',
-    passed: '现场通过',
-    rejected: '未通过',
-};
 const dateTime = new Intl.DateTimeFormat('zh-CN', {
     timeZone: 'Asia/Shanghai',
     dateStyle: 'medium',
     timeStyle: 'short',
 });
 
+function homeworkTitle(courseName: string, name: string) {
+    const parts = name.split(/[｜|]/).map((part) => part.trim()).filter(Boolean);
+    return [courseName.trim(), parts.at(-1) ?? ''].filter(Boolean).join('  ');
+}
+
 /** 切换轮次时替换全部明细，避免把上一轮的材料、意见或现场结论带到当前轮。 */
-export default function HomeworkHistory({ courseId, homework }: { courseId: string; homework: Homework }) {
+export default function HomeworkHistory({ courseId, courseName, homework }: { courseId: string; courseName: string; homework: Homework }) {
     const router = useRouter();
     const modal = useRef<HTMLDialogElement>(null);
     const request = useRef<AbortController | null>(null);
@@ -135,18 +133,13 @@ export default function HomeworkHistory({ courseId, homework }: { courseId: stri
                 }}
             >
                 <div className={styles.draftTitle}>
-                    <strong id={`history-${courseId}`}>大作业申请历史</strong>
+                    <strong id={`history-${courseId}`}>{homeworkTitle(courseName, homework['name'])}</strong>
                     <button type="button" aria-label="关闭" onClick={() => modal.current?.close()}>
                         ×
                     </button>
                 </div>
                 <div className={styles.draftBody} aria-busy={view.state === 'loading'}>
                     {view.state === 'loading' && <p role="status">正在读取…</p>}
-                    {target.submission && view.state !== 'loading' && (
-                        <button type="button" onClick={() => load({ page })}>
-                            返回申请列表
-                        </button>
-                    )}
                     {view.state === 'failed' && (
                         <>
                             <p role="alert">{target.submission ? '本轮材料' : '申请历史'}暂时无法读取，请重试。</p>
@@ -158,7 +151,7 @@ export default function HomeworkHistory({ courseId, homework }: { courseId: stri
                     {detail && (
                         <>
                             <h3>
-                                {detail.assignmentName} · {statusLabels[detail.status] ?? '状态待核对'}
+                                {homeworkTitle(courseName, detail.assignmentName)}
                             </h3>
                             <p>{detail.id === homework.submissionId ? '当前申请' : '历史申请'}</p>
                             {detail.history.length > 1 && (
@@ -229,15 +222,15 @@ export default function HomeworkHistory({ courseId, homework }: { courseId: stri
                             {detail.reviewComment && <p>材料审核意见：{detail.reviewComment}</p>}
                             {detail.batch && (
                                 <p>
-                                    汇报安排：{detail.batch.batchName} ·{' '}
-                                    {reportTime(detail.batch.date, detail.batch.period)} ·
+                                    汇报安排：{detail.batch.batchName}  
+                                    {reportTime(detail.batch.date, detail.batch.period)}  
                                     {detail.batch.assistantName ?? '评审待安排'}
                                 </p>
                             )}
                             {detail.report && (
                                 <>
                                     <p>
-                                        实际评审：{detail.report.reviewerName ?? '待核对'} ·
+                                        实际评审：{detail.report.reviewerName ?? '待核对'}  
                                         {dateTime.format(new Date(detail.report.completedAt))}（上海时间）
                                     </p>
                                     <p>
@@ -270,7 +263,7 @@ export default function HomeworkHistory({ courseId, homework }: { courseId: stri
                             {list.items.map((item) => (
                                 <div className={styles.historyRow} key={item.id}>
                                     <span>
-                                        {item.assignmentName} · {statusLabels[item.status] ?? '状态待核对'}
+                                         {homeworkTitle(courseName, item.assignmentName)}
                                         <br />
                                         {dateTime.format(new Date(item.submittedAt))}（上海时间）
                                     </span>

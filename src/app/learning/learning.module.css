@@ -697,16 +697,28 @@
 }
 .historyMaterials {
     margin: 10px 0;
-    padding: 2px 12px;
-    border: 1px solid var(--flow-line);
+    display: grid;
+    gap: 8px;
+    padding: 10px;
+    border: 0;
     border-radius: 10px;
     background: var(--flow-tint);
 }
 .historyMaterials .historyRow {
-    border-bottom-color: var(--flow-line);
+    min-height: 54px;
+    padding: 10px 12px;
+    border: 1px solid var(--flow-line);
+    border-radius: 9px;
+    background: var(--flow-surface);
+    color: var(--flow-text);
 }
 .historyMaterials .historyRow:last-child {
-    border-bottom: 0;
+    border-bottom: 1px solid var(--flow-line);
+}
+.historyMaterials .historyRow span {
+    color: var(--flow-text);
+    font-weight: 600;
+    line-height: 1.55;
 }
 .historyRow button,
 .historyPages button,

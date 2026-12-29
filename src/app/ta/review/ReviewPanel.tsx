@@ -527,7 +527,7 @@ function Application({ item, reviewerId, onRefresh, setWriting }: ApplicationPro
                 <p>
                     {onsite
                         ? `汇报时间 ${reportTime(item.date, item.period)}`
-                        : `${item.assignmentName} · 提交材料于 ${date.format(new Date(item.submittedAt))}`}
+                        : `${item.assignmentName}  提交材料于 ${date.format(new Date(item.submittedAt))}`}
                 </p>
             </header>
             {error && <p role="alert">{error}</p>}

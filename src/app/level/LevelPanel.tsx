@@ -451,7 +451,7 @@ export default function LevelPanel({ eligibility, applications, certificates, pr
                                         )}
                                         {course.homework && (
                                             <span className={styles.homework}>
-                                                大作业 · {reportStage(course.homework).label}
+                                                大作业  {reportStage(course.homework).label}
                                             </span>
                                         )}
                                     </div>
@@ -518,7 +518,7 @@ export default function LevelPanel({ eligibility, applications, certificates, pr
                             return (
                                 <div key={item.id}>
                                     <strong>
-                                        {item.name || '课程名称待核对'} ·{' '}
+                                        {item.name || '课程名称待核对'}  
                                         {item.completed === false ? '未完成' : '待核对'}
                                     </strong>
                                     <p>

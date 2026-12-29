@@ -225,7 +225,7 @@ function DateDialog({ item, managerId, close, refresh }: DialogProps) {
             }}
         >
             <h2>
-                {item.assignmentName} · {item.name}
+                {item.assignmentName}  {item.name}
             </h2>
             <p>
                 原日期：{reportTime(item.date, item.period)}。评审安排不变，将通知本批 {item.studentCount} 名学员。

@@ -78,6 +78,11 @@ function getHomeworkLabel(name: string) {
     return parts[parts.length - 1] ?? name;
 }
 
+/** 作业展示统一用空格分隔名称，不再使用视觉点号连接课程、作业和状态。 */
+function homeworkTitle(courseName: string, homeworkName: string) {
+    return [courseName.trim(), getHomeworkLabel(homeworkName)].filter(Boolean).join('  ');
+}
+
 function isHttpUrl(value: string) {
     return /^https?:\/\//i.test(value.trim());
 }
@@ -695,7 +700,7 @@ function HomeworkProgress({
         <section className={styles.homework} aria-label="作业汇报进度">
             <div className={styles.reportTitle}>
                 <strong>
-                    {course['name']}-{getHomeworkLabel(homework['name'])}
+                    {homeworkTitle(course['name'], homework['name'])}
                 </strong>
                 <span className={styles.status} data-tone={tone} data-rejected={rejected} title={label}>
                     {badge}
@@ -724,6 +729,7 @@ function HomeworkProgress({
                                     homework['submissionId'],
                                 ])}
                                 courseId={course['id']}
+                                courseName={course['name']}
                                 homework={homework}
                             />
                         )}
@@ -736,8 +742,8 @@ function HomeworkProgress({
             {homework['schedule'] && (
                 <p className={styles.feedback}>
                     {homework['schedule']['batchName']}
-                    {' · '}
-                    {reportTime(homework['schedule']['date'], homework['schedule']['period'])} · 评审助教
+                    {'  '}
+                    {reportTime(homework['schedule']['date'], homework['schedule']['period'])}  评审助教
                     {homework['schedule']['assistantName'] ?? '未安排'}
                 </p>
             )}
@@ -849,7 +855,7 @@ function ChapterDetail({
                     <h2 className={styles.asideTitle}>课程简介</h2>
                     <p className={styles.asideMeta}>
                         {course['name']}
-                        {levelName ? ` · ${levelName}` : ''}
+                    {levelName ? `  ${levelName}` : ''}
                     </p>
                     <p className={styles.asideText}>{courseDescription || '暂无课程简介。'}</p>
                 </section>
