@@ -269,7 +269,7 @@ function ResourceList({
                                 <div className={styles.resourceFileInfo}>
                                     <strong className={styles.resourceName}>{item.name || '未命名资料'}</strong>
                                     {item.sourceTask && (
-                                        <span className={styles.resourceSource}>任务资料 · {item.sourceTask}</span>
+                                        <span className={styles.resourceSource}>任务资料  {item.sourceTask}</span>
                                     )}
                                     {item.memo && <p className={styles.resourceMemo}>{item.memo}</p>}
                                     {(fileType || sizeText || (item.fileName && item.fileName !== item.name)) && (
@@ -308,7 +308,7 @@ function ResourceList({
                                 <span className={styles.resourceUrl}>{url || '—'}</span>
                                 {item.code && <span className={styles.resourceCode}>提取码 {item.code}</span>}
                                 {item.sourceTask && (
-                                    <span className={styles.resourceSource}>任务资料 · {item.sourceTask}</span>
+                                    <span className={styles.resourceSource}>任务资料  {item.sourceTask}</span>
                                 )}
                                 {item.memo && <p className={styles.resourceMemo}>{item.memo}</p>}
                             </div>
@@ -505,7 +505,7 @@ export default function Learning({
                     <h1>{chapter && !isInvalidSelection ? chapter['name'] : '学习进度'}</h1>
                     {level && !isInvalidSelection && !chapter && (
                         <span>
-                            {level['name']} · {level['progressPercent']}%
+                            {level['name']}  {level['progressPercent']}%
                         </span>
                     )}
                     {!chapter && course && !isInvalidSelection && resumeIndex >= 0 && (
@@ -533,7 +533,7 @@ export default function Learning({
                             {levels.map((item) =>
                                 item['locked'] ? (
                                     <span key={item['id']} className={styles.locked}>
-                                        {item['name']} · 未解锁
+                                        {item['name']}  未解锁
                                     </span>
                                 ) : (
                                     <Link
@@ -802,7 +802,7 @@ function TaskItem({
                     </em>
                 </div>
                 <div className={styles.taskMeta}>
-                    {minutes ? `预计 ${minutes} 分钟 · ` : ''}
+                    {minutes ? `预计 ${minutes} 分钟  ` : ''}
                     {progressText}
                 </div>
                 {task['description'] && <p className={styles.taskDescription}>{task['description']}</p>}

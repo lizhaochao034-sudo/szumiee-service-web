@@ -423,7 +423,7 @@ export default function Today({
 
     const ta = identity?.menu_scopes?.includes('ta');
     const head = identity?.menu_scopes?.includes('department_head');
-    const roles = identity?.role_label ?? ['学员', ta && '助教', head && '部长'].filter(Boolean).join(' · ');
+    const roles = identity?.role_label ?? ['学员', ta && '助教', head && '部长'].filter(Boolean).join('  ');
     const granted = grantedLevels(applications);
     const reviewing = review && !roster;
     const reviewWorkspace = !roster && (review || onsite);
@@ -974,7 +974,7 @@ function Dashboard({ accountId, loading, progress, granted, retry, show }: Dashb
                     {steps.length
                         ? steps.map(({ course, chapter, index }) => (
                               <span key={course.id} className={styles.heroStep}>
-                                  {course.name} · {getChapterLabel(chapter, index)}
+                                  {course.name}  {getChapterLabel(chapter, index)}
                               </span>
                           ))
                         : headline}
@@ -1007,7 +1007,7 @@ function Dashboard({ accountId, loading, progress, granted, retry, show }: Dashb
                                     {level.courses.map((course) => {
                                         const current = getCurrentChapter(course);
                                         const chapterLabel = current
-                                            ? ` · ${getChapterLabel(current.chapter, current.index)}`
+                                            ? `  ${getChapterLabel(current.chapter, current.index)}`
                                             : '';
                                         const target = {
                                             pathname: '/learning',

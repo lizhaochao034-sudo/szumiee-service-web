@@ -67,7 +67,7 @@ export default function SettingsPanel({ accountId }: { accountId?: string }) {
                         <p role="status">正在读取个人资料…</p>
                     ) : profile ? (
                         <p>
-                            {profile.name?.trim() || '待补充'} · {profile.identity?.trim() || '待补充'}
+                            {profile.name?.trim() || '待补充'}  {profile.identity?.trim() || '待补充'}
                         </p>
                     ) : (
                         <p role="alert">
@@ -98,7 +98,7 @@ export default function SettingsPanel({ accountId }: { accountId?: string }) {
                 </details>
                 <details>
                     <summary>关于应用</summary>
-                    <p>培养服务平台 · Web 应用 v{version}</p>
+                    <p>培养服务平台  Web 应用 v{version}</p>
                     <button onClick={confirmClear}>清理本机偏好缓存</button>
                     {feedback && <p role="status">{feedback}</p>}
                 </details>

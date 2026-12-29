@@ -238,7 +238,7 @@ export default function ManagementHomeworkStatusPanel({ managerId }: { managerId
                                         {item.reportDate && (
                                             <>
                                                 {' '}
-                                                · <time dateTime={item.reportDate}>{item.reportDate}</time>
+                                                 <time dateTime={item.reportDate}>{item.reportDate}</time>
                                             </>
                                         )}
                                     </p>

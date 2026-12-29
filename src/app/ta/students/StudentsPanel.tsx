@@ -296,7 +296,7 @@ function StudentDrawer({ id, tutorId, courseId, close, removed, denied, remind }
                                 </h4>
                                 <div className={styles.grid}>
                                     {course.chapters.map((chapter) => {
-                                        const title = `第 ${chapter.number} 章 · ${chapter.name} · ${chapter.state}`;
+                                        const title = `第 ${chapter.number} 章  ${chapter.name}  ${chapter.state}`;
 
                                         return (
                                             <span
@@ -554,7 +554,7 @@ function Workbench(props: WorkbenchProps) {
                                                                         className={styles.courseTag}
                                                                         data-state={course.state}
                                                                     >
-                                                                        {course.name} · {course.state}
+                                                                        {course.name}  {course.state}
                                                                         {course.state === '在学'
                                                                             ? ` ${course.progressPercent}%`
                                                                             : ''}
@@ -611,7 +611,7 @@ function Workbench(props: WorkbenchProps) {
                                                                 `提交于 ${dateFormat.format(
                                                                     new Date(review.submittedAt)
                                                                 )}`,
-                                                            ].join(' · ')}
+                                                            ].join('  ')}
                                                         >
                                                             <strong>{review.studentName}</strong>
                                                             <span className={styles.taskDetail}>
@@ -641,7 +641,7 @@ function Workbench(props: WorkbenchProps) {
                                                                 report.studentName,
                                                                 report.courseName,
                                                                 reportTime(report.date, report.period),
-                                                            ].join(' · ')}
+                                                            ].join('  ')}
                                                         >
                                                             <strong>{report.studentName}</strong>
                                                             <span className={styles.taskDetail}>
@@ -814,7 +814,7 @@ export default function StudentsPanel({ tutorId, attention }: { tutorId?: string
                 {attention && result && 'studentCount' in result && (
                     <small>
                         {result.studentCount} 名学员
-                        {result.unknownCount ? ` · ${result.unknownCount} 名状态待核对` : ''}
+                        {result.unknownCount ? `  ${result.unknownCount} 名状态待核对` : ''}
                     </small>
                 )}
                 <div className={styles.actions}>

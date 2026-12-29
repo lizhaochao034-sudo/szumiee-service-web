@@ -153,9 +153,9 @@ export default function TodoPanel({ accountId }: { accountId?: string }) {
                         <div>
                             <b className={item.done ? styles.done : undefined}>{item.content}</b>
                             <small>
-                                {item.task ? '关联学习任务' : '个人待办'} · {item.done ? '已完成' : '未完成'}
-                                {item.task?.locked && ' · 必做已锁定'}
-                                {item.task?.locked === null && ' · 锁定状态待核'}
+                                {item.task ? '关联学习任务' : '个人待办'}  {item.done ? '已完成' : '未完成'}
+                                {item.task?.locked && '  必做已锁定'}
+                                {item.task?.locked === null && '  锁定状态待核'}
                             </small>
                         </div>
                         <label>

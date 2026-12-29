@@ -201,7 +201,7 @@ export default function CandidatePanel({ managerId, onCancel }: { managerId?: st
                         </section>
                         <section className={styles.previewCard}>
                             <h2>⑤ 发布预览</h2>
-                            <strong>— · — · —</strong>
+                            <strong>—  —  —</strong>
                             <p>—</p>
                         </section>
                         <footer className={styles.publishFooter}>

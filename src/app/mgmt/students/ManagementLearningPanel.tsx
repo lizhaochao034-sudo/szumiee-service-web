@@ -190,7 +190,7 @@ export default function ManagementLearningPanel({ managerId, studentId }: { mana
                 <div>
                     <p className={styles.eyebrow}>管理 / 学生情况</p>
                     <h2 id="management-learning-title">{result?.studentName ?? '学员学习进度'}</h2>
-                    <p className={styles.note}>当前选课版本 · 只读</p>
+                    <p className={styles.note}>当前选课版本  只读</p>
                 </div>
                 <button type="button" disabled={loading} onClick={retry}>
                     重新读取

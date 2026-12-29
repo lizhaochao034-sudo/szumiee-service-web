@@ -416,7 +416,7 @@ export default function PublishForm({ managerId, assignment, selected, onBusy, o
             <section className={styles.previewCard}>
                 <h2>⑤ 发布预览</h2>
                 <strong>
-                    {previewCourse} · {matchedHistory?.name || '批次'} · {previewAssistant}
+                    {previewCourse}  {matchedHistory?.name || '批次'}  {previewAssistant}
                 </strong>
                 <p>{reportTime(date || '日期', period)}  具体上下午以群内通知为准，名单由培训部确认。</p>
                 <p>{selected.map((item) => item.studentName).join('、') || '学员'}</p>

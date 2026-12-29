@@ -229,10 +229,10 @@ function ReviewPlaceholder({ onsite }: { onsite: boolean }) {
     return (
         <section className={styles.detail} aria-label="当次申请">
             <div className={styles.line}>
-                <h2>— · —</h2>
+                <h2>—  —</h2>
                 <span className={styles.tag}>{onsite ? '待评价' : '待审核'}</span>
             </div>
-            <p>{onsite ? '汇报时间 —' : '提交材料 · —'}</p>
+            <p>{onsite ? '汇报时间 —' : '提交材料  —'}</p>
             <article className={styles.steps}>
                 <h3>汇报流程</h3>
                 <ReportSteps />
@@ -390,7 +390,7 @@ function Application({ item, reviewerId, onRefresh, setWriting }: ApplicationPro
         if (signal.aborted || handleStatus(status)) return;
         const expected = scores.result === 'pass' ? 'passed' : 'rejected';
         if (response.data?.submissionId === id && response.data.notified && response.data.status === expected) {
-            return onRefresh(`${item.studentName} · ${item.courseName}，评分已锁定，已发送站内通知。`);
+            return onRefresh(`${item.studentName}  ${item.courseName}，评分已锁定，已发送站内通知。`);
         }
         if (status === 422) {
             setError(response.error?.detail ?? '请检查各项分数和答辩记录。');
@@ -442,7 +442,7 @@ function Application({ item, reviewerId, onRefresh, setWriting }: ApplicationPro
         const expected = result === 'pass' ? 'passed' : 'rejected';
         if (response.data?.submissionId === id && response.data.notified && response.data.status === expected) {
             return onRefresh(
-                `${item.studentName} · ${item.courseName}，汇报评价已保存：${result === 'pass' ? '通过' : '不通过'}。`
+                `${item.studentName}  ${item.courseName}，汇报评价已保存：${result === 'pass' ? '通过' : '不通过'}。`
             );
         }
         const status = response.response?.status;
@@ -457,7 +457,7 @@ function Application({ item, reviewerId, onRefresh, setWriting }: ApplicationPro
             });
             if (signal.aborted || handleStatus(current.response?.status)) return;
             if (current.response?.status === 409) {
-                return onRefresh(`${item.studentName} · ${item.courseName} 已评价，队列已更新。`);
+                return onRefresh(`${item.studentName}  ${item.courseName} 已评价，队列已更新。`);
             }
             if (current.data?.submissionId !== id || current.data.reviewerId !== reviewerId) {
                 return onRefresh('暂时无法确认评价结果，请核对待汇报队列。');
@@ -494,14 +494,14 @@ function Application({ item, reviewerId, onRefresh, setWriting }: ApplicationPro
         if (signal.aborted || handleStatus(response.response?.status)) return;
         if (response.data) {
             const action = response.data.status === 'approved' ? '材料已通过，待排期' : '已退回修改';
-            return onRefresh(`${item.studentName} · ${item.courseName}，${action}。`);
+            return onRefresh(`${item.studentName}  ${item.courseName}，${action}。`);
         }
         const status = response.response?.status;
         if (!status || status >= 500 || status === 409) {
             const current = await readReviewDetail({ ...options, signal, path: { id }, query: { reviewerId } });
             if (signal.aborted || handleStatus(current.response?.status)) return;
             if (current.response?.status === 409) {
-                return onRefresh(`${item.studentName} · ${item.courseName} 已办理，队列已更新。`);
+                return onRefresh(`${item.studentName}  ${item.courseName} 已办理，队列已更新。`);
             }
             if (current.data?.submissionId !== id || current.data.reviewerId !== reviewerId) {
                 return onRefresh('暂时无法确认审核结果，请核对待审队列。');
@@ -520,7 +520,7 @@ function Application({ item, reviewerId, onRefresh, setWriting }: ApplicationPro
             <header className={styles.head}>
                 <div className={styles.line}>
                     <h2>
-                        {item.studentName} · {item.courseName}
+                        {item.studentName}  {item.courseName}
                     </h2>
                     <span className={styles.tag}>{onsite ? '待评价' : '待审核'}</span>
                 </div>

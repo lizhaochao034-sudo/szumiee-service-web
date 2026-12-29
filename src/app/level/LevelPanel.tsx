@@ -211,7 +211,7 @@ function CertificatePanel({
             <span aria-hidden="true">证</span>
             <strong>{issued.title}</strong>
             <p>
-                {issued.holderName} · <time dateTime={issued.issuedOn}>{issued.issuedOn}</time>
+                {issued.holderName}  <time dateTime={issued.issuedOn}>{issued.issuedOn}</time>
             </p>
             {issued.number && <small>证书号 {issued.number}</small>}
         </div>
@@ -429,7 +429,7 @@ export default function LevelPanel({ eligibility, applications, certificates, pr
                         current.courses.map((item) => {
                             const course = catalogue.get(item.id);
                             const name = item.name || course?.name || '课程名称待核对';
-                            if (!course) return <p key={item.id}>{name} · 暂无本人学习记录</p>;
+                            if (!course) return <p key={item.id}>{name}  暂无本人学习记录</p>;
                             const chapters = course.chapters.map((chapter, index) => {
                                 const required = chapter.totalRequiredTasks > 0;
                                 return {
@@ -522,7 +522,7 @@ export default function LevelPanel({ eligibility, applications, certificates, pr
                                         {item.completed === false ? '未完成' : '待核对'}
                                     </strong>
                                     <p>
-                                        {course ? `任务进度 ${course.progressPercent}%` : '暂无进度'} · 大作业 {report}
+                                        {course ? `任务进度 ${course.progressPercent}%` : '暂无进度'}  大作业 {report}
                                     </p>
                                 </div>
                             );

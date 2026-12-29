@@ -53,7 +53,7 @@ export default function FilterMenu({
                 aria-expanded={open}
                 onClick={() => setOpen((visible) => !visible)}
             >
-                {triggerLabel ?? `筛选${value && current ? ` · ${current.label}` : ''}`}
+                {triggerLabel ?? `筛选${value && current ? `  ${current.label}` : ''}`}
             </button>
             {open && (
                 <div className={styles.pop} role="listbox" aria-label={label}>

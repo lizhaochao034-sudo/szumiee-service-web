@@ -82,7 +82,7 @@ export default function HistoryPanel({ accountId, open, expired, canCreate = tru
         <section className={styles.history} aria-hidden={Boolean(confirmItem)}>
             <header>
                 <h1>历史聊天记录</h1>
-                {data && <span>共 {data.total} 个会话 · {data.continuable} 个可继续（长期保留，可手动删除）</span>}
+                {data && <span>共 {data.total} 个会话  {data.continuable} 个可继续（长期保留，可手动删除）</span>}
                 <button className={styles.primary} disabled={!canCreate} onClick={() => open('', true)}>＋ 新建对话</button>
             </header>
             <label className={styles.search}>⌕

@@ -1,7 +1,7 @@
 // 解析学习进度链接，交给公共导航显示课程或章节。
 import Today from '../today/Today';
 
-export const metadata = { title: '学习进度 · 卓工协会' };
+export const metadata = { title: '学习进度  卓工协会' };
 
 /**
  * 兼容新旧链接参数，章节归属由取得课程数据后的客户端核对。

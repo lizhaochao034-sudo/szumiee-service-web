@@ -134,7 +134,7 @@ export default function TodoCandidates({ draft, update, choices, today, busy, sa
                 </button>
             ) : (
                 <>
-                    <b>{draft.interrupted ? '剩余候选 · 请先核对清单' : '候选安排 · 尚未加入'}</b>
+                    <b>{draft.interrupted ? '剩余候选  请先核对清单' : '候选安排  尚未加入'}</b>
                     {items.map((item, index) => (
                         <div
                             key={item.requestKey}

@@ -121,7 +121,7 @@ export default function AchievementPanel({ accountId }: { accountId?: string }) 
                         <div>
                             <h2>已获得徽章</h2>
                         </div>
-                        <span className={styles.panelCount}>{badges ? `${badges.length} 种 · ${total} 枚` : '—'}</span>
+                        <span className={styles.panelCount}>{badges ? `${badges.length} 种  ${total} 枚` : '—'}</span>
                     </header>
                     {!badges ? (
                         <div className={styles.placeholder} aria-hidden="true">

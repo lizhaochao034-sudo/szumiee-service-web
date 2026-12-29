@@ -374,7 +374,7 @@ export default function ManagementOverviewPanel({ managerId }: { managerId?: str
                                                           [
                                                               course.courseName,
                                                               course.currentChapterName ?? '当前章待核对',
-                                                          ].join(' · ')
+                                                          ].join('  ')
                                                       )
                                                       .join('；')
                                                 : item.studyStatus === '待核对'
@@ -423,7 +423,7 @@ export default function ManagementOverviewPanel({ managerId }: { managerId?: str
                 <section className={styles.matrixSection} aria-labelledby="management-matrix-title" aria-busy={loading}>
                     <header className={styles.matrixHeader}>
                         <h2 id="management-matrix-title">② 学员情况</h2>
-                        <span>✓ 已完成 · ● 在学 · ○ 未开始</span>
+                        <span>✓ 已完成  ● 在学  ○ 未开始</span>
                     </header>
                     <div className={styles.filters} role="group" aria-label="按学习阶段筛选">
                         {phases.map((item) => (

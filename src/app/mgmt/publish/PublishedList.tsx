@@ -324,7 +324,7 @@ function AssistantDialog({ item, managerId, close, refresh }: DialogProps) {
             }}
         >
             <h2>
-                {item.name} · {reportTime(item.date, item.period)}
+                {item.name}  {reportTime(item.date, item.period)}
             </h2>
             <p>本次指派仅适用于这场汇报，将通知 {item.studentCount} 名学员。</p>
             {failed ? (

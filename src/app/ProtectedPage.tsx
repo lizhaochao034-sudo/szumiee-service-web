@@ -36,7 +36,7 @@ export default function ProtectedPage({ title }: { title: string }) {
     return (
         <main className={styles.page}>
             <section className={styles.card}>
-                <p className={styles.brand}>卓工协会 · 培养服务平台</p>
+                <p className={styles.brand}>卓工协会  培养服务平台</p>
                 <h1>{title}</h1>
                 <p>你好，{identity.name}。</p>
                 <p>当前身份：{identity.role}</p>

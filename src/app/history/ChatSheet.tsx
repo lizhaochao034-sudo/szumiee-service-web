@@ -250,7 +250,7 @@ export default function ChatSheet({ accountId, id, newConversation = false, clos
             <p className={styles.modelStatus} data-state={modelState.kind}
                 role={modelState.kind === 'not-connected' || modelState.kind === 'unavailable' ? 'alert' : 'status'}>
                 {modelState.kind === 'loading' && '正在读取模型配置…'}
-                {modelState.kind === 'ready' && <>当前模型：{providerNames[modelState.config.provider]} · {modelState.config.model}</>}
+                {modelState.kind === 'ready' && <>当前模型：{providerNames[modelState.config.provider]}  {modelState.config.model}</>}
                 {modelState.kind === 'not-configured' && <>
                     尚未配置大模型。<Link href="/settings" onClick={close}>前往设置</Link>
                 </>}

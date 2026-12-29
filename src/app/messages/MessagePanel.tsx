@@ -134,7 +134,7 @@ export default function MessagePanel({ accountId, counts, report }: Props) {
                 <h1>消息</h1>
                 {counts && (
                     <span>
-                        {counts.count} 条未读 · 共 {counts.total} 条
+                        {counts.count} 条未读  共 {counts.total} 条
                     </span>
                 )}
                 <button disabled={busy || !page || !counts?.count} onClick={() => void act({ kind: 'all' })}>
