@@ -43,7 +43,7 @@
 </main>
 <div class="toast" id="toast"></div>
 <script>
-const ROLE_LABEL = { student: '学员', ta: '助教', mgmt: '管理员' };
+const ROLE_LABEL = { student: '学员', ta: '助教', mgmt: '部长' };
 const ROLE_NAV = {
   ta: { title: '助教', items: [
     ['需要关注', 'M12 3 2 21h20z', ''], ['我负责的学员', 'M4 20v-2a6 6 0 0 1 12 0v2', 'M10 4a4 4 0 1 1 0 8 4 4 0 0 1 0-8'],
@@ -83,7 +83,7 @@ async function loadIdentity() {
   const me = await response.json();
   $('userName').textContent = me.name || '同学';
   $('avatar').textContent = (me.name || '同').slice(0, 1);
-  $('userMeta').textContent = (ROLE_LABEL[me.role] || me.role) + ' · 深圳大学 · 生物医学工程';
+  $('userMeta').textContent = ROLE_LABEL[me.role] || me.role;
   renderRoleNav(me.role);
 }
 async function loadProgress() {

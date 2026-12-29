@@ -18,8 +18,8 @@ const associationStates = {
 type Affiliation = keyof typeof camps | null;
 
 /**
- * 后端接下来在本人档案中补充的展示字段（只读，不参与授权）。
- * 未提供或值不合法时保留“待核对”，不按用户名或现有字段反推归属。
+ * 后端补充的本人档案展示字段。
+ * 未提供或值不合法时保持字段为空，不按用户名或现有字段反推归属。
  */
 type ProfileDetails = MyProfile & {
     affiliation?: string | null;
@@ -32,10 +32,12 @@ type ProfileDetails = MyProfile & {
     } | null;
 };
 
-/** 仅展示已生效的工程师称谓，来源不明时不能写成尚未认定。 */
-function levelText(levels: MyProfile['engineerLevels']) {
-    if (!Array.isArray(levels) || levels.some(level => !Object.hasOwn(titles, level))) return '待核对';
-    return levels.length ? levels.map(level => titles[level]).join('、') : '尚未认定';
+/** 将数据库等级代码转换为稳定的中文展示名称；没有有效等级时显示未认证。 */
+function levelText(levels: MyProfile['engineerLevels'] | undefined | null) {
+    if (!Array.isArray(levels) || levels.length === 0 || levels.some(level => !Object.hasOwn(titles, level))) {
+        return '尚未认证';
+    }
+    return levels.map(level => titles[level]).join('、');
 }
 
 function text(value: unknown) {
@@ -48,7 +50,7 @@ function associationState(value: unknown) {
     return associationStates[raw as keyof typeof associationStates] ?? raw;
 }
 
-/** 后端可返回稳定枚举或最终中文名称；未知值不猜测，保留中性待核对外观。 */
+/** 后端返回稳定枚举或最终中文名称；未知值不猜测。 */
 function affiliationOf(value: unknown): Affiliation {
     const source = text(value);
     const key = source?.replace(/[\s_-]/g, '').toLowerCase();
@@ -57,11 +59,11 @@ function affiliationOf(value: unknown): Affiliation {
     return null;
 }
 
-/** 源数据缺失与已确认无记录是两种状态，只有明确空数组才显示“暂无记录”。 */
+/** 只有明确数组才认为培训经历已读取；营期最终以一段逗号连接的文本显示。 */
 function campHistory(value: ProfileDetails['campPeriods']) {
     if (value === undefined || value === null) return null;
     if (!Array.isArray(value) || value.some(year => !Number.isInteger(year) || year < 1000 || year > 9999)) return null;
-    return [...new Set(value)].sort((a, b) => b - a).map(year => `${year} 年卓工训练营`);
+    return [...new Set(value)].sort((a, b) => b - a).map(year => `${year}年暑期训练营`);
 }
 
 function seatOf(profile: ProfileDetails) {
@@ -69,68 +71,61 @@ function seatOf(profile: ProfileDetails) {
     if (!value || typeof value !== 'object' || Array.isArray(value)) return null;
     const campYear = text(value.campYear), classroom = text(value.classroom), seatNumber = text(value.seatNumber);
     if (!campYear && !classroom && !seatNumber) return null;
-    return { campYear: campYear ?? '待补充', classroom: classroom ?? '待补充', seatNumber: seatNumber ?? '待补充' };
+    return { campYear: campYear ?? '', classroom: classroom ?? '', seatNumber: seatNumber ?? '' };
 }
 
-function currentCourses(progress: Progress | undefined, pending: boolean) {
-    if (pending) return '正在读取…';
-    if (!progress) return '待核对';
+function currentCourses(progress: Progress | undefined, _pending?: boolean) {
+    if (!progress) return '';
     const names = progress.levels.filter(level => !level.locked)
         .flatMap(level => level.courses.map(course => text(course.name)));
     const available = [...new Set(names.filter((name): name is string => !!name))];
-    return available.length ? available.join('、') : '暂无记录';
+    return available.length ? available.join('、') : '';
 }
 
 function valueText(value: unknown) {
-    return text(value) ?? '待补充';
+    return text(value) ?? '';
 }
 
-/** 只读本人资料；未取得数据时保留档案结构与字段标签，仅值位显示占位。 */
+/** 只读本人资料；未取得数据时保留档案结构与字段标签，不显示读取中占位文案。 */
 export default function ProfilePanel({ accountId, progress, progressPending }: {
-    accountId?: string; progress?: Progress; progressPending: boolean;
+    accountId?: string; progress?: Progress; progressPending?: boolean;
 }) {
-    const { data: profile, retry } = usePersonalRead<MyProfile>(accountId, readMyProfile);
-    const loaded = Boolean(profile);
+    const { data: profile } = usePersonalRead<MyProfile>(accountId, readMyProfile);
     const details = (profile ?? {}) as ProfileDetails;
     const affiliation = affiliationOf(details.affiliation);
     const history = campHistory(details.campPeriods);
     const seat = affiliation === 'camp' ? seatOf(details) : null;
-    const name = profile?.name?.trim();
-    const course = profile ? currentCourses(progress, progressPending) : '—';
-    const shown = (value: unknown) => loaded ? valueText(value) : '—';
+    const name = text(profile?.name);
+    const course = currentCourses(progress, progressPending);
     const base = [
-        ['学校', shown(profile?.school)],
-        ['专业', shown(profile?.major)],
-        ['年级', shown(profile?.grade)],
-        ['部门', shown(profile?.department)],
-        ['身份', shown(profile?.identity)],
+        ['学校', valueText(profile?.school)],
+        ['专业', valueText(profile?.major)],
+        ['年级', valueText(profile?.grade)],
+        ['部门', text(profile?.department) ?? '待补充'],
+        ['身份', valueText(profile?.identity)],
     ] as const;
     const fields = affiliation === 'association' ? [
         ...base,
-        ['协会状态', associationState(details.associationStatus) ?? (loaded ? '待核对' : '—')],
-        ['培训状态', shown(profile?.trainingStatus)],
+        ['协会状态', associationState(details.associationStatus) ?? ''],
+        ['培训状态', valueText(profile?.trainingStatus)],
         ['当前课程', course],
-        ['工程师等级', loaded ? levelText(profile?.engineerLevels ?? null) : '—'],
+        ['工程师等级', levelText(profile?.engineerLevels)],
     ] : [
         ...base,
-        [affiliation === 'camp' ? '参训状态' : '培训状态', shown(profile?.trainingStatus)],
+        [affiliation === 'camp' ? '参训状态' : '培训状态', valueText(profile?.trainingStatus)],
         ['当前课程', course],
-        ['工程师等级', loaded ? levelText(profile?.engineerLevels ?? null) : '—'],
+        ['工程师等级', levelText(profile?.engineerLevels)],
     ];
 
     return <section className={styles.profile} aria-label="本人档案">
         <div className={styles.header}>
-            <span className={styles.avatar} aria-hidden="true">{name ? Array.from(name)[0] : loaded ? '—' : '…'}</span>
-            <h2>{name || (loaded ? '待补充' : '—')}</h2>
+            <span className={styles.avatar} aria-hidden="true">{name ? Array.from(name)[0] : ''}</span>
+            <h2>{name}</h2>
             <span className={styles.unit} data-affiliation={affiliation ?? 'unknown'}
-                aria-label={`归属单位：${affiliation ? camps[affiliation] : loaded ? '待核对' : '待连接'}`}>
-                {affiliation ? camps[affiliation] : loaded ? '归属单位待核对' : '归属单位待连接'}
+                aria-label={`归属单位：${affiliation ? camps[affiliation] : ''}`}>
+                {affiliation ? camps[affiliation] : ''}
             </span>
         </div>
-        {profile === undefined && <p className={styles.state} role="status">正在读取个人资料…</p>}
-        {profile === null && <p className={styles.state} role="alert">个人资料暂不可用。{' '}
-            <button onClick={retry}>重新读取</button>
-        </p>}
         <div className={styles.details}>
             <dl className={styles.fields}>
                 {fields.map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}
@@ -145,8 +140,8 @@ export default function ProfilePanel({ accountId, progress, progressPending }: {
             </section>}
             <section className={styles.experience} aria-label="培训经历">
                 <h3>培训经历</h3>
-                {!loaded ? <p>—</p> : history === null ? <p>待核对</p> : history.length
-                    ? <ul>{history.map(item => <li key={item}>{item}</li>)}</ul>
+                {history === null ? <p /> : history.length
+                    ? <p>{history.join('，')}</p>
                     : <p>暂无记录</p>}
             </section>
         </div>

@@ -55,17 +55,22 @@ function isPersonalItem(path: string[]) {
     !!path[2] && !/[\\/]/.test(path[2]) && !['.', '..'].includes(path[2])
 }
 
-/** 仅转发本人单条删除，保留查询串中的版本或消息页面账号。 */
+/** 仅转发允许删除的个人条目、批次、模型配置和本人单条或全部 AI 会话。 */
 export async function DELETE(request: NextRequest, context: Context) {
   const { path } = await context.params
   const batchCatalog = path.length === 4 && path.slice(0, 3).join('/') === 'mgmt/report-batches/catalog' &&
     !!path[3] && !/[\\/]/.test(path[3]) && !['.', '..'].includes(path[3])
   const modelApiConfig = path.join('/') === 'me/model-api-config'
-  if (!isPersonalItem(path) && !batchCatalog && !modelApiConfig) return new Response(null, { status: 405 })
+  const aiContext = path.join('/') === 'me/chat/context' || (
+    path.length === 4 && path.slice(0, 3).join('/') === 'me/chat/context' && !!path[3] &&
+    !/[\\/]/.test(path[3]) && !['.', '..'].includes(path[3])
+  )
+  if (!isPersonalItem(path) && !batchCatalog && !modelApiConfig && !aiContext) return new Response(null, { status: 405 })
   try {
     return await forward(request, path, 'DELETE')
   } catch {
     return Response.json({ detail: modelApiConfig ? '模型 API 配置服务暂不可用'
+      : aiContext ? 'AI 上下文暂不可用'
       : batchCatalog ? '汇报批次服务暂不可用'
       : path[1] === 'messages' ? '消息服务暂不可用' : '个人安排服务暂不可用' },
       { status: 503, headers: { 'Cache-Control': 'no-store' } })
@@ -124,6 +129,10 @@ export async function GET(request: NextRequest, context: Context) {
     if (path[0] === 'me' && path[1] === 'chat-sessions') {
       return Response.json({ detail: '历史会话暂不可用' }, { status: 503, headers: { 'Cache-Control': 'no-store' } })
     }
+    if (path.join('/') === 'me/chat/context' || path.join('/') === 'me/appearance') {
+      return Response.json({ detail: path[1] === 'chat' ? 'AI 上下文暂不可用' : '外观设置服务暂不可用' },
+        { status: 503, headers: { 'Cache-Control': 'no-store' } })
+    }
     if (path[0] === 'me' && ['achievements', 'badges'].includes(path[1])) {
       return Response.json({ detail: '成就暂不可用' }, { status: 503, headers: { 'Cache-Control': 'no-store' } })
     }
@@ -149,7 +158,7 @@ export async function GET(request: NextRequest, context: Context) {
   }
 }
 
-/** 更新个人安排和进度、保存草稿或为已发布的批次改期、安排评审。 */
+/** 更新本人设置、个人安排和进度、保存草稿或为已发布的批次改期、安排评审。 */
 export async function PUT(request: NextRequest, context: Context) {
   const { path } = await context.params
   const materialUpload = path.length === 3 && path[0] === 'me' && path[1] === 'uploads' &&
@@ -158,7 +167,7 @@ export async function PUT(request: NextRequest, context: Context) {
   if (materialUpload && !request.headers.get('content-type')) {
     return Response.json({ detail: '缺少文件媒体类型' }, { status: 415 })
   }
-  const settingsPreference = ['me/notification-preferences', 'me/model-api-config'].includes(path.join('/'))
+  const settingsPreference = ['me/notification-preferences', 'me/model-api-config', 'me/appearance'].includes(path.join('/'))
   if (path[0] === 'me' && ['plans', 'todos'].includes(path[1])) {
     if (!isPersonalItem(path)) return new Response(null, { status: 405 })
     if (request.headers.get('content-type')?.split(';')[0].trim() !== 'application/json') {
@@ -180,6 +189,7 @@ export async function PUT(request: NextRequest, context: Context) {
   } catch {
     if (settingsPreference) {
       return Response.json({ detail: path[1] === 'model-api-config' ? '模型 API 配置服务暂不可用'
+        : path[1] === 'appearance' ? '外观设置服务暂不可用'
         : '通知偏好服务暂不可用' }, { status: 503, headers: { 'Cache-Control': 'no-store' } })
     }
     if (path[1] === 'todos') {
