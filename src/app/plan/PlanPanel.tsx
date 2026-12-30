@@ -46,6 +46,8 @@ export default function PlanPanel({ accountId }: { accountId?: string }) {
     const [date, setDate] = useState(localDay);
     const [fieldError, setFieldError] = useState('');
     const [edit, setEdit] = useState<PlanItem>();
+    const [adding, setAdding] = useState(false);
+    const composerOpen = adding || !!edit;
     const visible = items?.filter((item) => filter === 'all' || item.scope === filter);
     const locked = busy || !items;
 
@@ -89,6 +91,7 @@ export default function PlanPanel({ accountId }: { accountId?: string }) {
 
     function resetForm(focus = false) {
         setEdit(undefined);
+        setAdding(false);
         setScope('day');
         setContent('');
         setDate(localDay());
@@ -96,8 +99,19 @@ export default function PlanPanel({ accountId }: { accountId?: string }) {
         if (focus) contentInput.current?.focus();
     }
 
+    function openComposer() {
+        setEdit(undefined);
+        setScope(filter === 'all' ? 'day' : filter);
+        setContent('');
+        setDate(localDay());
+        setFieldError('');
+        setAdding(true);
+        requestAnimationFrame(() => contentInput.current?.focus());
+    }
+
     function beginEdit(item: PlanItem) {
         setEdit(item);
+        setAdding(false);
         setScope(item.scope);
         setContent(item.content);
         setDate(item.date);
@@ -194,7 +208,7 @@ export default function PlanPanel({ accountId }: { accountId?: string }) {
                     <button
                         key={option.value}
                         type="button"
-                        disabled={locked || !!edit || unsupported}
+                        disabled={locked || composerOpen || unsupported}
                         aria-pressed={filter === option.value}
                         onClick={() => setFilter(option.value)}
                     >
@@ -216,6 +230,7 @@ export default function PlanPanel({ accountId }: { accountId?: string }) {
                         noValidate
                         className={styles.composer}
                         aria-label={edit ? '编辑规划' : '添加规划'}
+                        hidden={!composerOpen}
                         onSubmit={(event) => {
                             event.preventDefault();
                             void submit();
@@ -260,52 +275,66 @@ export default function PlanPanel({ accountId }: { accountId?: string }) {
                                 <button type="submit" className={styles.primary} disabled={busy}>
                                     {edit ? '保存修改' : '添加规划'}
                                 </button>
-                                {edit && (
-                                    <button type="button" disabled={busy} onClick={() => resetForm(true)}>
-                                        取消
-                                    </button>
-                                )}
+                                <button type="button" disabled={busy} onClick={() => resetForm(true)}>
+                                    取消
+                                </button>
                             </div>
                         </div>
                         {fieldError && <p role="alert" className={styles.formNotice}>{fieldError}</p>}
                     </form>
-                    <div className={styles.list} role="list" aria-label="规划列表">
-                        {visible?.length ? (
-                            visible.map((item) => (
-                                <article
-                                    key={item.id}
-                                    className={styles.item}
-                                    role="listitem"
-                                    data-proto-plan={item.id}
-                                >
-                                    <span className={styles.scopeBadge}>{scopeLabels[item.scope]}</span>
-                                    <div className={styles.itemBody}>
-                                        <strong className={styles.itemContent}>{item.content}</strong>
-                                        <span className={styles.itemDate}>
-                                            目标完成日期
-                                            <time dateTime={item.date}>{item.date}</time>
-                                        </span>
-                                    </div>
-                                    <div className={styles.itemActions}>
-                                        <button type="button" disabled={busy} onClick={() => beginEdit(item)}>
-                                            编辑
-                                        </button>
-                                        <button
-                                            type="button"
-                                            className={styles.deleteButton}
-                                            disabled={busy}
-                                            onClick={async () => {
-                                                if ((await save({ remove: item })) && edit?.id === item.id) resetForm();
-                                            }}
-                                        >
-                                            删除
-                                        </button>
-                                    </div>
-                                </article>
-                            ))
-                        ) : (
-                            <p className={styles.empty}>该时间范围暂无规划，可在上方添加。</p>
-                        )}
+                    <div className={styles.list}>
+                        <h2>
+                            <span>共 {visible?.length ?? 0} 项</span>
+                            <button
+                                type="button"
+                                className={styles.addButton}
+                                disabled={busy || composerOpen || unsupported}
+                                onClick={openComposer}
+                            >
+                                添加规划
+                            </button>
+                        </h2>
+                        <div role="list" aria-label="规划列表">
+                            {visible?.length ? (
+                                visible.map((item) => (
+                                    <article
+                                        key={item.id}
+                                        className={styles.item}
+                                        role="listitem"
+                                        data-proto-plan={item.id}
+                                    >
+                                        <span className={styles.scopeBadge}>{scopeLabels[item.scope]}</span>
+                                        <div className={styles.itemBody}>
+                                            <strong className={styles.itemContent}>{item.content}</strong>
+                                            <span className={styles.itemDate}>
+                                                目标完成日期
+                                                <time dateTime={item.date}>{item.date}</time>
+                                            </span>
+                                        </div>
+                                        <div className={styles.itemActions}>
+                                            <button type="button" disabled={busy} onClick={() => beginEdit(item)}>
+                                                编辑
+                                            </button>
+                                            <button
+                                                type="button"
+                                                className={styles.deleteButton}
+                                                disabled={busy}
+                                                onClick={async () => {
+                                                    if ((await save({ remove: item })) && edit?.id === item.id)
+                                                        resetForm();
+                                                }}
+                                            >
+                                                删除
+                                            </button>
+                                        </div>
+                                    </article>
+                                ))
+                            ) : (
+                                <p className={styles.empty}>
+                                    {composerOpen ? '填写上方信息后添加规划。' : '该时间范围暂无规划，点击右上角添加规划。'}
+                                </p>
+                            )}
+                        </div>
                     </div>
                 </>
             )}

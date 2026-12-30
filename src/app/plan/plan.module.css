@@ -39,6 +39,9 @@
     gap: 12px;
     padding: 16px 18px;
 }
+.composer[hidden] {
+    display: none;
+}
 .composer h2 {
     margin: 0;
     color: var(--control);
@@ -137,6 +140,38 @@
 }
 .list {
     overflow: hidden;
+}
+.list h2 {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 0;
+    padding: 13px 18px;
+    border-bottom: 1px solid var(--line);
+    color: var(--text);
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1.5;
+}
+.list h2 .addButton {
+    margin-left: auto;
+    min-height: 32px;
+    padding: 6px 14px;
+    border: 1px solid var(--accent);
+    border-radius: 8px;
+    background: var(--accent);
+    color: var(--surface);
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1.4;
+    cursor: pointer;
+    white-space: nowrap;
+}
+.list h2 .addButton:hover:not(:disabled) {
+    border-color: var(--accent);
+    background: var(--accent);
+    color: var(--surface);
+    opacity: 0.92;
 }
 .item {
     display: flex;
@@ -249,6 +284,9 @@
         align-items: flex-start;
         gap: 9px;
         padding: 13px 12px;
+    }
+    .list h2 {
+        padding-inline: 12px;
     }
     .itemBody {
         flex: 1 1 calc(100% - 62px);
