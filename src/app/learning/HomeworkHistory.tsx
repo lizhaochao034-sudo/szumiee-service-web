@@ -170,7 +170,7 @@ export default function HomeworkHistory({
                                 <div className={styles.historyFact}>
                                     <span className={styles.historyFieldLabel}>提交时间</span>
                                     <time className={styles.historyFieldValue} dateTime={detail.submittedAt}>
-                                        {dateTime.format(new Date(detail.submittedAt))}（上海时间）
+                                        {dateTime.format(new Date(detail.submittedAt))}
                                     </time>
                                 </div>
                             </div>
@@ -298,7 +298,7 @@ export default function HomeworkHistory({
                                         <div className={styles.historyFact}>
                                             <dt className={styles.historyFieldLabel}>评审时间</dt>
                                             <dd className={styles.historyFieldValue}>
-                                                {dateTime.format(new Date(detail.report.completedAt))}（上海时间）
+                                                {dateTime.format(new Date(detail.report.completedAt))}
                                             </dd>
                                         </div>
                                         <div className={styles.historyFact}>
@@ -342,7 +342,7 @@ export default function HomeworkHistory({
                                             {homeworkTitle(courseName, item.assignmentName).assignmentName}
                                         </strong>
                                         <time className={styles.historyFieldLabel} dateTime={item.submittedAt}>
-                                            {dateTime.format(new Date(item.submittedAt))}（上海时间）
+                                            {dateTime.format(new Date(item.submittedAt))}
                                         </time>
                                     </div>
                                     <button type="button" onClick={() => load({ page, submission: item })}>

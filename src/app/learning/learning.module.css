@@ -568,29 +568,6 @@
     min-width: 30px;
     font-size: 11px;
 }
-.chapterProgressRow > .chapterClearButton {
-    position: absolute;
-    z-index: 3;
-    right: 22px;
-    bottom: 3px;
-    padding: 4px 8px;
-    border: 1px solid var(--line);
-    border-radius: 6px;
-    background: var(--surface);
-    color: var(--muted);
-    font: inherit;
-    font-size: 11px;
-    cursor: pointer;
-}
-.chapterClearButton:hover:not(:disabled) {
-    border-color: var(--accent);
-    color: var(--accent);
-}
-.chapterClearButton:disabled {
-    cursor: not-allowed;
-    opacity: 0.55;
-}
-
 /* 章节行与任务行共用的布局。 */
 .row {
     display: flex;
@@ -689,7 +666,7 @@
 .detail .taskName {
     min-width: 0;
     color: var(--control);
-    font-size: var(--type-section-title);
+    font-size: var(--type-body);
     font-weight: 600;
     line-height: 1.4;
     overflow-wrap: anywhere;
@@ -1674,10 +1651,6 @@
     .chapterProgressLink > .progress {
         grid-column: 1;
         grid-row: 2;
-    }
-    .chapterProgressRow > .chapterClearButton {
-        right: 45px;
-        bottom: 1px;
     }
     .chapterNav {
         grid-template-columns: 1fr 1fr;

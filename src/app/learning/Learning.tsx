@@ -670,16 +670,6 @@ function CourseList({ course, saving, save, notice, draftScope }: Controls & { d
                             <span className={styles.chapterProgressName}>{chapter['name']}</span>
                             <ProgressBar chapter={chapter} />
                         </Link>
-                        {chapter['completedTasks'] > 0 && !checked && (
-                            <button
-                                className={styles.chapterClearButton}
-                                type="button"
-                                disabled={saving || locked}
-                                onClick={() => void save(course, chapter, false)}
-                            >
-                                清空本章
-                            </button>
-                        )}
                     </div>
                 );
             })}
