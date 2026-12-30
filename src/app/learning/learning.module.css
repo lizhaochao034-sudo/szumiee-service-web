@@ -255,12 +255,32 @@
 .courseContacts {
     display: flex;
     flex-wrap: wrap;
+    align-items: center;
     justify-content: flex-end;
-    gap: 4px 14px;
+    gap: 6px 16px;
     margin-left: auto;
-    color: var(--text);
-    font-size: 14px;
-    font-weight: 500;
+}
+.courseContact {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+.courseContactLabel {
+    color: var(--muted);
+    font-size: 12px;
+    font-weight: 400;
+}
+.courseContactValue {
+    display: inline-flex;
+    align-items: center;
+    min-height: 24px;
+    padding: 1px 8px;
+    border-radius: 6px;
+    background: var(--bg);
+    color: var(--control);
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1.45;
 }
 .columns > section:last-child p {
     color: var(--muted);
@@ -489,6 +509,7 @@
     z-index: 2;
     flex: 0 0 auto;
     margin: 0 11px 0 0;
+    accent-color: var(--accent);
     cursor: pointer;
 }
 .chapterProgressRow > input:disabled {
@@ -497,7 +518,7 @@
 .chapterProgressLink {
     position: relative;
     display: grid;
-    grid-template-columns: minmax(145px, 1fr) minmax(160px, 1fr) 24px;
+    grid-template-columns: minmax(145px, 1fr) minmax(160px, 1fr);
     align-items: center;
     gap: 10px;
     flex: 1;
@@ -509,13 +530,12 @@
     color: var(--title);
     text-decoration: none;
     cursor: pointer;
-    transition: background-color 130ms ease, border-color 130ms ease, box-shadow 130ms ease;
+    transition: background-color 130ms ease, border-color 130ms ease;
 }
 .chapterProgressLink:hover,
 .chapterProgressLink:focus-visible {
     border-color: var(--line);
     background: var(--tint);
-    box-shadow: 0 0 0 1px color-mix(in srgb, var(--accent) 8%, transparent);
     text-decoration: none;
 }
 .chapterProgressName {
@@ -548,27 +568,10 @@
     min-width: 30px;
     font-size: 11px;
 }
-.chapterOpenIcon {
-    display: grid;
-    place-items: center;
-    width: 24px;
-    height: 24px;
-    border-radius: 6px;
-    color: var(--muted);
-    font-size: 16px;
-    line-height: 1;
-    transition: color 130ms ease, background-color 130ms ease, transform 130ms ease;
-}
-.chapterProgressLink:hover .chapterOpenIcon,
-.chapterProgressLink:focus-visible .chapterOpenIcon {
-    transform: translateX(2px);
-    background: var(--surface);
-    color: var(--accent);
-}
 .chapterProgressRow > .chapterClearButton {
     position: absolute;
     z-index: 3;
-    right: 53px;
+    right: 22px;
     bottom: 3px;
     padding: 4px 8px;
     border: 1px solid var(--line);
@@ -686,7 +689,7 @@
 .detail .taskName {
     min-width: 0;
     color: var(--control);
-    font-size: 17px;
+    font-size: var(--type-section-title);
     font-weight: 600;
     line-height: 1.4;
     overflow-wrap: anywhere;
@@ -1277,8 +1280,8 @@
 .detail {
     display: grid;
     grid-template-columns: 146px 186px minmax(0, 1fr);
-    grid-template-rows: minmax(0, 1fr) auto;
-    min-height: max(560px, calc(100dvh - 190px));
+    grid-template-rows: minmax(0, 1fr);
+    min-height: max(560px, calc(100dvh - 200px));
     padding: 0;
     overflow: hidden;
     border: 1px solid var(--line);
@@ -1390,7 +1393,9 @@
 .detail .detailMain {
     grid-column: 3;
     min-width: 0;
-    padding: 0 18px 22px;
+    padding: 0 18px;
+    display: flex;
+    flex-direction: column;
 }
 .detail .taskHeading {
     display: flex;
@@ -1400,28 +1405,15 @@
     margin: 0;
     padding: 18px 0 12px;
     color: var(--text);
-    font-size: 18px;
+    font-size: var(--type-section-title);
     font-weight: 600;
     line-height: 1.4;
     letter-spacing: 0;
 }
 .detail .taskHeading small {
     color: var(--muted);
-    font-size: 16px;
+    font-size: 12px;
     font-weight: 400;
-}
-.detail .taskName {
-    font-size: 18px;
-}
-.detail em {
-    font-size: 14px;
-}
-.detail .taskDescription {
-    font-size: 14px;
-}
-.detail .chapterAside .asideText,
-.detail .chapterAside .asideEmpty {
-    font-size: 14px;
 }
 .detail .taskSection {
     overflow: hidden;
@@ -1460,7 +1452,6 @@
 .chapterNav {
     display: grid;
     grid-template-columns: 1fr auto 1fr;
-    grid-column: 1 / -1;
     align-items: center;
     gap: 12px;
     margin-top: 18px;
@@ -1469,8 +1460,7 @@
     border-top: 1px solid var(--line);
 }
 .detail .chapterNav {
-    grid-column: 1 / -1;
-    margin: 0;
+    margin: auto -18px 0;
     padding: 12px 18px;
 }
 .chapterNavSide {
@@ -1606,6 +1596,7 @@
     }
     .detail {
         grid-template-columns: minmax(0, 1fr);
+        grid-template-rows: auto minmax(0, 1fr);
     }
     .detail .chapterAside {
         grid-column: 1;
@@ -1660,7 +1651,7 @@
         padding: 16px;
     }
     .detail .detailMain {
-        padding: 0 14px 20px;
+        padding: 0 14px;
     }
     .detail .taskRow {
         gap: 12px;
@@ -1672,7 +1663,7 @@
         gap: 10px;
     }
     .chapterProgressLink {
-        grid-template-columns: minmax(0, 1fr) 24px;
+        grid-template-columns: minmax(0, 1fr);
         gap: 6px 8px;
         padding: 7px 6px 7px 9px;
     }
@@ -1684,10 +1675,6 @@
         grid-column: 1;
         grid-row: 2;
     }
-    .chapterOpenIcon {
-        grid-column: 2;
-        grid-row: 1 / span 2;
-    }
     .chapterProgressRow > .chapterClearButton {
         right: 45px;
         bottom: 1px;
@@ -1697,6 +1684,10 @@
         grid-template-areas: 'numbers numbers' 'previous next';
         row-gap: 8px;
         margin-top: 12px;
+    }
+    .detail .chapterNav {
+        margin-inline: -14px;
+        padding-inline: 14px;
     }
     .chapterNumbers {
         grid-area: numbers;

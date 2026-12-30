@@ -28,6 +28,62 @@
     color: #fff;
     font-weight: 600;
 }
+.wrap.wide {
+    display: flex;
+    width: 100%;
+    min-width: 0;
+}
+.wrap.wide .trigger {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    width: 100%;
+    min-height: 36px;
+    padding: 8px 12px;
+    border-radius: 8px;
+    color: var(--text);
+    font-size: 13px;
+    font-weight: 400;
+    line-height: 1.5;
+    text-align: left;
+    white-space: normal;
+    overflow-wrap: anywhere;
+}
+.wrap.wide .trigger::after {
+    content: '⌄';
+    flex: 0 0 auto;
+    margin-top: -4px;
+    color: var(--muted);
+    font-size: 14px;
+    line-height: 1;
+}
+.wrap.wide .trigger[data-active='true'] {
+    border-color: var(--line);
+    background: var(--surface);
+    color: var(--text);
+    font-weight: 400;
+}
+.wrap.wide .trigger:hover:not(:disabled) {
+    border-color: var(--edge);
+    background: var(--tint);
+}
+.wrap.wide .pop {
+    right: auto;
+    left: 0;
+    width: min(440px, calc(100vw - 48px));
+    max-height: min(52vh, 340px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    box-shadow: 0 14px 36px rgba(18, 14, 44, 0.22);
+}
+.wrap.wide .option {
+    flex-shrink: 0;
+    align-items: flex-start;
+    line-height: 1.55;
+    white-space: normal;
+    overflow-wrap: anywhere;
+}
 .pop {
     position: absolute;
     right: 0;

@@ -37,7 +37,7 @@ export function useTaskChoices(accountId: string | undefined) {
                                             task.name,
                                         ]
                                             .filter(Boolean)
-                                            .join(' · '),
+                                            .join('　'),
                                         task: { courseId: course.id, chapterId: chapter.id, taskId: task.id },
                                     }))
                                 )

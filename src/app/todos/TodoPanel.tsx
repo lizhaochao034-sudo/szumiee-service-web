@@ -1,45 +1,31 @@
 'use client';
 
-/** 本人待办的筛选、维护与任务同步。 */
-import Link from 'next/link';
+/** 本人待办的筛选、进度、增删改与任务同步。 */
 import { useState } from 'react';
 import type { TodoItem } from '../../api/generated';
-import TodoEditor from './TodoEditor';
-import TodoCandidates, { type Draft } from './TodoCandidates';
-import { useTaskChoices } from './useTaskChoices';
 import TimeScopeFilter from '../TimeScopeFilter';
+import TodoEditor from './TodoEditor';
+import { useTaskChoices } from './useTaskChoices';
 import { useTodos, type Scope } from './useTodos';
 import styles from './todos.module.css';
 
 /**
- * 按筛选全集显示进度，并在每次写入后重新核对本人安排和学习状态。
+ * 默认展示全部时段，并在每个时间范围始终用同一条进度展示完成情况。
+ * 添加、编辑、改期、删除直接显式呈现，不再重复学习页面入口或全局助手。
  * @param props 外层登录页已核对的身份，换号后面板会重建。
  */
 export default function TodoPanel({ accountId }: { accountId?: string }) {
-    const [scope, setScope] = useState<Scope>('week');
+    const [scope, setScope] = useState<Scope>('all');
     const [date, setDate] = useState('');
     const [rangeEnd, setRangeEnd] = useState('');
     const [editing, setEditing] = useState<TodoItem | 'new'>();
-    const [menu, setMenu] = useState('');
-    const [dateError, setDateError] = useState('');
-    const [draft, setDraft] = useState<Draft>({ input: '', items: [] });
     const choices = useTaskChoices(accountId);
     const { result, busy, notice, failed, unsupported, reload, save } = useTodos(accountId, scope, date, rangeEnd);
     const isRangeInvalid = scope === 'custom' && !!date && !!rangeEnd && date > rangeEnd;
     const isDisabled = busy || !!editing || !!unsupported;
-    const title =
-        scope === 'week' ? '本周要做' : scope === 'today' ? '今天要做' : scope === 'custom' ? '指定日期安排' : '全部安排';
     const isLoading =
         !result && !failed && !unsupported && !isRangeInvalid && !(scope === 'custom' && (!date || !rangeEnd));
-
-    function reschedule(item: TodoItem, value: string) {
-        if (!value) {
-            setDateError('请选择有效日期。');
-            return;
-        }
-        setDateError('');
-        if (item.date !== value) void save({ action: 'edit', item, date: value });
-    }
+    const percent = result ? (result.percent ?? 0) : null;
 
     return (
         <section className={styles.panel} aria-label="本人待办" aria-busy={busy || isLoading}>
@@ -49,7 +35,7 @@ export default function TodoPanel({ accountId }: { accountId?: string }) {
                 until={rangeEnd}
                 disabled={isDisabled}
                 onScopeChange={(value) => {
-                    setMenu('');
+                    setEditing(undefined);
                     setScope(value);
                     if (value === 'custom' && result) {
                         if (!date) setDate(result.today);
@@ -64,7 +50,6 @@ export default function TodoPanel({ accountId }: { accountId?: string }) {
                     {notice}
                 </p>
             )}
-            {dateError && <p role="alert">{dateError}</p>}
             {unsupported ? (
                 <p role="status">当前后端版本暂未提供待办功能。</p>
             ) : failed ? (
@@ -80,50 +65,28 @@ export default function TodoPanel({ accountId }: { accountId?: string }) {
             )}
             <section className={styles.completion} aria-label="计划完成度">
                 <b>计划完成度</b>
-                {!result ? (
-                    <span>—</span>
-                ) : result.percent === null ? (
-                    <span role="status">暂无安排</span>
-                ) : (
-                    <strong>{result.percent}%</strong>
-                )}
-                {result && result.percent !== null && (
+                {result ? <strong>{percent}%</strong> : <span>—</span>}
+                {result && (
                     <>
-                        <progress aria-label="计划完成度" max={100} value={result.percent} />
-                        <small>
-                            {result.completed} / {result.total} 项已完成
-                        </small>
+                        <progress aria-label="计划完成度" max={100} value={percent ?? 0} />
+                        <small>{result.total ? `${result.completed} / ${result.total} 项已完成` : '所选时间范围暂无安排'}</small>
                     </>
                 )}
             </section>
             <section className={styles.list} aria-label="待办列表">
                 <h2>
-                    {title}
-                    <span>{result ? `${result.total} 项` : '—'}</span>
+                    <span>共 {result ? result.total : '—'} 项</span>
                     <button
+                        className={styles.addButton}
                         disabled={isDisabled || !result}
-                        onClick={() => {
-                            setMenu('');
-                            setEditing('new');
-                        }}
+                        onClick={() => setEditing('new')}
                     >
                         添加待办
                     </button>
                 </h2>
-                {!editing && (
-                    <TodoCandidates
-                        draft={draft}
-                        update={setDraft}
-                        choices={choices}
-                        today={result?.today ?? ''}
-                        busy={busy || !result}
-                        save={save}
-                    />
-                )}
-                {editing && result && (
+                {editing === 'new' && result && (
                     <TodoEditor
                         choices={choices}
-                        edit={editing === 'new' ? undefined : editing}
                         initialDate={scope === 'custom' ? date : result.today}
                         busy={busy}
                         save={save}
@@ -139,69 +102,49 @@ export default function TodoPanel({ accountId }: { accountId?: string }) {
                             disabled={isDisabled || (!!item.task && item.task.locked !== false)}
                             onChange={() => void save({ action: 'complete', item })}
                         />
-                        <div>
+                        <div className={styles.itemBody}>
                             <b className={item.done ? styles.done : undefined}>{item.content}</b>
-                            <small>
+                            <div className={styles.itemMeta}>
                                 <span className={styles.todoKind} data-linked={item.task ? 'true' : 'false'}>
                                     {item.task ? '学习任务待办' : '个人待办'}
                                 </span>
                                 {item.task?.locked && <span className={styles.todoTag}>必做已锁定</span>}
                                 {item.task?.locked === null && <span className={styles.todoTag}>锁定状态待核</span>}
-                            </small>
+                                <span className={styles.itemDate}>
+                                    <span>安排日期</span>
+                                    <strong>{item.date}</strong>
+                                </span>
+                            </div>
                         </div>
-                        <label>
-                            安排日期{' '}
-                            <input
-                                type="date"
-                                value={item.date}
+                        <div className={styles.itemActions}>
+                            <button
+                                type="button"
                                 disabled={isDisabled}
-                                onChange={(event) => reschedule(item, event.target.value)}
-                            />
-                        </label>
-                        {item.task && (
-                            <Link
-                                href={{
-                                    pathname: '/learning',
-                                    query: {
-                                        courseId: item.task.courseId,
-                                        chapter: item.task.chapterId,
-                                    },
+                                onClick={() => setEditing(editing === item ? undefined : item)}
+                            >
+                                {item.task ? '改期' : '编辑'}
+                            </button>
+                            <button
+                                type="button"
+                                className={styles.deleteButton}
+                                disabled={isDisabled}
+                                onClick={() => {
+                                    setEditing(undefined);
+                                    void save({ action: 'delete', item });
                                 }}
                             >
-                                前往学习
-                            </Link>
-                        )}
-                        <button
-                            aria-label="待办菜单"
-                            aria-expanded={menu === item.id}
-                            disabled={isDisabled}
-                            onClick={() => setMenu(menu === item.id ? '' : item.id)}
-                        >
-                            ⋯
-                        </button>
-                        {menu === item.id && (
-                            <>
-                                {!item.task && (
-                                    <button
-                                        disabled={isDisabled}
-                                        onClick={() => {
-                                            setMenu('');
-                                            setEditing(item);
-                                        }}
-                                    >
-                                        编辑待办
-                                    </button>
-                                )}
-                                <button
-                                    disabled={isDisabled}
-                                    onClick={() => {
-                                        setMenu('');
-                                        void save({ action: 'delete', item });
-                                    }}
-                                >
-                                    删除待办
-                                </button>
-                            </>
+                                删除
+                            </button>
+                        </div>
+                        {editing === item && (
+                            <TodoEditor
+                                choices={choices}
+                                edit={item}
+                                initialDate={item.date}
+                                busy={busy}
+                                save={save}
+                                cancel={() => setEditing(undefined)}
+                            />
                         )}
                     </article>
                 ))}

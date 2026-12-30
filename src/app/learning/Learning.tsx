@@ -617,8 +617,18 @@ function CourseList({ course, saving, save, notice, draftScope }: Controls & { d
                 <span className={styles.courseName}>{course['name']}</span>
                 {(course['ta'] || course['teacher']) && (
                     <span className={styles.courseContacts}>
-                        {course['ta'] && <span>助教 {course['ta']}</span>}
-                        {course['teacher'] && <span>讲师 {course['teacher']}</span>}
+                        {course['ta'] && (
+                            <span className={styles.courseContact}>
+                                <span className={styles.courseContactLabel}>助教</span>
+                                <strong className={styles.courseContactValue}>{course['ta']}</strong>
+                            </span>
+                        )}
+                        {course['teacher'] && (
+                            <span className={styles.courseContact}>
+                                <span className={styles.courseContactLabel}>讲师</span>
+                                <strong className={styles.courseContactValue}>{course['teacher']}</strong>
+                            </span>
+                        )}
                     </span>
                 )}
             </h2>
@@ -659,9 +669,6 @@ function CourseList({ course, saving, save, notice, draftScope }: Controls & { d
                         >
                             <span className={styles.chapterProgressName}>{chapter['name']}</span>
                             <ProgressBar chapter={chapter} />
-                            <span className={styles.chapterOpenIcon} aria-hidden="true">
-                                →
-                            </span>
                         </Link>
                         {chapter['completedTasks'] > 0 && !checked && (
                             <button
@@ -876,44 +883,44 @@ function ChapterDetail({
                     </div>
                 ))}
                 {notice && <ProgressNotice message={notice} />}
-            </div>
-            <nav className={styles.chapterNav} aria-label="章节导航">
-                <div className={styles.chapterNavSide}>
-                    {previous ? (
-                        <Link className={styles.navButton} href={buildLearningLink(course['id'], previous.id)}>
-                            ← 上一章
-                        </Link>
-                    ) : (
-                        <button className={styles.navButton} type="button" disabled>
-                            ← 上一章
-                        </button>
-                    )}
-                </div>
-                <ol className={styles.chapterNumbers} aria-label="章节序号">
-                    {course['chapters'].map((item, position) => (
-                        <li key={item['id']}>
-                            <Link
-                                href={buildLearningLink(course['id'], item['id'])}
-                                aria-current={item['id'] === chapter['id'] ? 'page' : undefined}
-                                aria-label={`第 ${position + 1} 章${item['id'] === chapter['id'] ? '，当前章' : ''}`}
-                            >
-                                {position + 1}
+                <nav className={styles.chapterNav} aria-label="章节导航">
+                    <div className={styles.chapterNavSide}>
+                        {previous ? (
+                            <Link className={styles.navButton} href={buildLearningLink(course['id'], previous.id)}>
+                                ← 上一章
                             </Link>
-                        </li>
-                    ))}
-                </ol>
-                <div className={styles.chapterNavSide}>
-                    {next ? (
-                        <Link className={styles.navButton} href={buildLearningLink(course['id'], next.id)}>
-                            下一章 →
-                        </Link>
-                    ) : (
-                        <button className={styles.navButton} type="button" disabled>
-                            下一章 →
-                        </button>
-                    )}
-                </div>
-            </nav>
+                        ) : (
+                            <button className={styles.navButton} type="button" disabled>
+                                ← 上一章
+                            </button>
+                        )}
+                    </div>
+                    <ol className={styles.chapterNumbers} aria-label="章节序号">
+                        {course['chapters'].map((item, position) => (
+                            <li key={item['id']}>
+                                <Link
+                                    href={buildLearningLink(course['id'], item['id'])}
+                                    aria-current={item['id'] === chapter['id'] ? 'page' : undefined}
+                                    aria-label={`第 ${position + 1} 章${item['id'] === chapter['id'] ? '，当前章' : ''}`}
+                                >
+                                    {position + 1}
+                                </Link>
+                            </li>
+                        ))}
+                    </ol>
+                    <div className={styles.chapterNavSide}>
+                        {next ? (
+                            <Link className={styles.navButton} href={buildLearningLink(course['id'], next.id)}>
+                                下一章 →
+                            </Link>
+                        ) : (
+                            <button className={styles.navButton} type="button" disabled>
+                                下一章 →
+                            </button>
+                        )}
+                    </div>
+                </nav>
+            </div>
         </section>
     );
 }

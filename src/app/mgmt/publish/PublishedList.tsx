@@ -12,6 +12,7 @@ import {
 } from '../../../api/generated';
 import styles from './publish.module.css';
 import ReportPeriodPicker from './ReportPeriodPicker';
+import FilterMenu from '../../ta/FilterMenu';
 import type { ReportPeriod } from '../../report-period';
 import { reportTime } from '../../report-period';
 
@@ -334,17 +335,21 @@ function AssistantDialog({ item, managerId, close, refresh }: DialogProps) {
             ) : !staff.length ? (
                 <p>暂无可选助教</p>
             ) : (
-                <label>
-                    评审助教{' '}
-                    <select disabled={saving} value={choice} onChange={(event) => setChoice(event.target.value)}>
-                        <option value="">请选择</option>
-                        {staff.map((person) => (
-                            <option value={person.id} key={person.id}>
-                                {person.name}
-                            </option>
-                        ))}
-                    </select>
-                </label>
+                <div className={styles.staffPick}>
+                    <span>评审助教</span>
+                    <FilterMenu
+                        wide
+                        label="选择评审助教"
+                        triggerLabel={staff.find((person) => person.id === choice)?.name ?? '请选择'}
+                        value={choice}
+                        disabled={saving}
+                        onChange={setChoice}
+                        options={[
+                            { value: '', label: '请选择' },
+                            ...staff.map((person) => ({ value: person.id, label: person.name })),
+                        ]}
+                    />
+                </div>
             )}
             <div className={styles.row}>
                 <button disabled={saving} onClick={close}>

@@ -5,7 +5,7 @@ import styles from './filter-menu.module.css';
 
 type Option = { value: string; label: string };
 
-/** 按原型用按钮展开筛选选项，点击外部或 Escape 收起。 */
+/** 用按钮展开统一弹层选项，供课程筛选和表单选择复用；点击外部或 Escape 收起。 */
 export default function FilterMenu({
     options,
     value,
@@ -13,6 +13,7 @@ export default function FilterMenu({
     label,
     triggerLabel,
     disabled = false,
+    wide = false,
 }: {
     options: Option[];
     value: string;
@@ -20,6 +21,8 @@ export default function FilterMenu({
     label: string;
     triggerLabel?: string;
     disabled?: boolean;
+    /** 表单里的长选项使用整行触发器、左对齐弹层和自动换行。 */
+    wide?: boolean;
 }) {
     const [open, setOpen] = useState(false);
     const root = useRef<HTMLDivElement>(null);
@@ -42,7 +45,7 @@ export default function FilterMenu({
     }, [open]);
 
     return (
-        <div className={styles.wrap} ref={root}>
+        <div className={`${styles.wrap} ${wide ? styles.wide : ''}`} ref={root}>
             <button
                 type="button"
                 className={styles.trigger}
