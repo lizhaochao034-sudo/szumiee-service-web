@@ -13,7 +13,7 @@
     gap: 10px;
 }
 .panel h1 {
-    font-size: 20px;
+    font-size: var(--type-page-title);
 }
 .panel header button {
     margin-left: auto;

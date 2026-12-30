@@ -53,8 +53,6 @@ type LearningResource = {
 };
 type TaskDetails = Task & {
     resources?: unknown[] | null;
-    estimatedMinutes?: number | null;
-    countsTowardProgress?: boolean | null;
 };
 type ChapterDetails = Chapter & {
     description?: string | null;
@@ -166,21 +164,7 @@ function getChapterGuide(chapter: Chapter) {
         .join(' ');
 
     if (topics) return topics;
-    return '本章暂无补充说明。';
-}
-
-function getEstimatedMinutes(task: Task) {
-    const value = (task as TaskDetails)['estimatedMinutes'];
-
-    return typeof value === 'number' && Number.isFinite(value) && value > 0 ? value : null;
-}
-
-/** 是否计入进度以管理后台保存的 counts_toward_progress 为准，未返回时才兼容旧规则。 */
-function isTaskCounted(task: Task) {
-    const value = (task as TaskDetails)['countsTowardProgress'];
-
-    if (typeof value === 'boolean') return value;
-    return task['requirement'] === 'required';
+    return '暂无章节简介。';
 }
 
 /** 新接口返回规范化 references；未升级的环境仍可读取旧的 referenceLinks。 */
@@ -525,7 +509,7 @@ export default function Learning({
                 ) : !courses.length ? (
                     <p>暂未分配课程，请等待培养安排。</p>
                 ) : chapter && course ? (
-                    <ChapterDetail {...{ chapter, course, saving, save, notice }} levelName={level?.['name']} />
+                    <ChapterDetail {...{ chapter, course, saving, save, notice }} />
                 ) : (
                     <div className={styles.columns}>
                         <section>
@@ -656,7 +640,11 @@ function CourseList({ course, saving, save, notice, draftScope }: Controls & { d
                 const locked = course['requiredTasksLocked'] !== false && chapter['totalRequiredTasks'] > 0;
 
                 return (
-                    <div className={styles.row} key={chapter['id']}>
+                    <div
+                        className={styles.chapterProgressRow}
+                        key={chapter['id']}
+                        data-completed={chapter['completed'] ? 'true' : 'false'}
+                    >
                         <input
                             type="checkbox"
                             aria-label={`整章 ${chapter['name']}`}
@@ -664,13 +652,27 @@ function CourseList({ course, saving, save, notice, draftScope }: Controls & { d
                             disabled={saving || locked || !chapter['totalRequiredTasks']}
                             onChange={() => save(course, chapter, !checked)}
                         />
-                        <Link href={buildLearningLink(course['id'], chapter['id'])}>{chapter['name']}</Link>
+                        <Link
+                            className={styles.chapterProgressLink}
+                            href={buildLearningLink(course['id'], chapter['id'])}
+                            aria-label={`查看章节任务：${chapter['name']}`}
+                        >
+                            <span className={styles.chapterProgressName}>{chapter['name']}</span>
+                            <ProgressBar chapter={chapter} />
+                            <span className={styles.chapterOpenIcon} aria-hidden="true">
+                                →
+                            </span>
+                        </Link>
                         {chapter['completedTasks'] > 0 && !checked && (
-                            <button disabled={saving || locked} onClick={() => save(course, chapter, false)}>
+                            <button
+                                className={styles.chapterClearButton}
+                                type="button"
+                                disabled={saving || locked}
+                                onClick={() => void save(course, chapter, false)}
+                            >
                                 清空本章
                             </button>
                         )}
-                        <ProgressBar chapter={chapter} />
                     </div>
                 );
             })}
@@ -782,9 +784,6 @@ function TaskItem({
     save: Save;
     index: number;
 }) {
-    const minutes = getEstimatedMinutes(task);
-    const progressText = isTaskCounted(task) ? '计入进度' : '不计入进度';
-
     return (
         <div className={`${styles.row} ${styles.taskRow}`} data-done={task['done'] ? 'true' : 'false'}>
             <span className={styles.taskNumber} aria-hidden="true">
@@ -800,10 +799,6 @@ function TaskItem({
                               ? '选做'
                               : '未分类'}
                     </em>
-                </div>
-                <div className={styles.taskMeta}>
-                    {minutes ? `预计 ${minutes} 分钟  ` : ''}
-                    {progressText}
                 </div>
                 {task['description'] && <p className={styles.taskDescription}>{task['description']}</p>}
             </div>
@@ -829,50 +824,26 @@ function TaskItem({
 function ChapterDetail({
     course,
     chapter,
-    levelName,
     saving,
     save,
     notice,
-}: Controls & { chapter: Chapter; levelName?: string }) {
+}: Controls & { chapter: Chapter }) {
     const index = course['chapters'].indexOf(chapter);
     const previous = course['chapters'][index - 1];
     const next = course['chapters'][index + 1];
     const tasks = chapter['sections'].flatMap((section) => section['tasks']);
-    const details = course as CourseDetails;
     const chapterDetails = chapter as ChapterDetails;
-    const courseDescription = details['description']?.trim();
-    const materialNotes = details['materialNotes']?.trim();
     const referenceNotes = chapterDetails['referenceNotes']?.trim();
-    const courseResources = getCourseResources(course);
     const chapterReferences = getChapterReferences(chapter);
     const taskReferences = getTaskReferences(tasks);
     const references = [...chapterReferences, ...taskReferences];
 
     return (
         <section className={styles.detail}>
-            <aside className={styles.chapterAside} aria-label="课程基本信息与学习资料">
+            <aside className={styles.chapterAside} aria-label="本章信息与参考资料">
                 <section className={styles.asideSection}>
-                    <h2 className={styles.asideTitle}>课程简介</h2>
-                    <p className={styles.asideMeta}>
-                        {course['name']}
-                    {levelName ? `  ${levelName}` : ''}
-                    </p>
-                    <p className={styles.asideText}>{courseDescription || '暂无课程简介。'}</p>
-                </section>
-                <section className={styles.asideSection}>
-                    <h2 className={styles.asideTitle}>本章说明</h2>
+                    <h2 className={styles.asideTitle}>章节简介</h2>
                     <p className={styles.asideText}>{getChapterGuide(chapter)}</p>
-                </section>
-                <section className={styles.asideSection}>
-                    <h2 className={styles.asideTitle}>
-                        课程资源与资料 <small>共 {courseResources.length} 项</small>
-                    </h2>
-                    {materialNotes && <p className={styles.asideNote}>{materialNotes}</p>}
-                    {courseResources.length > 0 ? (
-                        <ResourceList items={courseResources} label={`${course['name']}课程资源与资料`} compact />
-                    ) : (
-                        <p className={styles.asideEmpty}>暂无课程资料</p>
-                    )}
                 </section>
                 <section className={styles.asideSection}>
                     <h2 className={styles.asideTitle}>
@@ -888,7 +859,8 @@ function ChapterDetail({
             </aside>
             <div className={styles.detailMain}>
                 <h2 className={styles.taskHeading}>
-                    本章任务<small>{chapter['totalTasks']} 项</small>
+                    <span>本章任务</span>
+                    <small>{chapter['totalTasks']} 项</small>
                 </h2>
                 {!chapter['totalTasks'] && <p>本章暂无任务。</p>}
                 {chapter['sections'].map((section) => (
@@ -904,7 +876,9 @@ function ChapterDetail({
                     </div>
                 ))}
                 {notice && <ProgressNotice message={notice} />}
-                <nav className={styles.chapterNav} aria-label="章节导航">
+            </div>
+            <nav className={styles.chapterNav} aria-label="章节导航">
+                <div className={styles.chapterNavSide}>
                     {previous ? (
                         <Link className={styles.navButton} href={buildLearningLink(course['id'], previous.id)}>
                             ← 上一章
@@ -914,19 +888,21 @@ function ChapterDetail({
                             ← 上一章
                         </button>
                     )}
-                    <ol className={styles.chapterNumbers} aria-label="章节序号">
-                        {course['chapters'].map((item, position) => (
-                            <li key={item['id']}>
-                                <Link
-                                    href={buildLearningLink(course['id'], item['id'])}
-                                    aria-current={item['id'] === chapter['id'] ? 'page' : undefined}
-                                    aria-label={`第 ${position + 1} 章${item['id'] === chapter['id'] ? '，当前章' : ''}`}
-                                >
-                                    {position + 1}
-                                </Link>
-                            </li>
-                        ))}
-                    </ol>
+                </div>
+                <ol className={styles.chapterNumbers} aria-label="章节序号">
+                    {course['chapters'].map((item, position) => (
+                        <li key={item['id']}>
+                            <Link
+                                href={buildLearningLink(course['id'], item['id'])}
+                                aria-current={item['id'] === chapter['id'] ? 'page' : undefined}
+                                aria-label={`第 ${position + 1} 章${item['id'] === chapter['id'] ? '，当前章' : ''}`}
+                            >
+                                {position + 1}
+                            </Link>
+                        </li>
+                    ))}
+                </ol>
+                <div className={styles.chapterNavSide}>
                     {next ? (
                         <Link className={styles.navButton} href={buildLearningLink(course['id'], next.id)}>
                             下一章 →
@@ -936,8 +912,8 @@ function ChapterDetail({
                             下一章 →
                         </button>
                     )}
-                </nav>
-            </div>
+                </div>
+            </nav>
         </section>
     );
 }

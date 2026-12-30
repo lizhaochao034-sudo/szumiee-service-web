@@ -16,7 +16,7 @@ import {
     type TodoItem,
 } from '../../api/generated';
 
-export type Scope = 'week' | 'today' | 'all' | 'date';
+export type Scope = 'week' | 'today' | 'all' | 'date' | 'custom';
 type Creation = { action: 'create'; date: string; content?: string; task?: TaskReference; requestKey: string };
 type Change =
     | Creation
@@ -68,10 +68,16 @@ function submit(accountId: string, change: Change, signal: AbortSignal) {
  * 加载本人安排，发生冲突或断线后只重新查询，绝不自动重发变更。
  * @param accountId 外层核对过的身份，账号变化时由外层卸载旧组件。
  * @param scope 当前筛选范围。
- * @param date 指定日期筛选时使用的日历日。
+ * @param date 指定日或自定义日期范围的筛选值。
  * @param refreshProgress 首页关联勾选后重新读取本人学习进度；仅首页传入并取前四项。
  */
-export function useTodos(accountId: string | undefined, scope: Scope, date: string, refreshProgress?: () => void) {
+export function useTodos(
+    accountId: string | undefined,
+    scope: Scope,
+    date: string,
+    rangeEnd: string,
+    refreshProgress?: () => void
+) {
     const router = useRouter();
     const [loaded, setLoaded] = useState<Snapshot>();
     const [revision, setRevision] = useState(0);
@@ -79,18 +85,19 @@ export function useTodos(accountId: string | undefined, scope: Scope, date: stri
     const [notice, setNotice] = useState('');
     const writing = useRef<AbortController | null>(null);
     const home = !!refreshProgress;
-    const key = JSON.stringify([accountId, scope, date, revision, home]);
+    const key = JSON.stringify([accountId, scope, date, rangeEnd, revision, home]);
     const current = loaded?.key === key ? loaded : undefined;
 
     useEffect(() => () => writing.current?.abort(), []);
     useEffect(() => {
-        if (!accountId || (scope === 'date' && !date)) return;
+        if (!accountId || (scope === 'date' && !date) || (scope === 'custom' && (!date || !rangeEnd))) return;
         const controller = new AbortController();
         void readMyTodos({
             ...options,
             signal: controller.signal,
             query: {
-                scope,
+                // 旧后端只支持单日 date；自定义区间从本人全部待办本地截取，不发送伪造参数。
+                scope: scope === 'custom' ? 'all' : scope,
                 ...(scope === 'date' ? { date } : {}),
                 ...(home ? { pageSize: 4 } : {}),
             },
@@ -103,13 +110,29 @@ export function useTodos(accountId: string | undefined, scope: Scope, date: stri
                     return;
                 }
                 if (!response.data || response.data.accountId !== accountId) throw new Error();
+                if (scope === 'custom') {
+                    const items = response.data.items.filter((item) => item.date >= date && item.date <= rangeEnd);
+                    const completed = items.filter((item) => item.done).length;
+                    const total = items.length;
+                    setLoaded({
+                        key,
+                        result: {
+                            ...response.data,
+                            items,
+                            total,
+                            completed,
+                            percent: total ? Math.round((completed * 100) / total) : null,
+                        },
+                    });
+                    return;
+                }
                 setLoaded({ key, result: response.data });
             })
             .catch(() => {
                 if (!controller.signal.aborted) setLoaded({ key, failed: true });
             });
         return () => controller.abort();
-    }, [accountId, date, home, key, router, scope]);
+    }, [accountId, date, home, key, rangeEnd, router, scope]);
 
     function reload() {
         setRevision((value) => value + 1);

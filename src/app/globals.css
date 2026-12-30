@@ -2,6 +2,19 @@
     box-sizing: border-box;
 }
 
+:root {
+    --type-page-title: 24px;
+    --type-section-title: 18px;
+    --type-subsection-title: 16px;
+    --type-body: 14px;
+    --type-meta: 12px;
+}
+
+a[href],
+button:not(:disabled) {
+    cursor: pointer;
+}
+
 body {
     margin: 0;
     color: #23203a;

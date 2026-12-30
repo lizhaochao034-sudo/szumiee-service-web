@@ -35,7 +35,7 @@
     border-bottom: 1px solid var(--line);
 }
 .panel h1 {
-    font-size: 17px;
+    font-size: var(--type-page-title);
 }
 .panel small,
 .filter,
@@ -773,7 +773,7 @@
 }
 .queueTable a:hover,
 .queueTable a:focus-visible {
-    text-decoration: underline;
+    cursor: pointer;
 }
 .queueTable time {
     display: block;

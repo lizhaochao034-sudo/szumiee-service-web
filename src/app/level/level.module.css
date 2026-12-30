@@ -254,7 +254,7 @@
     line-height: 1.25;
 }
 .panel .row a:hover {
-    text-decoration: underline;
+    cursor: pointer;
 }
 .row .homework,
 .row .rowPercent {

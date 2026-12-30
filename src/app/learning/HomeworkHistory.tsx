@@ -28,11 +28,19 @@ const dateTime = new Intl.DateTimeFormat('zh-CN', {
 
 function homeworkTitle(courseName: string, name: string) {
     const parts = name.split(/[｜|]/).map((part) => part.trim()).filter(Boolean);
-    return [courseName.trim(), parts.at(-1) ?? ''].filter(Boolean).join('  ');
+    return { courseName: courseName.trim(), assignmentName: parts.at(-1) ?? name.trim() };
 }
 
 /** 切换轮次时替换全部明细，避免把上一轮的材料、意见或现场结论带到当前轮。 */
-export default function HomeworkHistory({ courseId, courseName, homework }: { courseId: string; courseName: string; homework: Homework }) {
+export default function HomeworkHistory({
+    courseId,
+    courseName,
+    homework,
+}: {
+    courseId: string;
+    courseName: string;
+    homework: Homework;
+}) {
     const router = useRouter();
     const modal = useRef<HTMLDialogElement>(null);
     const request = useRef<AbortController | null>(null);
@@ -42,6 +50,8 @@ export default function HomeworkHistory({ courseId, courseName, homework }: { co
     const [downloadFailed, setDownloadFailed] = useState(false);
     const detail = view.state === 'detail' ? view.data : null;
     const list = view.state === 'list' ? view.data : null;
+    const title = homeworkTitle(courseName, homework['name']);
+    const repositoryClassName = `${styles.historyFieldValue} ${styles.historyRepository}`;
     const { page } = target;
 
     useEffect(() => () => request.current?.abort(), []);
@@ -126,14 +136,17 @@ export default function HomeworkHistory({ courseId, courseName, homework }: { co
             </button>
             <dialog
                 ref={modal}
-                className={styles.draft}
+                className={`${styles.draft} ${styles.homeworkHistoryDialog}`}
                 aria-labelledby={`history-${courseId}`}
                 onClose={() => {
                     if (!modal.current?.open) clear();
                 }}
             >
                 <div className={styles.draftTitle}>
-                    <strong id={`history-${courseId}`}>{homeworkTitle(courseName, homework['name'])}</strong>
+                    <strong id={`history-${courseId}`} className={styles.homeworkHistoryTitle}>
+                        <span className={styles.homeworkTitleCourse}>{title.courseName}</span>
+                        <span className={styles.homeworkTitleAssignment}>{title.assignmentName}</span>
+                    </strong>
                     <button type="button" aria-label="关闭" onClick={() => modal.current?.close()}>
                         ×
                     </button>
@@ -150,13 +163,20 @@ export default function HomeworkHistory({ courseId, courseName, homework }: { co
                     )}
                     {detail && (
                         <>
-                            <h3>
-                                {homeworkTitle(courseName, detail.assignmentName)}
-                            </h3>
-                            <p>{detail.id === homework.submissionId ? '当前申请' : '历史申请'}</p>
+                            <div className={styles.historyRecordMeta}>
+                                <span className={styles.historyRecordType}>
+                                    {detail.id === homework.submissionId ? '当前申请' : '历史申请'}
+                                </span>
+                                <div className={styles.historyFact}>
+                                    <span className={styles.historyFieldLabel}>提交时间</span>
+                                    <time className={styles.historyFieldValue} dateTime={detail.submittedAt}>
+                                        {dateTime.format(new Date(detail.submittedAt))}（上海时间）
+                                    </time>
+                                </div>
+                            </div>
                             {detail.history.length > 1 && (
                                 <nav className={styles.historyPages} aria-label="切换申请历史">
-                                    {detail.history.map((item) => (
+                                        {detail.history.map((item) => (
                                         <button
                                             type="button"
                                             key={item.id}
@@ -169,12 +189,17 @@ export default function HomeworkHistory({ courseId, courseName, homework }: { co
                                     ))}
                                 </nav>
                             )}
-                            <p>提交时间：{dateTime.format(new Date(detail.submittedAt))}（上海时间）</p>
                             {(detail.ppt || detail.repoUrl || detail.video) && (
-                                <div className={styles.historyMaterials}>
+                                <section className={styles.historyMaterials} aria-label="提交材料">
+                                    <h3 className={styles.historyGroupTitle}>提交材料</h3>
                                     {detail.ppt && (
                                         <div className={styles.historyRow}>
-                                            <span>汇报文件：{detail.ppt.fileName}</span>
+                                            <div className={styles.historyMaterialValue}>
+                                                <span className={styles.historyFieldLabel}>汇报文件</span>
+                                                <strong className={styles.historyFieldValue}>
+                                                    {detail.ppt.fileName}
+                                                </strong>
+                                            </div>
                                             <button
                                                 type="button"
                                                 disabled={downloading || !detail.ppt.downloadUrl}
@@ -186,7 +211,14 @@ export default function HomeworkHistory({ courseId, courseName, homework }: { co
                                     )}
                                     {detail.repoUrl && (
                                         <div className={styles.historyRow}>
-                                            <span>代码仓库：{detail.repoUrl}</span>
+                                            <div className={styles.historyMaterialValue}>
+                                                <span className={styles.historyFieldLabel}>代码仓库</span>
+                                                <strong
+                                                    className={repositoryClassName}
+                                                >
+                                                    {detail.repoUrl}
+                                                </strong>
+                                            </div>
                                             <button
                                                 type="button"
                                                 onClick={() =>
@@ -199,7 +231,12 @@ export default function HomeworkHistory({ courseId, courseName, homework }: { co
                                     )}
                                     {detail.video && (
                                         <div className={styles.historyRow}>
-                                            <span>演示视频：{detail.video.fileName}</span>
+                                            <div className={styles.historyMaterialValue}>
+                                                <span className={styles.historyFieldLabel}>演示视频</span>
+                                                <strong className={styles.historyFieldValue}>
+                                                    {detail.video.fileName}
+                                                </strong>
+                                            </div>
                                             <button
                                                 type="button"
                                                 disabled={downloading || !detail.video.downloadUrl}
@@ -209,7 +246,7 @@ export default function HomeworkHistory({ courseId, courseName, homework }: { co
                                             </button>
                                         </div>
                                     )}
-                                </div>
+                                </section>
                             )}
                             {downloadFailed && (
                                 <>
@@ -219,32 +256,70 @@ export default function HomeworkHistory({ courseId, courseName, homework }: { co
                                     </button>
                                 </>
                             )}
-                            {detail.reviewComment && <p>材料审核意见：{detail.reviewComment}</p>}
+                            {detail.reviewComment && (
+                                <section className={styles.historyInfoGroup} aria-label="材料审核意见">
+                                    <h3 className={styles.historyGroupTitle}>材料审核意见</h3>
+                                    <p className={styles.historyComment}>{detail.reviewComment}</p>
+                                </section>
+                            )}
                             {detail.batch && (
-                                <p>
-                                    汇报安排：{detail.batch.batchName}  
-                                    {reportTime(detail.batch.date, detail.batch.period)}  
-                                    {detail.batch.assistantName ?? '评审待安排'}
-                                </p>
+                                <section className={styles.historyInfoGroup} aria-label="汇报安排">
+                                    <h3 className={styles.historyGroupTitle}>汇报安排</h3>
+                                    <dl className={styles.historyFacts}>
+                                        <div className={styles.historyFact}>
+                                            <dt className={styles.historyFieldLabel}>汇报批次</dt>
+                                            <dd className={styles.historyFieldValue}>{detail.batch.batchName}</dd>
+                                        </div>
+                                        <div className={styles.historyFact}>
+                                            <dt className={styles.historyFieldLabel}>汇报时间</dt>
+                                            <dd className={styles.historyFieldValue}>
+                                                {reportTime(detail.batch.date, detail.batch.period)}
+                                            </dd>
+                                        </div>
+                                        <div className={styles.historyFact}>
+                                            <dt className={styles.historyFieldLabel}>评审助教</dt>
+                                            <dd className={styles.historyFieldValue}>
+                                                {detail.batch.assistantName ?? '评审待安排'}
+                                            </dd>
+                                        </div>
+                                    </dl>
+                                </section>
                             )}
                             {detail.report && (
-                                <>
-                                    <p>
-                                        实际评审：{detail.report.reviewerName ?? '待核对'}  
-                                        {dateTime.format(new Date(detail.report.completedAt))}（上海时间）
-                                    </p>
-                                    <p>
-                                        现场结论：
-                                        {detail.report.result === 'pass'
-                                            ? '通过'
-                                            : `未通过：${detail.report.reason || '原记录未填写，待核对'}`}
-                                    </p>
-                                </>
+                                <section className={styles.historyInfoGroup} aria-label="现场评审结果">
+                                    <h3 className={styles.historyGroupTitle}>现场评审</h3>
+                                    <dl className={styles.historyFacts}>
+                                        <div className={styles.historyFact}>
+                                            <dt className={styles.historyFieldLabel}>评审助教</dt>
+                                            <dd className={styles.historyFieldValue}>
+                                                {detail.report.reviewerName ?? '待核对'}
+                                            </dd>
+                                        </div>
+                                        <div className={styles.historyFact}>
+                                            <dt className={styles.historyFieldLabel}>评审时间</dt>
+                                            <dd className={styles.historyFieldValue}>
+                                                {dateTime.format(new Date(detail.report.completedAt))}（上海时间）
+                                            </dd>
+                                        </div>
+                                        <div className={styles.historyFact}>
+                                            <dt className={styles.historyFieldLabel}>评审结论</dt>
+                                            <dd
+                                                className={styles.historyResult}
+                                                data-result={detail.report.result === 'pass' ? 'pass' : 'other'}
+                                            >
+                                                {detail.report.result === 'pass'
+                                                    ? '通过'
+                                                    : `未通过：${detail.report.reason || '原记录未填写，待核对'}`}
+                                            </dd>
+                                        </div>
+                                    </dl>
+                                </section>
                             )}
                             {detail.score && (
-                                <>
-                                    <p>
-                                        现场成绩：{detail.score.total} / {detail.score.maxTotal}
+                                <section className={styles.historyInfoGroup} aria-label="现场成绩">
+                                    <h3 className={styles.historyGroupTitle}>现场成绩</h3>
+                                    <p className={styles.historyScore}>
+                                        {detail.score.total} / {detail.score.maxTotal}
                                     </p>
                                     <ul>
                                         {detail.score.dimensions.map((dimension) => (
@@ -253,7 +328,7 @@ export default function HomeworkHistory({ courseId, courseName, homework }: { co
                                             </li>
                                         ))}
                                     </ul>
-                                </>
+                                </section>
                             )}
                         </>
                     )}
@@ -262,11 +337,14 @@ export default function HomeworkHistory({ courseId, courseName, homework }: { co
                             {!list.items.length && <p>暂无已提交的申请。</p>}
                             {list.items.map((item) => (
                                 <div className={styles.historyRow} key={item.id}>
-                                    <span>
-                                         {homeworkTitle(courseName, item.assignmentName)}
-                                        <br />
-                                        {dateTime.format(new Date(item.submittedAt))}（上海时间）
-                                    </span>
+                                    <div className={styles.historyMaterialValue}>
+                                        <strong className={styles.historyFieldValue}>
+                                            {homeworkTitle(courseName, item.assignmentName).assignmentName}
+                                        </strong>
+                                        <time className={styles.historyFieldLabel} dateTime={item.submittedAt}>
+                                            {dateTime.format(new Date(item.submittedAt))}（上海时间）
+                                        </time>
+                                    </div>
                                     <button type="button" onClick={() => load({ page, submission: item })}>
                                         查看详情
                                     </button>

@@ -3,7 +3,7 @@
     display: flex; align-items: center; gap: 10px;
 }
 .history header { flex-wrap: wrap; }
-.history h1 { font-size: 20px; letter-spacing: -.02em; }
+.history h1 { font-size: var(--type-page-title); letter-spacing: -.02em; }
 .history header span, .history h2, .history small, .history time, .sheet > p, .sheet footer span {
     color: var(--muted); font-size: 12px; font-weight: normal;
 }

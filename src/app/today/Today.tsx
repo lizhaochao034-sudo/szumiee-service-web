@@ -106,6 +106,7 @@ function HomeTodos({ accountId, refreshProgress }: { accountId: string; refreshP
         accountId,
         'today',
         '',
+        '',
         refreshProgress
     );
     return (

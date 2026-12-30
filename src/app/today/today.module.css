@@ -132,11 +132,13 @@
     padding: 1px 7px;
     border-radius: 12px;
 }
-.sidebar nav [aria-current='page'],
-.sidebar nav a:hover {
+.sidebar nav [aria-current='page'] {
     background: var(--tint);
     color: var(--accent);
     font-weight: 700;
+}
+.sidebar nav a:hover:not([aria-current='page']) {
+    background: var(--tint);
 }
 .sidebar nav h2 {
     font-size: 11px;
@@ -160,10 +162,12 @@
     white-space: nowrap;
     font-size: 12px;
 }
-.footer a:hover,
 .footer a[aria-current='page'] {
     background: var(--tint);
     color: var(--accent);
+}
+.footer a:hover:not([aria-current='page']) {
+    background: var(--tint);
 }
 @media (max-height: 940px) {
     .sidebar nav:has([data-scope='ta'] ~ [data-scope='department_head']) :is(a, button) {
@@ -199,7 +203,7 @@
     gap: 12px;
 }
 .heading h1 {
-    font-size: 20px;
+    font-size: var(--type-page-title);
     letter-spacing: -0.02em;
 }
 .heading span {
@@ -357,7 +361,7 @@
     margin-right: 10px;
 }
 .level a:hover {
-    text-decoration: underline;
+    cursor: pointer;
 }
 .level progress {
     display: block;
