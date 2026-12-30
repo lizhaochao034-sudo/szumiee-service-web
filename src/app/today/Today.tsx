@@ -768,7 +768,16 @@ export default function Today({
             <main className={styles.body} data-learning={(learning && !roster) || undefined} inert={!!chat}>
                 {reviewWorkspace && <h1 className={styles.visuallyHidden}>{title}</h1>}
                 {!learning &&
-                    (!(messages || history || students || attention || managementStudents || reviewWorkspace) ||
+                    (!(
+                        messages ||
+                        planning ||
+                        todos ||
+                        history ||
+                        students ||
+                        attention ||
+                        managementStudents ||
+                        reviewWorkspace
+                    ) ||
                         roster) && (
                         <div className={styles.heading}>
                             {profile && !roster ? (

@@ -1,125 +1,31 @@
 'use client';
 
-/** 以本人选择的层级展示目标，不按目标日期自动挪动条目。 */
+/** 以本人选择的规划范围展示并管理目标，顶部统一新增，列表按范围筛选而不挪动目标。 */
 import { useRouter } from 'next/navigation';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { createMyPlan, deleteMyPlan, readMyPlans, updateMyPlan, type PlanItem } from '../../api/generated';
+import FilterMenu from '../ta/FilterMenu';
+import filterStyles from '../time-scope.module.css';
 import styles from './plan.module.css';
 
 type Scope = PlanItem['scope'];
+type Filter = 'all' | Scope;
 type Change = { remove: PlanItem } | { scope: Scope; content: string; date: string; edit?: PlanItem };
-const cards = [
-    ['year', '本年'],
-    ['month', '本月'],
-    ['week', '本周'],
-    ['day', '今天'],
-] as const;
+const scopeOptions: { value: Scope; label: string }[] = [
+    { value: 'day', label: '今天' },
+    { value: 'week', label: '本周' },
+    { value: 'month', label: '本月' },
+    { value: 'year', label: '本年' },
+];
+const scopeLabels: Record<Scope, string> = { day: '今天', week: '本周', month: '本月', year: '本年' };
+const filterOptions: { value: Filter; label: string }[] = [{ value: 'all', label: '全部' }, ...scopeOptions];
 const options = { baseUrl: process.env.NEXT_PUBLIC_BASE_PATH ?? '', cache: 'no-store' } as const;
 
+/** 顶部新增表单的默认目标完成日期采用本地日历日，不修改已有目标的日期。 */
 function localDay() {
     const now = new Date();
     const month = String(now.getMonth() + 1).padStart(2, '0');
     return `${now.getFullYear()}-${month}-${String(now.getDate()).padStart(2, '0')}`;
-}
-
-/** 每层使用独立表单；未取得规划时仍保留计数位、日期和操作骨架但不可提交。 */
-function PlanCard({
-    title,
-    scope,
-    items,
-    busy,
-    save,
-}: {
-    title: string;
-    scope: Scope;
-    items?: PlanItem[];
-    busy: boolean;
-    save: (change: Change) => Promise<boolean>;
-}) {
-    const [edit, setEdit] = useState<PlanItem>();
-    const [content, setContent] = useState('');
-    const [date, setDate] = useState(localDay);
-    const [error, setError] = useState('');
-    const input = useRef<HTMLInputElement>(null);
-    const rows = items ?? [];
-    const locked = busy || !items;
-
-    function fill(item?: PlanItem) {
-        setEdit(item);
-        setContent(item?.content ?? '');
-        setDate(item?.date ?? localDay());
-        setError('');
-        if (item) input.current?.focus();
-    }
-
-    async function submit() {
-        if (!content.trim() || !/^\d{4}-\d{2}-\d{2}$/.test(date)) {
-            setError('请填写规划内容和有效日期');
-            return;
-        }
-        setError('');
-        if (await save({ scope, edit, date, content: content.trim() })) fill();
-    }
-
-    return (
-        <section className={styles.card} aria-label={title}>
-            <h2>
-                {title}
-                <span>{items ? `${items.length} 项` : '—'}</span>
-            </h2>
-            {rows.map((item) => (
-                <div className={styles.row} key={item.id}>
-                    <div>
-                        {item.content}
-                        <small>
-                            目标日期：<time dateTime={item.date}>{item.date}</time>
-                        </small>
-                    </div>
-                    <button disabled={locked} onClick={() => fill(item)}>
-                        编辑
-                    </button>
-                    <button
-                        disabled={locked}
-                        onClick={async () => {
-                            if ((await save({ remove: item })) && edit?.id === item.id) fill();
-                        }}
-                    >
-                        删除
-                    </button>
-                </div>
-            ))}
-            <form
-                noValidate
-                onSubmit={(event) => {
-                    event.preventDefault();
-                    void submit();
-                }}
-            >
-                <input
-                    ref={input}
-                    aria-label={`${title}规划内容`}
-                    placeholder={`${title}目标或安排`}
-                    value={content}
-                    disabled={locked}
-                    onChange={(event) => setContent(event.target.value)}
-                />
-                <input
-                    type="date"
-                    aria-label={`${title}目标日期`}
-                    value={date}
-                    disabled={locked}
-                    onChange={(event) => setDate(event.target.value)}
-                />
-                <button disabled={locked}>{edit ? '保存修改' : '添加规划'}</button>
-                {edit && (
-                    <button type="button" disabled={locked} onClick={() => fill()}>
-                        取消
-                    </button>
-                )}
-                {error && <p role="alert">{error}</p>}
-            </form>
-        </section>
-    );
 }
 
 /**
@@ -129,10 +35,19 @@ function PlanCard({
 export default function PlanPanel({ accountId }: { accountId?: string }) {
     const router = useRouter();
     const pending = useRef<AbortController | null>(null);
+    const contentInput = useRef<HTMLInputElement>(null);
     const [items, setItems] = useState<PlanItem[]>();
     const [busy, setBusy] = useState(false);
     const [error, setError] = useState('');
     const [unsupported, setUnsupported] = useState(false);
+    const [filter, setFilter] = useState<Filter>('all');
+    const [scope, setScope] = useState<Scope>('day');
+    const [content, setContent] = useState('');
+    const [date, setDate] = useState(localDay);
+    const [fieldError, setFieldError] = useState('');
+    const [edit, setEdit] = useState<PlanItem>();
+    const visible = items?.filter((item) => filter === 'all' || item.scope === filter);
+    const locked = busy || !items;
 
     const load = useCallback(async () => {
         pending.current?.abort();
@@ -171,6 +86,24 @@ export default function PlanPanel({ accountId }: { accountId?: string }) {
             pending.current?.abort();
         };
     }, [load]);
+
+    function resetForm(focus = false) {
+        setEdit(undefined);
+        setScope('day');
+        setContent('');
+        setDate(localDay());
+        setFieldError('');
+        if (focus) contentInput.current?.focus();
+    }
+
+    function beginEdit(item: PlanItem) {
+        setEdit(item);
+        setScope(item.scope);
+        setContent(item.content);
+        setDate(item.date);
+        setFieldError('');
+        requestAnimationFrame(() => contentInput.current?.focus());
+    }
 
     async function save(change: Change) {
         if (!items || pending.current || !accountId) return false;
@@ -236,27 +169,146 @@ export default function PlanPanel({ accountId }: { accountId?: string }) {
         }
     }
 
+    async function submit() {
+        const trimmed = content.trim();
+        if (!trimmed || !/^\d{4}-\d{2}-\d{2}$/.test(date)) {
+            setFieldError('请填写规划内容和有效的目标完成日期。');
+            return;
+        }
+        setFieldError('');
+        const creating = !edit;
+        const saved = await save({ scope: edit?.scope ?? scope, content: trimmed, date, ...(edit ? { edit } : {}) });
+        if (!saved) return;
+        if (creating) setFilter(scope);
+        resetForm();
+    }
+
     return (
-        <>
+        <section className={styles.panel} aria-label="本人规划" aria-busy={busy || (!items && !error && !unsupported)}>
+            <header className={styles.header}>
+                <h1>我的规划</h1>
+                {items && <span>共 {visible?.length ?? 0} 项</span>}
+            </header>
+            <div className={filterStyles.filters} role="group" aria-label="规划时间筛选">
+                {filterOptions.map((option) => (
+                    <button
+                        key={option.value}
+                        type="button"
+                        disabled={locked || !!edit || unsupported}
+                        aria-pressed={filter === option.value}
+                        onClick={() => setFilter(option.value)}
+                    >
+                        {option.label}
+                    </button>
+                ))}
+            </div>
             {unsupported ? (
                 <p role="status">当前后端版本暂未提供规划功能。</p>
             ) : error ? (
                 <div role="alert">
                     {error} <button onClick={() => void load()}>重新读取</button>
                 </div>
+            ) : !items ? (
+                <p role="status">正在读取规划…</p>
             ) : (
-                !items && <p role="status">正在读取规划…</p>
+                <>
+                    <form
+                        noValidate
+                        className={styles.composer}
+                        aria-label={edit ? '编辑规划' : '添加规划'}
+                        onSubmit={(event) => {
+                            event.preventDefault();
+                            void submit();
+                        }}
+                    >
+                        <h2>{edit ? '编辑规划' : '添加规划'}</h2>
+                        <div className={styles.fields}>
+                            <label className={`${styles.field} ${styles.contentField}`}>
+                                <span className={styles.fieldLabel}>规划内容</span>
+                                <input
+                                    ref={contentInput}
+                                    aria-label="规划内容"
+                                    placeholder="写下你想完成的目标或安排"
+                                    value={content}
+                                    disabled={busy}
+                                    onChange={(event) => setContent(event.target.value)}
+                                />
+                            </label>
+                            <div className={`${styles.field} ${styles.scopeField}`}>
+                                <span className={styles.fieldLabel}>规划时间范围</span>
+                                <FilterMenu
+                                    wide
+                                    label="规划时间范围"
+                                    options={scopeOptions}
+                                    value={scope}
+                                    triggerLabel={scopeLabels[scope]}
+                                    disabled={busy || !!edit}
+                                    onChange={(value) => setScope(value as Scope)}
+                                />
+                            </div>
+                            <label className={`${styles.field} ${styles.dateField}`}>
+                                <span className={styles.fieldLabel}>目标完成日期</span>
+                                <input
+                                    type="date"
+                                    aria-label="目标完成日期"
+                                    value={date}
+                                    disabled={busy}
+                                    onChange={(event) => setDate(event.target.value)}
+                                />
+                            </label>
+                            <div className={styles.actions}>
+                                <button type="submit" className={styles.primary} disabled={busy}>
+                                    {edit ? '保存修改' : '添加规划'}
+                                </button>
+                                {edit && (
+                                    <button type="button" disabled={busy} onClick={() => resetForm(true)}>
+                                        取消
+                                    </button>
+                                )}
+                            </div>
+                        </div>
+                        {fieldError && <p role="alert" className={styles.formNotice}>{fieldError}</p>}
+                    </form>
+                    <div className={styles.list} role="list" aria-label="规划列表">
+                        {visible?.length ? (
+                            visible.map((item) => (
+                                <article
+                                    key={item.id}
+                                    className={styles.item}
+                                    role="listitem"
+                                    data-proto-plan={item.id}
+                                >
+                                    <span className={styles.scopeBadge}>{scopeLabels[item.scope]}</span>
+                                    <div className={styles.itemBody}>
+                                        <strong className={styles.itemContent}>{item.content}</strong>
+                                        <span className={styles.itemDate}>
+                                            目标完成日期
+                                            <time dateTime={item.date}>{item.date}</time>
+                                        </span>
+                                    </div>
+                                    <div className={styles.itemActions}>
+                                        <button type="button" disabled={busy} onClick={() => beginEdit(item)}>
+                                            编辑
+                                        </button>
+                                        <button
+                                            type="button"
+                                            className={styles.deleteButton}
+                                            disabled={busy}
+                                            onClick={async () => {
+                                                if ((await save({ remove: item })) && edit?.id === item.id) resetForm();
+                                            }}
+                                        >
+                                            删除
+                                        </button>
+                                    </div>
+                                </article>
+                            ))
+                        ) : (
+                            <p className={styles.empty}>该时间范围暂无规划，可在上方添加。</p>
+                        )}
+                    </div>
+                </>
             )}
-            {cards.map(([scope, title]) => (
-                <PlanCard
-                    key={scope}
-                    scope={scope}
-                    title={title}
-                    items={items?.filter((item) => item.scope === scope)}
-                    busy={busy}
-                    save={save}
-                />
-            ))}
-        </>
+        </section>
     );
 }

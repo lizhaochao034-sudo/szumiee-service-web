@@ -29,6 +29,14 @@ export default function TodoPanel({ accountId }: { accountId?: string }) {
 
     return (
         <section className={styles.panel} aria-label="本人待办" aria-busy={busy || isLoading}>
+            <header>
+                <h1>待办</h1>
+                {result && (
+                    <span>
+                        {result.total - result.completed} 项未完成  共 {result.total} 项
+                    </span>
+                )}
+            </header>
             <TimeScopeFilter
                 scope={scope === 'date' ? 'custom' : scope}
                 from={date}

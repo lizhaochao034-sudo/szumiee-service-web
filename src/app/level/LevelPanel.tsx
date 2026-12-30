@@ -1,11 +1,14 @@
 'use client';
 
 import Link from 'next/link';
-import { useRef, useState, useSyncExternalStore } from 'react';
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import {
     applyCertification,
+    readMyHomeworkSubmission,
     type Eligibility,
     type EligibilityLevel,
+    type Homework,
+    type HomeworkDetailReport,
     type MyApplications,
     type MyCertificates,
     type Progress,
@@ -34,6 +37,11 @@ const pendingLevels = [
     { id: 'top', name: '卓越' },
 ] as const;
 const chapterNumerals = ['一', '二', '三', '四', '五', '六', '七', '八', '九', '十'];
+const reviewDateTime = new Intl.DateTimeFormat('zh-CN', {
+    timeZone: 'Asia/Shanghai',
+    dateStyle: 'medium',
+    timeStyle: 'short',
+});
 const levelSelectionListeners = new Map<string, Set<() => void>>();
 const levelSelectionFallback = new Map<string, EligibilityLevel['id']>();
 
@@ -216,6 +224,96 @@ function CertificatePanel({
             {issued.number && <small>证书号 {issued.number}</small>}
         </div>
     );
+}
+
+/**
+ * 对已有正式现场结论的课程展示与申请弹窗同一组评审事实。
+ * @param props 本人学习进度中的课程大作业摘要及提交编号。
+ * @returns 未出结论时仍展示阶段说明；已出结论时展示评审助教、评审时间和评审结论。
+ */
+function FinalHomeworkReview({ homework }: { homework: Homework }) {
+    const [report, setReport] = useState<HomeworkDetailReport | null | undefined>(
+        homework.submissionId ? undefined : null
+    );
+
+    useEffect(() => {
+        const submissionId = homework.submissionId;
+        if (!submissionId) return;
+        const controller = new AbortController();
+        void readMyHomeworkSubmission({
+            baseUrl: process.env.NEXT_PUBLIC_BASE_PATH ?? '',
+            cache: 'no-store',
+            signal: controller.signal,
+            path: { submission_id: submissionId },
+        })
+            .then((result) => {
+                if (controller.signal.aborted) return;
+                const detail = result.data;
+                if (!detail || detail.id !== submissionId || detail.accountId !== homework.accountId) {
+                    setReport(null);
+                    return;
+                }
+                setReport(detail.report ?? null);
+            })
+            .catch(() => {
+                if (!controller.signal.aborted) setReport(null);
+            });
+        return () => controller.abort();
+    }, [homework.accountId, homework.submissionId]);
+
+    const passed = report ? report.result === 'pass' : homework.reportPassed;
+    const conclusion = report
+        ? report.result === 'pass'
+            ? '通过'
+            : `未通过：${report.reason || '原记录未填写，待核对'}`
+        : homework.reportPassed
+          ? '通过'
+          : `未通过：${homework.reportRejection?.reason || '原记录未填写，待核对'}`;
+    const loading = report === undefined;
+
+    return (
+        <div className={styles.reviewSummary} aria-label="现场评审" aria-busy={loading}>
+            <h3>现场评审</h3>
+            <dl>
+                <div className={styles.reviewFact}>
+                    <dt>评审助教</dt>
+                    <dd>{loading ? '读取中…' : (report?.reviewerName ?? '待核对')}</dd>
+                </div>
+                <div className={styles.reviewFact}>
+                    <dt>评审时间</dt>
+                    <dd>
+                        {report ? (
+                            <time dateTime={report.completedAt}>
+                                {reviewDateTime.format(new Date(report.completedAt))}
+                            </time>
+                        ) : loading ? (
+                            '读取中…'
+                        ) : (
+                            '待核对'
+                        )}
+                    </dd>
+                </div>
+                <div className={styles.reviewFact}>
+                    <dt>评审结论</dt>
+                    <dd className={styles.reviewResult} data-result={passed ? 'pass' : 'other'}>
+                        {conclusion}
+                    </dd>
+                </div>
+            </dl>
+        </div>
+    );
+}
+
+/**
+ * 对已有正式现场结论的课程展示与申请弹窗同一组评审事实。
+ * @param props 本人学习进度中的课程大作业摘要及提交编号。
+ * @returns 未出结论时仍展示阶段说明；已出结论时展示评审助教、评审时间和评审结论。
+ */
+function HomeworkReviewStatus({ homework }: { homework: Homework }) {
+    if (!homework.reportPassed && !homework.reportRejection) {
+        return <span className={styles.homework}>大作业  {reportStage(homework).label}</span>;
+    }
+    return <FinalHomeworkReview key={homework.submissionId ?? 'final-report'} homework={homework} />;
 }
 
 /**
@@ -450,9 +548,7 @@ export default function LevelPanel({ eligibility, applications, certificates, pr
                                             <b className={styles.rowPercent}>{course.progressPercent}%</b>
                                         )}
                                         {course.homework && (
-                                            <span className={styles.homework}>
-                                                大作业  {reportStage(course.homework).label}
-                                            </span>
+                                            <HomeworkReviewStatus homework={course.homework} />
                                         )}
                                     </div>
                                     {!!chapters.length && (
@@ -514,16 +610,24 @@ export default function LevelPanel({ eligibility, applications, certificates, pr
                         .filter((item) => item.completed !== true)
                         .map((item) => {
                             const course = catalogue.get(item.id);
-                            const report = course?.homework ? reportStage(course.homework).label : '暂无汇报信息';
                             return (
                                 <div key={item.id}>
                                     <strong>
                                         {item.name || '课程名称待核对'}  
                                         {item.completed === false ? '未完成' : '待核对'}
                                     </strong>
-                                    <p>
-                                        {course ? `任务进度 ${course.progressPercent}%` : '暂无进度'}  大作业 {report}
-                                    </p>
+                                    {course ? (
+                                        <>
+                                            <p>任务进度 {course.progressPercent}%</p>
+                                            {course.homework ? (
+                                                <HomeworkReviewStatus homework={course.homework} />
+                                            ) : (
+                                                <p>暂无汇报信息</p>
+                                            )}
+                                        </>
+                                    ) : (
+                                        <p>暂无进度 暂无汇报信息</p>
+                                    )}
                                 </div>
                             );
                         })}

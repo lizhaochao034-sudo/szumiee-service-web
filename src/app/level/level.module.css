@@ -60,7 +60,7 @@
 .gaps h2 {
     font-size: 16px;
 }
-.gaps div {
+.gaps > div {
     padding-block: 12px;
     border-bottom: 1px solid var(--line);
 }
@@ -263,6 +263,64 @@
 }
 .row .rowPercent + .homework {
     margin-left: 0;
+}
+.reviewSummary {
+    display: grid;
+    flex-basis: 100%;
+    gap: 8px;
+    width: 100%;
+    min-width: 0;
+    margin-top: 2px;
+    padding: 11px 12px;
+    border: 1px solid var(--line);
+    border-radius: 9px;
+    background: var(--bg);
+}
+.reviewSummary h3 {
+    margin: 0;
+    color: var(--text);
+    font-size: 12px;
+    font-weight: 700;
+    line-height: 1.5;
+}
+.reviewSummary dl {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 24px;
+    margin: 0;
+}
+.reviewFact {
+    display: grid;
+    gap: 3px;
+    min-width: 0;
+}
+.reviewFact dt {
+    color: var(--muted);
+    font-size: 11px;
+    font-weight: 500;
+    line-height: 1.45;
+}
+.reviewFact dd {
+    margin: 0;
+    color: var(--control);
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+}
+.reviewFact .reviewResult {
+    width: fit-content;
+    padding: 3px 9px;
+    border-radius: 6px;
+    background: var(--bg);
+    color: var(--subtle);
+    font-size: 12px;
+    font-weight: 700;
+    line-height: 1.5;
+}
+.reviewFact .reviewResult[data-result='pass'] {
+    background: #e9f5ed;
+    color: #217649;
 }
 .chapterOverview {
     margin-top: 10px;
