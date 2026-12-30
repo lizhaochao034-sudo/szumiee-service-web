@@ -100,6 +100,31 @@ function getCurrentChapter(course: Progress['levels'][number]['courses'][number]
     return { chapter: chapters[chapters.length - 1], index: chapters.length - 1 };
 }
 
+/** 生成首页直接进入本课程当前章节的目标链接。 */
+function buildNextLearningLink(courseId: string, chapterId: string) {
+    return {
+        pathname: '/learning',
+        query: { courseId, chapter: chapterId },
+    };
+}
+
+/** 任一任务已有确认的完成记录即进入首页；成功完成大作业汇报后才从首页移除。 */
+function hasStartedCourse(course: Progress['levels'][number]['courses'][number]) {
+    const chapters = course.chapters as ProgressChapter[];
+    const hasConfirmedTask = chapters.some((chapter) => chapter.completedTasks > 0);
+
+    return hasConfirmedTask && !course.homework?.reportPassed;
+}
+
+/** 只在页面开始时展示一门未结束课程的下一章，其余课程进度留在下方列表。 */
+function getNextCourse(courses: Progress['levels'][number]['courses'][number][]) {
+    return courses.find((course) =>
+        course.chapters.some(
+            (chapter) => chapter.totalRequiredTasks > 0 && chapter.completedRequiredTasks < chapter.totalRequiredTasks
+        )
+    );
+}
+
 /** 展示今日前四项和全天未完成数，勾选学习任务后同时刷新首页进度。 */
 function HomeTodos({ accountId, refreshProgress }: { accountId: string; refreshProgress: () => void }) {
     const { result, failed, unsupported, busy, notice, reload, save } = useTodos(
@@ -151,6 +176,26 @@ function HomeTodos({ accountId, refreshProgress }: { accountId: string; refreshP
                 ))
             )}
         </section>
+    );
+}
+
+/** 独立显示一门已开始且未成功完成大作业汇报的课程进度。 */
+function CourseProgressRow({ course }: { course: Progress['levels'][number]['courses'][number] }) {
+    const chapter = getCurrentChapter(course);
+    const chapterLabel = chapter ? getChapterLabel(chapter.chapter, chapter.index) : '';
+    const target = chapter
+        ? buildNextLearningLink(course.id, chapter.chapter.id)
+        : { pathname: '/learning', query: { courseId: course.id } };
+
+    return (
+        <Link className={styles.courseProgressRow} href={target}>
+            <span className={styles.courseProgressName}>{course.name}</span>
+            {chapterLabel && <span className={styles.courseProgressChapter}>{chapterLabel}</span>}
+            <div className={styles.courseProgressBar}>
+                <progress aria-label={`${course.name}学习进度`} max={100} value={course.progressPercent} />
+                <strong>{course.progressPercent}%</strong>
+            </div>
+        </Link>
     );
 }
 
@@ -953,82 +998,72 @@ type DashboardProps = {
 /** 分开展示本人学习进度与后台确认的等级，不从完成率推测认定结果。 */
 function Dashboard({ accountId, loading, progress, granted, retry, show }: DashboardProps) {
     const levels = progress?.levels.filter((level) => !level.locked && level.courses.length) ?? [];
+    const activeLevels = levels
+        .map((level) => ({ ...level, courses: level.courses.filter(hasStartedCourse) }))
+        .filter((level) => level.courses.length);
     const courses = levels.flatMap((level) => level.courses);
-    const steps = courses.flatMap((course) => {
-        const current = getCurrentChapter(course);
-        return current ? [{ course, ...current }] : [];
-    });
+    const activeCourses = activeLevels.flatMap((level) => level.courses);
+    const nextCourse = getNextCourse(activeCourses);
+    const nextChapter = nextCourse ? getCurrentChapter(nextCourse) : undefined;
     const caption = loading
         ? '正在读取课程…'
         : !progress
           ? '暂时无法读取学习进度'
           : !courses.length
-            ? '暂未分配课程'
+            ? '尚未分配课程。'
+          : !activeCourses.length
+            ? courses.some((course) => course.homework?.reportPassed)
+                ? '课程已完成汇报。'
+                : '开始学习后，这里会显示你的下一步。'
+            : !nextCourse
+              ? '课程必做任务已完成。'
             : '';
-    const headline = caption || '查看我的学习进度';
+    const nextLabel =
+        nextCourse && nextChapter
+            ? `${nextCourse.name}　${getChapterLabel(nextChapter.chapter, nextChapter.index)}`
+            : '';
 
     return (
         <>
             <section className={styles.hero}>
                 <span>下一步</span>
-                <h2>
-                    {steps.length
-                        ? steps.map(({ course, chapter, index }) => (
-                              <span key={course.id} className={styles.heroStep}>
-                                  {course.name}  {getChapterLabel(chapter, index)}
-                              </span>
-                          ))
-                        : headline}
-                </h2>
-                <Link href="/learning" aria-label="更新我的进度">
-                    更新我的进度 →
-                </Link>
+                <div className={styles.heroContent}>
+                    <h2>{loading || !progress || !nextLabel ? caption : nextLabel}</h2>
+                    {nextCourse && nextChapter && (
+                        <Link
+                            href={buildNextLearningLink(nextCourse.id, nextChapter.chapter.id)}
+                            aria-label={`继续学习：${nextCourse.name} ${getChapterLabel(
+                                nextChapter.chapter,
+                                nextChapter.index
+                            )}`}
+                        >
+                            继续学习
+                        </Link>
+                    )}
+                </div>
             </section>
             <section className={styles.progress}>
                 {loading ? (
                     <p role="status">正在读取学习进度…</p>
                 ) : !progress ? (
                     <button onClick={retry}>重新读取</button>
-                ) : !levels.length ? (
-                    <p>分配课程后，这里会显示你的阶段进度。</p>
+                ) : !activeLevels.length ? (
+                    <p>开始完成课程任务后，这里会逐门显示课程进度；已完成大作业汇报的课程不再显示。</p>
                 ) : (
-                    levels.map((level) => (
-                        <div key={level.id} className={styles.level}>
-                            <div>
-                                <strong>{level.name}进度</strong>
-                                <b>
-                                    {level.progressPercent}
-                                    <small>%</small>
-                                </b>
+                    activeLevels.map((level) => {
+                        return (
+                            <div key={level.id} className={styles.level}>
+                                <div className={styles.levelHeader}>
+                                    <strong>{level.name}</strong>
+                                </div>
+                                <div className={styles.courseProgressList}>
+                                    {level.courses.map((course) => (
+                                        <CourseProgressRow key={course.id} course={course} />
+                                    ))}
+                                </div>
                             </div>
-                            <progress aria-label={`${level.name}进度`} max={100} value={level.progressPercent} />
-                            <div>
-                                <span>
-                                    {courses.length === 1 ? '当前学习：' : '阶段课程：'}
-                                    {level.courses.map((course) => {
-                                        const current = getCurrentChapter(course);
-                                        const chapterLabel = current
-                                            ? `  ${getChapterLabel(current.chapter, current.index)}`
-                                            : '';
-                                        const target = {
-                                            pathname: '/learning',
-                                            query: {
-                                                courseId: course.id,
-                                                ...(current ? { chapter: current.chapter.id } : {}),
-                                            },
-                                        };
-
-                                        return (
-                                            <Link key={course.id} href={target}>
-                                                {course.name}
-                                                {chapterLabel}
-                                            </Link>
-                                        );
-                                    })}
-                                </span>
-                            </div>
-                        </div>
-                    ))
+                        );
+                    })
                 )}
                 {granted && <p className={styles.granted}>已认定工程师等级：{granted}</p>}
             </section>

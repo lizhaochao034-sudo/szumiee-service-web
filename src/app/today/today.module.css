@@ -284,28 +284,36 @@
     letter-spacing: 0.08em;
 }
 .hero h2 {
-    font-size: 25px;
+    font-size: 20px;
+    font-weight: 700;
     line-height: 1.25;
-    text-align: center;
-    letter-spacing: -0.02em;
+    text-align: left;
+    letter-spacing: 0;
 }
-.heroStep {
-    display: block;
+.heroContent {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 18px;
+    min-width: 0;
 }
-.heroStep + .heroStep {
-    margin-top: 4px;
+.heroContent h2 {
+    max-width: 650px;
+    margin: 0;
 }
 .hero a {
-    position: absolute;
-    right: 24px;
-    top: 50%;
-    transform: translateY(-50%);
-    padding: 12px 22px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    min-height: 38px;
+    padding: 8px 16px;
+    border: 1px solid #fff;
+    border-radius: 8px;
     background: #fff;
     color: #5142a3;
-    font-size: 13.5px;
-    font-weight: 700;
-    border-radius: 9px;
+    font-size: 13px;
+    font-weight: 600;
 }
 .hero a:hover {
     box-shadow: 0 5px 16px #221d4640;
@@ -336,52 +344,99 @@
     font-size: 13px;
 }
 .level + .level {
-    margin-top: 14px;
+    margin-top: 18px;
 }
-.level > div {
+.levelHeader {
     display: flex;
     align-items: baseline;
     gap: 12px;
 }
-.level b {
-    margin-left: auto;
-    color: var(--accent);
-    font-size: 26px;
-    line-height: 1.2;
-    font-variant-numeric: tabular-nums;
-}
-.level small {
+.levelHeader > strong {
+    color: var(--control);
     font-size: 13px;
+    font-weight: 600;
 }
-.level span {
-    color: var(--muted);
-    font-size: 12px;
+.courseProgressList {
+    display: grid;
+    gap: 7px;
+    margin-top: 8px;
 }
-.level a {
-    margin-right: 10px;
-}
-.level a:hover {
+.courseProgressRow {
+    display: grid;
+    grid-template-columns: minmax(120px, 0.8fr) minmax(180px, 1.4fr) minmax(150px, 1fr);
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+    min-height: 39px;
+    padding: 6px 9px;
+    border: 1px solid var(--line);
+    border-radius: 7px;
+    background: var(--surface);
+    color: var(--text);
+    text-decoration: none;
     cursor: pointer;
 }
-.level progress {
-    display: block;
+.courseProgressRow:hover,
+.courseProgressRow:focus-visible {
+    border-color: var(--edge);
+    background: var(--tint);
+    text-decoration: none;
+}
+.courseProgressName {
+    min-width: 0;
+    color: var(--control);
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1.45;
+    overflow-wrap: anywhere;
+}
+.courseProgressChapter {
+    min-width: 0;
+    color: var(--muted);
+    font-size: 12px;
+    font-weight: 400;
+    line-height: 1.45;
+    overflow-wrap: anywhere;
+}
+.courseProgressBar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+}
+.courseProgressBar progress {
+    flex: 1 1 auto;
     width: 100%;
-    height: 9px;
-    margin: 12px 0;
+    min-width: 40px;
+    height: 7px;
+    margin: 0;
     border: none;
     appearance: none;
+    cursor: default;
 }
-.level progress::-webkit-progress-bar {
+.courseProgressBar strong {
+    flex: 0 0 38px;
+    color: var(--accent);
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1.3;
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+}
+.courseProgressBar progress::-webkit-progress-bar {
     background: var(--line);
     border-radius: 5px;
 }
-.level progress::-webkit-progress-value {
+.courseProgressBar progress::-webkit-progress-value {
     background: linear-gradient(90deg, #735fe2, #634fc8);
     border-radius: 5px;
 }
-.level > div:last-child,
+.courseProgressBar progress::-moz-progress-bar {
+    background: linear-gradient(90deg, #735fe2, #634fc8);
+    border-radius: 5px;
+}
 .progress p {
-    padding-right: 170px;
+    padding-right: 0;
 }
 .columns h2 button {
     border: none;
@@ -568,8 +623,18 @@
         transform: none;
     }
     .hero h2 {
-        font-size: 21px;
+        font-size: 17px;
         text-align: left;
+    }
+    .heroContent {
+        flex-direction: column;
+        align-items: flex-start;
+        justify-content: flex-start;
+        gap: 12px;
+        width: 100%;
+    }
+    .heroContent h2 {
+        max-width: none;
     }
     .hero a {
         padding: 10px 16px;
@@ -577,9 +642,24 @@
     .progress {
         padding: 16px 18px;
     }
-    .level > div:last-child,
-    .progress p {
-        padding-right: 0;
+    .courseProgressRow {
+        grid-template-columns: minmax(0, 1fr) auto;
+        gap: 5px 8px;
+    }
+    .courseProgressName {
+        grid-column: 1;
+    }
+    .courseProgressChapter {
+        grid-column: 1 / -1;
+        grid-row: 2;
+    }
+    .courseProgressBar {
+        grid-column: 2;
+        grid-row: 1;
+        min-width: 112px;
+    }
+    .courseProgressBar progress {
+        min-width: 40px;
     }
     .columns {
         grid-template-columns: 1fr;
