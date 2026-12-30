@@ -24,7 +24,6 @@ export type LearningSelection = {
     courseId?: string;
     chapterId?: string;
     levelId?: string;
-    resumeId?: string;
 };
 type Save = (course: Course, chapter: Chapter, completed: boolean, taskId?: string) => void;
 
@@ -341,7 +340,6 @@ export default function Learning({
     courseId,
     chapterId,
     levelId,
-    resumeId,
 }: LearningSelection & {
     accountId: string;
     dark: boolean;
@@ -462,7 +460,6 @@ export default function Learning({
           : levels.find((item) => !item['locked'] && item['courses'].length);
     const course = hasSelection ? matchingCourses[0] : level?.['courses'][0];
     const chapter = course?.['chapters'].find((item) => item['id'] === chapterId);
-    const resumeIndex = course?.['chapters'].findIndex((item) => item['id'] === resumeId) ?? -1;
     const isInvalidSelection =
         (hasSelection && matchingCourses.length !== 1) || (levelId && !level) || level?.['locked'];
 
@@ -475,7 +472,7 @@ export default function Learning({
                             className={styles.backButton}
                             href={{
                                 pathname: '/learning',
-                                query: { courseId: course['id'], resume: chapter['id'] },
+                                query: { courseId: course['id'] },
                             }}
                             aria-label="返回学习进度"
                             title="返回学习进度"
@@ -488,9 +485,6 @@ export default function Learning({
                         <span>
                             {level['name']}  {level['progressPercent']}%
                         </span>
-                    )}
-                    {!chapter && course && !isInvalidSelection && resumeIndex >= 0 && (
-                        <Link href={buildLearningLink(course['id'], resumeId)}>继续第 {resumeIndex + 1} 章 →</Link>
                     )}
                 </div>
                 {saving && (

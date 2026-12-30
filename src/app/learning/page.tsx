@@ -18,7 +18,6 @@ export default async function LearningPage({
     const course = params['courseId'] ?? params['course'];
     const chapter = params['chapter'] ?? params['chapterId'];
     const level = params['level'];
-    const resume = params['resume'];
 
     if ([course, chapter, level].some((value) => Array.isArray(value) || value === '')) {
         return <main>链接参数无效，请从学习进度重新进入。</main>;
@@ -31,7 +30,6 @@ export default async function LearningPage({
                 courseId: course as string | undefined,
                 chapterId: chapter as string | undefined,
                 levelId: level as string | undefined,
-                resumeId: typeof resume === 'string' ? resume : undefined,
             }}
         />
     );

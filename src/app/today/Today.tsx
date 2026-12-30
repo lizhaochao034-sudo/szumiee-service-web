@@ -793,13 +793,7 @@ export default function Today({
                             )}
                             {roster ? (
                                 <button onClick={() => loadRoster(roster.scope)}>刷新名单</button>
-                            ) : (
-                                section === 'today' && (
-                                    <Link href="/messages" className={styles.messageButton}>
-                                        消息{badge}
-                                    </Link>
-                                )
-                            )}
+                            ) : null}
                         </div>
                     )}
                 {notice && (
