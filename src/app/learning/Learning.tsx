@@ -63,7 +63,6 @@ type ChapterDetails = Chapter & {
 };
 type CourseDetails = Course & {
     description?: string | null;
-    materialNotes?: string | null;
 };
 
 /** 数据库的作业名以「课程系列｜作业简称」返回时只取最后的作业简称，展示时再拼上所属课程名。 */
@@ -255,7 +254,6 @@ function ResourceList({
                                     {item.sourceTask && (
                                         <span className={styles.resourceSource}>任务资料  {item.sourceTask}</span>
                                     )}
-                                    {item.memo && <p className={styles.resourceMemo}>{item.memo}</p>}
                                     {(fileType || sizeText || (item.fileName && item.fileName !== item.name)) && (
                                         <div className={styles.resourceFileMeta}>
                                             {fileType && <span className={styles.resourceFileTag}>{fileType}</span>}
@@ -294,7 +292,6 @@ function ResourceList({
                                 {item.sourceTask && (
                                     <span className={styles.resourceSource}>任务资料  {item.sourceTask}</span>
                                 )}
-                                {item.memo && <p className={styles.resourceMemo}>{item.memo}</p>}
                             </div>
                             <div className={styles.resourceActions}>
                                 <button
@@ -608,7 +605,6 @@ function ProgressNotice({ message }: { message: string }) {
 function CourseList({ course, saving, save, notice, draftScope }: Controls & { draftScope: string }) {
     const details = course as CourseDetails;
     const description = details['description']?.trim();
-    const materialNotes = details['materialNotes']?.trim();
     const resources = getCourseResources(course);
 
     return (
@@ -632,12 +628,14 @@ function CourseList({ course, saving, save, notice, draftScope }: Controls & { d
                     </span>
                 )}
             </h2>
-            {description && <p className={styles.courseIntro}>{description}</p>}
+            <div className={styles.courseIntro}>
+                <h3 className={styles.courseIntroLabel}>课程简介</h3>
+                <p>{description || '暂无课程简介。'}</p>
+            </div>
             <div className={styles.materialsBlock} role="group" aria-label={`${course['name']}课程资源与资料`}>
                 <h3 className={styles.materialsHeading}>
                     课程资源与资料 <small>共 {resources.length} 项</small>
                 </h3>
-                {materialNotes && <p className={styles.materialsNote}>{materialNotes}</p>}
                 {resources.length > 0 ? (
                     <ResourceList items={resources} label={`${course['name']}课程资料`} />
                 ) : (

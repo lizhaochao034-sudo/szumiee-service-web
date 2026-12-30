@@ -108,8 +108,6 @@ export default function TodoPanel({ accountId }: { accountId?: string }) {
                                 <span className={styles.todoKind} data-linked={item.task ? 'true' : 'false'}>
                                     {item.task ? '学习任务待办' : '个人待办'}
                                 </span>
-                                {item.task?.locked && <span className={styles.todoTag}>必做已锁定</span>}
-                                {item.task?.locked === null && <span className={styles.todoTag}>锁定状态待核</span>}
                                 <span className={styles.itemDate}>
                                     <span>安排日期</span>
                                     <strong>{item.date}</strong>

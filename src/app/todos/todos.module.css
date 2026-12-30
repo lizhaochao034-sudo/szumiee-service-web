@@ -148,8 +148,7 @@
     gap: 6px;
     margin-top: 6px;
 }
-.todoKind,
-.todoTag {
+.todoKind {
     display: inline-flex;
     align-items: center;
     min-height: 21px;
