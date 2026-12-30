@@ -226,62 +226,6 @@ export default function PlanPanel({ accountId }: { accountId?: string }) {
                 <p role="status">正在读取规划…</p>
             ) : (
                 <>
-                    <form
-                        noValidate
-                        className={styles.composer}
-                        aria-label={edit ? '编辑规划' : '添加规划'}
-                        hidden={!composerOpen}
-                        onSubmit={(event) => {
-                            event.preventDefault();
-                            void submit();
-                        }}
-                    >
-                        <h2>{edit ? '编辑规划' : '添加规划'}</h2>
-                        <div className={styles.fields}>
-                            <label className={`${styles.field} ${styles.contentField}`}>
-                                <span className={styles.fieldLabel}>规划内容</span>
-                                <input
-                                    ref={contentInput}
-                                    aria-label="规划内容"
-                                    placeholder="写下你想完成的目标或安排"
-                                    value={content}
-                                    disabled={busy}
-                                    onChange={(event) => setContent(event.target.value)}
-                                />
-                            </label>
-                            <div className={`${styles.field} ${styles.scopeField}`}>
-                                <span className={styles.fieldLabel}>规划时间范围</span>
-                                <FilterMenu
-                                    wide
-                                    label="规划时间范围"
-                                    options={scopeOptions}
-                                    value={scope}
-                                    triggerLabel={scopeLabels[scope]}
-                                    disabled={busy || !!edit}
-                                    onChange={(value) => setScope(value as Scope)}
-                                />
-                            </div>
-                            <label className={`${styles.field} ${styles.dateField}`}>
-                                <span className={styles.fieldLabel}>目标完成日期</span>
-                                <input
-                                    type="date"
-                                    aria-label="目标完成日期"
-                                    value={date}
-                                    disabled={busy}
-                                    onChange={(event) => setDate(event.target.value)}
-                                />
-                            </label>
-                            <div className={styles.actions}>
-                                <button type="submit" className={styles.primary} disabled={busy}>
-                                    {edit ? '保存修改' : '添加规划'}
-                                </button>
-                                <button type="button" disabled={busy} onClick={() => resetForm(true)}>
-                                    取消
-                                </button>
-                            </div>
-                        </div>
-                        {fieldError && <p role="alert" className={styles.formNotice}>{fieldError}</p>}
-                    </form>
                     <div className={styles.list}>
                         <h2>
                             <span>共 {visible?.length ?? 0} 项</span>
@@ -294,6 +238,61 @@ export default function PlanPanel({ accountId }: { accountId?: string }) {
                                 添加规划
                             </button>
                         </h2>
+                        <form
+                            noValidate
+                            className={styles.composer}
+                            aria-label={edit ? '编辑规划' : '添加规划'}
+                            hidden={!composerOpen}
+                            onSubmit={(event) => {
+                                event.preventDefault();
+                                void submit();
+                            }}
+                        >
+                            <div className={styles.fields}>
+                                <label className={`${styles.field} ${styles.contentField}`}>
+                                    <span className={styles.fieldLabel}>规划内容</span>
+                                    <input
+                                        ref={contentInput}
+                                        aria-label="规划内容"
+                                        placeholder="写下你想完成的目标或安排"
+                                        value={content}
+                                        disabled={busy}
+                                        onChange={(event) => setContent(event.target.value)}
+                                    />
+                                </label>
+                                <div className={`${styles.field} ${styles.scopeField}`}>
+                                    <span className={styles.fieldLabel}>规划时间范围</span>
+                                    <FilterMenu
+                                        wide
+                                        label="规划时间范围"
+                                        options={scopeOptions}
+                                        value={scope}
+                                        triggerLabel={scopeLabels[scope]}
+                                        disabled={busy || !!edit}
+                                        onChange={(value) => setScope(value as Scope)}
+                                    />
+                                </div>
+                                <label className={`${styles.field} ${styles.dateField}`}>
+                                    <span className={styles.fieldLabel}>目标完成日期</span>
+                                    <input
+                                        type="date"
+                                        aria-label="目标完成日期"
+                                        value={date}
+                                        disabled={busy}
+                                        onChange={(event) => setDate(event.target.value)}
+                                    />
+                                </label>
+                                <div className={styles.actions}>
+                                    <button type="submit" className={styles.primary} disabled={busy}>
+                                        {edit ? '保存修改' : '确认添加'}
+                                    </button>
+                                    <button type="button" disabled={busy} onClick={() => resetForm(true)}>
+                                        取消
+                                    </button>
+                                </div>
+                            </div>
+                            {fieldError && <p role="alert" className={styles.formNotice}>{fieldError}</p>}
+                        </form>
                         <div role="list" aria-label="规划列表">
                             {visible?.length ? (
                                 visible.map((item) => (

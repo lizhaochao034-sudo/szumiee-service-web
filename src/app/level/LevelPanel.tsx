@@ -273,7 +273,6 @@ function FinalHomeworkReview({ homework }: { homework: Homework }) {
 
     return (
         <div className={styles.reviewSummary} aria-label="现场评审" aria-busy={loading}>
-            <h3>现场评审</h3>
             <dl>
                 <div className={styles.reviewFact}>
                     <dt>评审助教</dt>
@@ -543,7 +542,6 @@ export default function LevelPanel({ eligibility, applications, certificates, pr
                                         <Link href={{ pathname: '/learning', query: { courseId: item.id } }}>
                                             {name}
                                         </Link>
-                                        {course.ta && <span>助教 {course.ta}</span>}
                                         {!chapters.length && (
                                             <b className={styles.rowPercent}>{course.progressPercent}%</b>
                                         )}

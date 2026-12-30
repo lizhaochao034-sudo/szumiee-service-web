@@ -39,6 +39,13 @@
     gap: 12px;
     padding: 16px 18px;
 }
+.list .composer {
+    margin: 12px;
+    padding: 12px 14px;
+    border: 1px solid var(--line);
+    border-radius: 9px;
+    background: var(--bg);
+}
 .composer[hidden] {
     display: none;
 }
@@ -266,6 +273,10 @@
 @media (max-width: 620px) {
     .composer {
         padding: 14px 12px;
+    }
+    .list .composer {
+        margin: 10px;
+        padding: 12px;
     }
     .contentField {
         flex-basis: 100%;
