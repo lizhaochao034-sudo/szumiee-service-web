@@ -67,6 +67,8 @@ function buildLoginPayload(values: { account: string; password: string }) {
 
 补充九：删除两处重复快捷入口：首页标题行不再渲染右上角「消息」按钮，只保留左侧导航的消息链接及未读徽标；学习进度总览标题行不再显示「继续第N章 →」，同时移除不再使用的 `resumeId` 传递和 `resume` 回跳参数。章节链接、课程章节列表、章节详情返回按钮都要继续可用。
 
+补充十：章节详情高度固定为内容高度：`.detail` 使用 `grid-template-rows:auto; min-height:0`，去掉 `max(560px, calc(100dvh - 200px))` 等视口撑高；窄屏列上下排列也自然收口。底部导航留卡内但紧贴任务内容，不能把卡片拉长到屏幕底部；不要用 `overflow:hidden` 裁掉长内容。
+
 ## 提交前自查
 
 - 主要组件和业务函数的注释是否用中文说明了职责及适用约束。

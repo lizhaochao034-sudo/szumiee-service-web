@@ -1243,12 +1243,12 @@
     clip-path: inset(50%);
 }
 
-/* 章节详情沿用总览的列宽，左侧说明和资料占前两列。 */
+/* 章节详情沿用总览的列宽，左侧说明和资料占前两列；高度随内容自然收口，不随视口拉长。 */
 .detail {
     display: grid;
     grid-template-columns: 146px 186px minmax(0, 1fr);
-    grid-template-rows: minmax(0, 1fr);
-    min-height: max(560px, calc(100dvh - 200px));
+    grid-template-rows: auto;
+    min-height: 0;
     padding: 0;
     overflow: hidden;
     border: 1px solid var(--line);
@@ -1557,7 +1557,7 @@
     }
     .detail {
         grid-template-columns: minmax(0, 1fr);
-        grid-template-rows: auto minmax(0, 1fr);
+        grid-template-rows: auto auto;
     }
     .detail .chapterAside {
         grid-column: 1;
