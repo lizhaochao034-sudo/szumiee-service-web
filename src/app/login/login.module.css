@@ -22,14 +22,13 @@
 }
 
 .card h1 {
-    margin: 0 0 4px;
-    font-size: 15px;
-}
-.brand {
-    margin: 0 0 16px;
-    color: #5c5a6b;
-    font-size: 12px;
-    font-weight: 600;
+    margin: 0 0 20px;
+    color: #1c1b24;
+    font-size: var(--type-page-title);
+    font-weight: 700;
+    line-height: 1.25;
+    letter-spacing: 0;
+    text-align: center;
 }
 .field {
     margin-bottom: 13px;

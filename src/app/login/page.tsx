@@ -12,7 +12,6 @@ export default function LoginPage() {
             <section className={styles.card} aria-labelledby="login-title">
                 <header>
                     <h1 id="login-title">登录</h1>
-                    <p className={styles.brand}>卓工协会  培养服务平台</p>
                 </header>
                 <LoginForm />
                 <p className={styles.hint}>

@@ -241,14 +241,12 @@ export default function LoginForm() {
                     onChange={handleRememberPreference}
                 />
                 <span>
-                    <strong>
-                        {rememberSupported ? '记住本机登录（30天）' : '记住本机登录（当前后端未启用）'}
-                    </strong>
-                    <span className={styles.rememberNote}>
-                        {rememberSupported
-                            ? '仅建议在个人设备启用；退出登录后会立即失效。'
-                            : '当前后端只提供会话级登录（30分钟），本次仍可正常登录。'}
-                    </span>
+                    <strong>记住本机登录</strong>
+                    {!rememberSupported && (
+                        <span className={styles.rememberNote}>
+                            当前后端只提供会话级登录（30分钟），本次仍可正常登录。
+                        </span>
+                    )}
                 </span>
             </label>
             <p className={[styles.error, styles.formError].join(' ')} role="alert">
