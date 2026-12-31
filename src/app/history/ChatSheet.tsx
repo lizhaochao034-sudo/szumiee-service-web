@@ -72,6 +72,11 @@ export default function ChatSheet({ accountId, id, newConversation = false, clos
         void readSavedChatContext(controller.signal).then(({ data, response }) => {
             if (controller.signal.aborted) return;
             if (response?.status === 401) return router.replace('/login');
+            // 旧教学后端没有持久化上下文接口：仍按原来的临时会话打开，不影响新后端。
+            if (response?.status === 404) {
+                setContextLoaded(true);
+                return;
+            }
             if (!data || data.accountId !== accountId || !Array.isArray(data.messages)) {
                 return setError('AI 上下文暂不可用。');
             }
@@ -245,7 +250,7 @@ export default function ChatSheet({ accountId, id, newConversation = false, clos
             <p className={styles.modelStatus} data-state={modelState.kind}
                 role={modelState.kind === 'not-connected' || modelState.kind === 'unavailable' ? 'alert' : 'status'}>
                 {modelState.kind === 'loading' && '正在读取模型配置…'}
-                {modelState.kind === 'ready' && <>当前模型：{providerNames[modelState.config.provider]} · {modelState.config.model}</>}
+                {modelState.kind === 'ready' && <>当前模型：{providerNames[modelState.config.provider]}  {modelState.config.model}</>}
                 {modelState.kind === 'not-configured' && <>
                     尚未配置大模型。<Link href="/settings" onClick={close}>前往设置</Link>
                 </>}

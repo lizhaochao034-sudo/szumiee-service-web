@@ -1,3 +1,4 @@
+/* 定义部长汇报进度表、筛选菜单和状态标记样式。 */
 .panel {
     width: 100%;
     max-width: 1080px;
@@ -22,8 +23,13 @@
     min-width: 0;
 }
 
-.header h3 { margin: 0; font-size: 13.5px; }
-.header button { cursor: pointer; }
+.header h3 {
+    margin: 0;
+    font-size: 13.5px;
+}
+.header button {
+    cursor: pointer;
+}
 
 .filterControls {
     display: flex;
@@ -33,16 +39,34 @@
     margin-inline-start: auto;
 }
 
-.note, .loading, .error { margin: 0; font-size: 12px; line-height: 1.5; }
-.note, .loading { color: var(--muted); }
-.error { color: var(--status-danger-text); }
-.loading, .error { padding: 10px 0; }
+.note,
+.loading,
+.error {
+    margin: 0;
+    font-size: 12px;
+    line-height: 1.5;
+}
+.note,
+.loading {
+    color: var(--muted);
+}
+.error {
+    color: var(--status-danger-text);
+}
+.loading,
+.error {
+    padding: 10px 0;
+}
 
-.list { min-width: 0; border-top: 1px solid var(--line); }
+.list {
+    min-width: 0;
+    border-top: 1px solid var(--line);
+}
 
-.row, .columnHead {
+.row,
+.columnHead {
     display: grid;
-    grid-template-columns: minmax(64px, .45fr) minmax(0, 1fr) minmax(68px, auto);
+    grid-template-columns: minmax(64px, 0.45fr) minmax(0, 1fr) minmax(68px, auto);
     gap: 12px;
     border-bottom: 1px solid var(--line);
 }
@@ -53,17 +77,28 @@
     font-size: 11px;
 }
 
-.columnHead span:last-child { padding-inline-end: 4px; text-align: right; }
+.columnHead span:last-child {
+    padding-inline-end: 4px;
+    text-align: right;
+}
 
 .row {
     align-items: start;
     padding: 12px 0;
     font-size: 13px;
 }
-.row:last-child { border-bottom: 0; }
+.row:last-child {
+    border-bottom: 0;
+}
 
-.student { min-width: 0; padding-top: 1px; overflow-wrap: anywhere; }
-.progress { min-width: 0; }
+.student {
+    min-width: 0;
+    padding-top: 1px;
+    overflow-wrap: anywhere;
+}
+.progress {
+    min-width: 0;
+}
 .course {
     margin: 0;
     color: var(--muted);
@@ -128,15 +163,21 @@
     content: '';
 }
 
-.flow li:last-child { flex: 0 0 auto; }
-.flow li:last-child::after { display: none; }
+.flow li:last-child {
+    flex: 0 0 auto;
+}
+.flow li:last-child::after {
+    display: none;
+}
 .flow li[data-state='done']::before {
     border-color: var(--accent);
     background: var(--accent);
     color: var(--surface);
     content: '✓';
 }
-.flow li[data-state='done']::after { background: var(--accent); }
+.flow li[data-state='done']::after {
+    background: var(--accent);
+}
 .flow li[data-state='current']::before {
     border-color: var(--accent);
     background: var(--tint);
@@ -144,8 +185,15 @@
     font-weight: 700;
 }
 
-.meta { margin: 0; color: var(--muted); font-size: 12px; line-height: 1.5; }
-.meta time { font-variant-numeric: tabular-nums; }
+.meta {
+    margin: 0;
+    color: var(--muted);
+    font-size: 12px;
+    line-height: 1.5;
+}
+.meta time {
+    font-variant-numeric: tabular-nums;
+}
 
 .badge {
     justify-self: end;
@@ -161,26 +209,48 @@
     white-space: nowrap;
 }
 
-.badge[data-status='pendingSchedule'] { background: #fff4df; color: #8b5700; }
-.badge[data-status='pendingPresentation'] { background: #e9f2fb; color: #245e91; }
-.badge[data-status='passed'] { background: #edf7f1; color: #18794e; }
+.badge[data-status='pendingSchedule'] {
+    background: #fff4df;
+    color: #8b5700;
+}
+.badge[data-status='pendingPresentation'] {
+    background: #e9f2fb;
+    color: #245e91;
+}
+.badge[data-status='passed'] {
+    background: #edf7f1;
+    color: #18794e;
+}
 
 @media (max-width: 720px) {
-    .columnHead { display: none; }
+    .columnHead {
+        display: none;
+    }
     .row {
         grid-template-columns: minmax(0, 1fr) auto;
         grid-template-areas:
-            "student badge"
-            "progress progress";
+            'student badge'
+            'progress progress';
         gap: 8px 12px;
     }
 
-    .student { grid-area: student; }
-    .progress { grid-area: progress; }
-    .badge { grid-area: badge; }
+    .student {
+        grid-area: student;
+    }
+    .progress {
+        grid-area: progress;
+    }
+    .badge {
+        grid-area: badge;
+    }
 }
 
 @media (max-width: 430px) {
-    .header { gap: 8px; }
-    .filterControls { width: 100%; justify-content: flex-start; }
+    .header {
+        gap: 8px;
+    }
+    .filterControls {
+        width: 100%;
+        justify-content: flex-start;
+    }
 }

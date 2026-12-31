@@ -8,7 +8,10 @@ import { join } from 'node:path';
 const snapshot = './api/learning.openapi.json';
 const generated = './src/api/generated';
 const read = (file) => readFileSync(file, 'utf8').replaceAll('\r\n', '\n');
-const files = (root) => readdirSync(root, { recursive: true }).filter((path) => path.endsWith('.ts')).sort();
+const files = (root) =>
+    readdirSync(root, { recursive: true })
+        .filter((path) => path.endsWith('.ts'))
+        .sort();
 
 if (process.argv[2]) {
     deepStrictEqual(JSON.parse(read(snapshot)), JSON.parse(read(process.argv[2])), '前后端 OpenAPI 不一致');

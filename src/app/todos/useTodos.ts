@@ -3,16 +3,27 @@
 /** 首页和待办页共用的本人请求、并发控制和写后回读。 */
 import { useRouter } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
-import { completeMyTodo, createMyTodo, deleteMyTodo, readMyTodos, restoreMyTodo, updateMyTodo,
-    type DeletedTodo, type MyTodos, type TaskReference, type TodoItem } from '../../api/generated';
+import {
+    completeMyTodo,
+    createMyTodo,
+    deleteMyTodo,
+    readMyTodos,
+    restoreMyTodo,
+    updateMyTodo,
+    type DeletedTodo,
+    type MyTodos,
+    type TaskReference,
+    type TodoItem,
+} from '../../api/generated';
 
-export type Scope = 'week' | 'today' | 'all' | 'date';
+export type Scope = 'week' | 'today' | 'all' | 'date' | 'custom';
 type Creation = { action: 'create'; date: string; content?: string; task?: TaskReference; requestKey: string };
-type Change = Creation
+type Change =
+    | Creation
     | { action: 'edit'; item: TodoItem; date: string; content?: string }
     | { action: 'complete' | 'delete'; item: TodoItem }
     | { action: 'restore'; item: DeletedTodo };
-type Snapshot = { key: string; result?: MyTodos; failed?: boolean };
+type Snapshot = { key: string; result?: MyTodos; failed?: boolean; unsupported?: boolean };
 const options = { baseUrl: process.env.NEXT_PUBLIC_BASE_PATH ?? '', cache: 'no-store' } as const;
 
 /** 关联项的章节版本只来自当前快照，不接收用户输入的任务目标。 */
@@ -26,14 +37,30 @@ function submit(accountId: string, change: Change, signal: AbortSignal) {
     const expectedVersion = change.item.version;
     const body = { accountId, expectedVersion };
     switch (change.action) {
-        case 'delete': return deleteMyTodo({ ...request, path, query: { expectedVersion } });
-        case 'restore': return restoreMyTodo({ ...request, path, body });
-        case 'edit': return updateMyTodo({ ...request, path, body: {
-            ...body, date: change.date, content: change.content,
-        } });
-        case 'complete': return completeMyTodo({ ...request, path, body: {
-            ...body, completed: !change.item.done, chapterVersion: change.item.task?.chapterVersion,
-        } });
+        case 'delete':
+            return deleteMyTodo({ ...request, path, query: { expectedVersion } });
+        case 'restore':
+            return restoreMyTodo({ ...request, path, body });
+        case 'edit':
+            return updateMyTodo({
+                ...request,
+                path,
+                body: {
+                    ...body,
+                    date: change.date,
+                    content: change.content,
+                },
+            });
+        case 'complete':
+            return completeMyTodo({
+                ...request,
+                path,
+                body: {
+                    ...body,
+                    completed: !change.item.done,
+                    chapterVersion: change.item.task?.chapterVersion,
+                },
+            });
     }
 }
 
@@ -41,10 +68,16 @@ function submit(accountId: string, change: Change, signal: AbortSignal) {
  * 加载本人安排，发生冲突或断线后只重新查询，绝不自动重发变更。
  * @param accountId 外层核对过的身份，账号变化时由外层卸载旧组件。
  * @param scope 当前筛选范围。
- * @param date 指定日期筛选时使用的日历日。
+ * @param date 指定日或自定义日期范围的筛选值。
  * @param refreshProgress 首页关联勾选后重新读取本人学习进度；仅首页传入并取前四项。
  */
-export function useTodos(accountId: string | undefined, scope: Scope, date: string, refreshProgress?: () => void) {
+export function useTodos(
+    accountId: string | undefined,
+    scope: Scope,
+    date: string,
+    rangeEnd: string,
+    refreshProgress?: () => void
+) {
     const router = useRouter();
     const [loaded, setLoaded] = useState<Snapshot>();
     const [revision, setRevision] = useState(0);
@@ -52,28 +85,57 @@ export function useTodos(accountId: string | undefined, scope: Scope, date: stri
     const [notice, setNotice] = useState('');
     const writing = useRef<AbortController | null>(null);
     const home = !!refreshProgress;
-    const key = JSON.stringify([accountId, scope, date, revision, home]);
+    const key = JSON.stringify([accountId, scope, date, rangeEnd, revision, home]);
     const current = loaded?.key === key ? loaded : undefined;
 
     useEffect(() => () => writing.current?.abort(), []);
     useEffect(() => {
-        if (!accountId || (scope === 'date' && !date)) return;
+        if (!accountId || (scope === 'date' && !date) || (scope === 'custom' && (!date || !rangeEnd))) return;
         const controller = new AbortController();
-        void readMyTodos({ ...options, signal: controller.signal, query: {
-            scope, ...(scope === 'date' ? { date } : {}), ...(home ? { pageSize: 4 } : {}),
-        } }).then(response => {
-            if (controller.signal.aborted) return;
-            if (response.response?.status === 401) return router.replace('/login');
-            if (!response.data || response.data.accountId !== accountId) throw new Error();
-            setLoaded({ key, result: response.data });
-        }).catch(() => {
-            if (!controller.signal.aborted) setLoaded({ key, failed: true });
-        });
+        void readMyTodos({
+            ...options,
+            signal: controller.signal,
+            query: {
+                // 旧后端只支持单日 date；自定义区间从本人全部待办本地截取，不发送伪造参数。
+                scope: scope === 'custom' ? 'all' : scope,
+                ...(scope === 'date' ? { date } : {}),
+                ...(home ? { pageSize: 4 } : {}),
+            },
+        })
+            .then((response) => {
+                if (controller.signal.aborted) return;
+                if (response.response?.status === 401) return router.replace('/login');
+                if (response.response?.status === 404) {
+                    setLoaded({ key, unsupported: true });
+                    return;
+                }
+                if (!response.data || response.data.accountId !== accountId) throw new Error();
+                if (scope === 'custom') {
+                    const items = response.data.items.filter((item) => item.date >= date && item.date <= rangeEnd);
+                    const completed = items.filter((item) => item.done).length;
+                    const total = items.length;
+                    setLoaded({
+                        key,
+                        result: {
+                            ...response.data,
+                            items,
+                            total,
+                            completed,
+                            percent: total ? Math.round((completed * 100) / total) : null,
+                        },
+                    });
+                    return;
+                }
+                setLoaded({ key, result: response.data });
+            })
+            .catch(() => {
+                if (!controller.signal.aborted) setLoaded({ key, failed: true });
+            });
         return () => controller.abort();
-    }, [accountId, date, home, key, router, scope]);
+    }, [accountId, date, home, key, rangeEnd, router, scope]);
 
     function reload() {
-        setRevision(value => value + 1);
+        setRevision((value) => value + 1);
     }
 
     /** 按确认顺序写入；仅计入有成功回执的行，遇到首个失败即停。 */
@@ -121,5 +183,13 @@ export function useTodos(accountId: string | undefined, scope: Scope, date: stri
         }
     }
 
-    return { result: current?.result, failed: current?.failed, busy, notice, save, reload };
+    return {
+        result: current?.result,
+        failed: current?.failed,
+        unsupported: current?.unsupported,
+        busy,
+        notice,
+        save,
+        reload,
+    };
 }

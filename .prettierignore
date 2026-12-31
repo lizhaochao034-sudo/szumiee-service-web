@@ -1,0 +1,9 @@
+node_modules/
+.next/
+.next-validation-*/
+out/
+coverage/
+src/api/generated/
+next-env.d.ts
+*.tsbuildinfo
+

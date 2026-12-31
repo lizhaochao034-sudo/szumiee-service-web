@@ -1,3 +1,4 @@
+/* 学习进度与章节详情共用的色板，深色主题在下方覆盖。 */
 .shell {
     --title: #23203a;
     --control: #39334a;
@@ -68,14 +69,50 @@
     --status-rejected-bg: #41110f;
     --status-rejected-text: #ffc4b6;
 }
-.shell { color: var(--text); font: 13px/1.5 system-ui, 'Microsoft YaHei', sans-serif; }
-.content { width: 100%; margin: 0; padding: 0; max-width: none; }
-.heading { display: flex; align-items: center; gap: 12px; min-height: 30px; margin-bottom: 14px; }
-.heading h1 { margin: 0; font-size: 20px; line-height: 1.25; letter-spacing: 0; }
-.heading span { color: var(--muted); font-size: 12px; }
-.heading a { margin-left: auto; color: var(--accent); font-size: 12px; }
-.heading[data-chapter='true'] { position: relative; justify-content: flex-start; min-height: 30px; padding-inline: 46px; }
-.heading[data-chapter='true'] h1 { text-align: left; font-size: 20px; line-height: 1.25; overflow-wrap: anywhere; }
+.shell {
+    color: var(--text);
+    font:
+        13px/1.5 system-ui,
+        'Microsoft YaHei',
+        sans-serif;
+}
+.content {
+    width: 100%;
+    margin: 0;
+    padding: 0;
+    max-width: none;
+}
+
+/* 页面标题与章节返回入口。 */
+.heading {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 30px;
+    margin-bottom: 14px;
+}
+.heading h1 {
+    margin: 0;
+    font-size: var(--type-page-title);
+    line-height: 1.25;
+    letter-spacing: 0;
+}
+.heading span {
+    color: var(--muted);
+    font-size: 12px;
+}
+.heading[data-chapter='true'] {
+    position: relative;
+    justify-content: flex-start;
+    min-height: 30px;
+    padding-inline: 46px;
+}
+.heading[data-chapter='true'] h1 {
+    text-align: left;
+    font-size: var(--type-page-title);
+    line-height: 1.25;
+    overflow-wrap: anywhere;
+}
 .heading a.backButton {
     position: absolute;
     left: 0;
@@ -93,9 +130,20 @@
     line-height: 1;
     text-decoration: none;
 }
-.heading a.backButton:hover { color: var(--accent); border-color: var(--accent); background: var(--tint); text-decoration: none; }
-.heading a.backButton span { color: inherit; font-size: inherit; }
-.saving { color: var(--accent); font-size: 13px; }
+.heading a.backButton:hover {
+    color: var(--accent);
+    border-color: var(--accent);
+    background: var(--tint);
+    text-decoration: none;
+}
+.heading a.backButton span {
+    color: inherit;
+    font-size: inherit;
+}
+.saving {
+    color: var(--accent);
+    font-size: 13px;
+}
 .notice {
     display: flex;
     align-items: center;
@@ -122,29 +170,142 @@
     border-radius: 50%;
     font-weight: 700;
 }
-.columns { display: grid; grid-template-columns: 146px 186px minmax(0, 1fr); min-height: 240px; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; background: var(--surface); }
-.columns > section { min-width: 0; padding-bottom: 10px; border-left: 1px solid var(--line); }
-.columns > section:first-child { border-left: 0; }
-.columns h2, .detail h2 { margin: 0; padding: 11px 14px; }
-.columns h2 { color: var(--text); font-size: 15px; font-weight: 600; line-height: 1.4; letter-spacing: 0; }
-.columns h2 { border-bottom: 1px solid var(--divider); }
-.columns > section > a, .locked { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 14px; color: var(--muted); font-size: 12.5px; text-decoration: none; }
-.columns > section > a[aria-current='true'] { color: var(--accent); background: var(--tint); font-weight: 700; }
-.columns small { color: var(--subtle); font-size: 11px; font-weight: 400; }
-.locked { color: var(--subtle); }
-.columns > section:last-child { padding: 0 14px 14px; }
-.columns > section > a[aria-current='true'] small { color: inherit; }
-.columns > section:last-child h2 { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 16px; margin-inline: -14px; font-size: 15px; letter-spacing: 0; }
-.courseName { min-width: 0; overflow-wrap: anywhere; }
-.courseContacts { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 4px 14px; margin-left: auto; color: var(--text); font-size: 14px; font-weight: 500; }
-.columns > section:last-child p { color: var(--muted); font-size: 12px; }
-.columns > section:last-child p a { color: var(--accent); }
-.resourceList { display: grid; gap: 7px; margin: 4px 0 12px; padding: 0; list-style: none; }
-.resourceRow { display: flex; align-items: center; gap: 16px; padding: 9px 12px; border: 1px solid var(--divider); border-radius: 10px; background: var(--bg); }
+
+/* 课程总览：等级、课程、所选课程的详情。 */
+.columns {
+    display: grid;
+    grid-template-columns: 146px 186px minmax(0, 1fr);
+    min-height: 240px;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    overflow: hidden;
+    background: var(--surface);
+}
+.columns > section {
+    min-width: 0;
+    padding-bottom: 10px;
+    border-left: 1px solid var(--line);
+}
+.columns > section:first-child {
+    border-left: 0;
+}
+.columns h2,
+.detail h2 {
+    margin: 0;
+    padding: 11px 14px;
+}
+.columns h2 {
+    color: var(--text);
+    font-size: 15px;
+    font-weight: 600;
+    line-height: 1.4;
+    letter-spacing: 0;
+}
+.columns h2 {
+    border-bottom: 1px solid var(--divider);
+}
+.columns > section > a,
+.locked {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 10px 14px;
+    color: var(--muted);
+    font-size: 12.5px;
+    text-decoration: none;
+}
+.columns > section > a[aria-current='true'] {
+    color: var(--accent);
+    background: var(--tint);
+    font-weight: 700;
+}
+.columns small {
+    color: var(--subtle);
+    font-size: 11px;
+    font-weight: 400;
+}
+.locked {
+    color: var(--subtle);
+}
+.columns > section:last-child {
+    padding: 0 14px 14px;
+}
+.columns > section > a[aria-current='true'] small {
+    color: inherit;
+}
+.columns > section:last-child h2 {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px 16px;
+    margin-inline: -14px;
+    font-size: 15px;
+    letter-spacing: 0;
+}
+.courseName {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+.courseContacts {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 6px 16px;
+    margin-left: auto;
+}
+.courseContact {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+.courseContactLabel {
+    color: var(--muted);
+    font-size: 12px;
+    font-weight: 400;
+}
+.courseContactValue {
+    display: inline-flex;
+    align-items: center;
+    min-height: 24px;
+    padding: 1px 8px;
+    border-radius: 6px;
+    background: var(--bg);
+    color: var(--control);
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1.45;
+}
+.columns > section:last-child p {
+    color: var(--muted);
+    font-size: 12px;
+}
+.columns > section:last-child p a {
+    color: var(--accent);
+}
+
+/* 课程资料列表与任务资料弹窗共用的链接和操作按钮。 */
+.resourceList {
+    display: grid;
+    gap: 7px;
+    margin: 4px 0 12px;
+    padding: 0;
+    list-style: none;
+}
+.resourceRow {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 9px 12px;
+    border: 1px solid var(--divider);
+    border-radius: 10px;
+    background: var(--bg);
+}
 .resourceInfo {
     display: grid;
     grid-template-columns: max-content minmax(0, 1fr);
-    grid-template-areas: 'name code' 'url url';
+    grid-template-areas: 'name code' 'url url' 'source source' 'memo memo';
     align-items: center;
     gap: 2px 10px;
     flex: 1;
@@ -156,7 +317,13 @@
     line-height: 1.5;
     text-align: left;
 }
-.resourceName { grid-area: name; color: var(--control); font-size: 13px; font-weight: 600; white-space: nowrap; }
+.resourceName {
+    grid-area: name;
+    color: var(--control);
+    font-size: 13px;
+    font-weight: 600;
+    white-space: nowrap;
+}
 .resourceUrl {
     grid-area: url;
     min-width: 0;
@@ -183,8 +350,14 @@
     line-height: 1.7;
     white-space: nowrap;
 }
-.resourceActions { display: flex; align-items: center; flex-shrink: 0; gap: 8px; }
-.resourceActions button, .resourceActions a {
+.resourceActions {
+    display: flex;
+    align-items: center;
+    flex-shrink: 0;
+    gap: 8px;
+}
+.resourceActions button,
+.resourceActions a {
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -204,20 +377,256 @@
     cursor: pointer;
     white-space: nowrap;
 }
-.resourceActions button:hover:not(:disabled), .resourceActions a:hover { color: var(--accent); border-color: var(--accent); background: var(--tint); text-decoration: none; }
-.resourceActions button:disabled { color: var(--disabled); cursor: not-allowed; opacity: .6; }
-.row { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 8px 0; border-top: 1px solid var(--divider); font-size: 12.5px; }
-.row:first-of-type { border-top: 0; }
-.columns .row { padding: 9px 14px; margin-inline: -14px; min-height: 0; }
-.columns .row > a { color: var(--text); }
-.columns .row input { margin: 0; }
-.row > a { min-width: 120px; flex: 1; color: var(--title); text-decoration: none; font-weight: 600; }
-.row > label, .row span { min-width: 0; flex: 1; }
-.row span small { display: block; margin-top: 4px; color: var(--subtle); }
-.row input { width: 17px; height: 17px; accent-color: #735fe2; }
-.row button { border: 0; color: var(--danger); background: transparent; cursor: pointer; font-size: 11px; }
-.row button:disabled, .row input:disabled { cursor: wait; opacity: .5; }
-.detail .taskRow { display: flex; align-items: flex-start; gap: 14px; min-height: 0; padding: 16px; font-size: 15px; line-height: 1.55; }
+.resourceActions button:hover:not(:disabled),
+.resourceActions a:hover {
+    color: var(--accent);
+    border-color: var(--accent);
+    background: var(--tint);
+    text-decoration: none;
+}
+.resourceActions button:disabled {
+    color: var(--disabled);
+    cursor: not-allowed;
+    opacity: 0.6;
+}
+.resourceSource {
+    grid-area: source;
+    align-self: flex-start;
+    max-width: 100%;
+    padding: 1px 6px;
+    border-radius: 5px;
+    color: var(--accent);
+    background: var(--tint);
+    font-size: 11.5px;
+    line-height: 1.55;
+    white-space: normal;
+    overflow-wrap: anywhere;
+}
+.resourceFileInfo {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+    min-width: 0;
+    text-align: left;
+}
+.resourceRow[data-kind='file'] .resourceName {
+    white-space: normal;
+    overflow-wrap: anywhere;
+}
+.resourceFileMeta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 8px;
+    color: var(--muted);
+    font-size: 11.5px;
+    line-height: 1.5;
+}
+.resourceFileTag {
+    display: inline-flex;
+    align-items: center;
+    padding: 1px 6px;
+    border-radius: 5px;
+    color: var(--accent);
+    background: var(--tint);
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: 0.03em;
+}
+.resourceFileName {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+.columns > section:last-child .courseIntro {
+    margin: 3px 0 10px;
+}
+.columns > section:last-child .courseIntroLabel {
+    margin: 0 0 3px;
+    color: var(--text);
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1.5;
+}
+.columns > section:last-child .courseIntro p {
+    margin: 0;
+    color: var(--muted);
+    font-size: 12.5px;
+    line-height: 1.7;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+.columns > section:last-child .materialsBlock {
+    margin-top: 10px;
+}
+.columns > section:last-child .materialsHeading {
+    display: flex;
+    align-items: baseline;
+    gap: 5px;
+    margin: 0 0 6px;
+    color: var(--text);
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1.5;
+}
+.columns > section:last-child .materialsHeading small {
+    color: var(--muted);
+    font-size: 11.5px;
+    font-weight: 400;
+}
+.columns > section:last-child .materialsEmpty {
+    margin: 0 0 6px;
+    color: var(--muted);
+    font-size: 12px;
+    line-height: 1.65;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+/* 章节行作为单一导航入口；复选框与清空按钮独立保留原动作。 */
+.chapterProgressRow {
+    position: relative;
+    display: flex;
+    align-items: center;
+    min-height: 56px;
+    margin-inline: -14px;
+    padding: 4px 14px;
+    border-top: 1px solid var(--divider);
+}
+.chapterProgressRow > input {
+    position: relative;
+    z-index: 2;
+    flex: 0 0 auto;
+    margin: 0 11px 0 0;
+    accent-color: var(--accent);
+    cursor: pointer;
+}
+.chapterProgressRow > input:disabled {
+    cursor: not-allowed;
+}
+.chapterProgressLink {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(145px, 1fr) minmax(160px, 1fr);
+    align-items: center;
+    gap: 10px;
+    flex: 1;
+    min-width: 0;
+    min-height: 46px;
+    padding: 8px 9px 8px 11px;
+    border: 1px solid transparent;
+    border-radius: 9px;
+    color: var(--title);
+    text-decoration: none;
+    cursor: pointer;
+    transition: background-color 130ms ease, border-color 130ms ease;
+}
+.chapterProgressLink:hover,
+.chapterProgressLink:focus-visible {
+    border-color: var(--line);
+    background: var(--tint);
+    text-decoration: none;
+}
+.chapterProgressName {
+    min-width: 0;
+    color: var(--title);
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1.45;
+    overflow-wrap: anywhere;
+}
+.chapterProgressRow[data-completed='true'] .chapterProgressName {
+    color: var(--muted);
+}
+.chapterProgressRow .progress {
+    min-width: 0;
+    gap: 7px;
+    font-size: 11.5px;
+    pointer-events: none;
+}
+.chapterProgressRow .progress progress {
+    width: 100%;
+    min-width: 50px;
+    height: 7px;
+    cursor: default;
+}
+.progress progress:hover {
+    accent-color: #735fe2;
+}
+.chapterProgressRow .progress span {
+    min-width: 30px;
+    font-size: 11px;
+}
+/* 章节行与任务行共用的布局。 */
+.row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 44px;
+    padding: 8px 0;
+    border-top: 1px solid var(--divider);
+    font-size: 12.5px;
+}
+.row:first-of-type {
+    border-top: 0;
+}
+.columns .row {
+    padding: 9px 14px;
+    margin-inline: -14px;
+    min-height: 0;
+}
+.columns .row > a {
+    color: var(--text);
+}
+.columns .row input {
+    margin: 0;
+}
+.row > a {
+    min-width: 120px;
+    flex: 1;
+    color: var(--title);
+    text-decoration: none;
+    font-weight: 600;
+}
+.row > label,
+.row span {
+    min-width: 0;
+    flex: 1;
+}
+.row span small {
+    display: block;
+    margin-top: 4px;
+    color: var(--subtle);
+}
+.row input {
+    width: 17px;
+    height: 17px;
+    accent-color: #735fe2;
+}
+.row button {
+    border: 0;
+    color: var(--danger);
+    background: transparent;
+    cursor: pointer;
+    font-size: 11px;
+}
+.row button:disabled,
+.row input:disabled {
+    cursor: wait;
+    opacity: 0.5;
+}
+
+/* 章节任务：序号、任务内容和右侧完成状态。 */
+.detail .taskRow {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    min-height: 0;
+    padding: 16px;
+    font-size: 15px;
+    line-height: 1.55;
+}
 .detail .taskNumber {
     display: grid;
     place-items: center;
@@ -232,18 +641,73 @@
     line-height: 1;
     font-variant-numeric: tabular-nums;
 }
-.detail .taskBody { flex: 1; min-width: 0; color: var(--control); font-weight: 400; }
-.detail .taskTitle { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
-.detail .taskName { min-width: 0; color: var(--control); font-size: 17px; font-weight: 600; line-height: 1.4; overflow-wrap: anywhere; }
-.detail .taskMeta { margin-top: 5px; color: var(--muted); font-size: 12px; line-height: 1.5; }
-.detail .taskDescription { margin: 6px 0 0; color: var(--control); font-size: 13px; line-height: 1.65; white-space: pre-wrap; overflow-wrap: anywhere; }
+.detail .taskBody {
+    flex: 1;
+    min-width: 0;
+    color: var(--control);
+    font-weight: 400;
+}
+.detail .taskTitle {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+.detail .taskName {
+    min-width: 0;
+    color: var(--control);
+    font-size: var(--type-body);
+    font-weight: 600;
+    line-height: 1.4;
+    overflow-wrap: anywhere;
+}
+.detail .taskMeta {
+    margin-top: 5px;
+    color: var(--muted);
+    font-size: 12px;
+    line-height: 1.5;
+}
+.detail .taskDescription {
+    margin: 6px 0 0;
+    color: var(--control);
+    font-size: 13px;
+    line-height: 1.65;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
 .detail .taskRow[data-done='true'] .taskName,
-.detail .taskRow[data-done='true'] .taskDescription { color: var(--muted); text-decoration: line-through; text-decoration-thickness: 1px; }
-.detail .taskRow[data-done='true'] .taskMeta { color: var(--subtle); }
-.detail .taskSide { display: flex; align-items: center; flex-shrink: 0; gap: 14px; align-self: center; margin-left: auto; }
-.detail .taskCheck { display: inline-flex; align-items: center; gap: 6px; color: var(--muted); font-size: 12.5px; line-height: 1.4; white-space: nowrap; cursor: pointer; }
-.detail .taskCheck input { margin: 0; }
-.detail .taskCheck:has(input:disabled) { cursor: not-allowed; }
+.detail .taskRow[data-done='true'] .taskDescription {
+    color: var(--muted);
+    text-decoration: line-through;
+    text-decoration-thickness: 1px;
+}
+.detail .taskRow[data-done='true'] .taskMeta {
+    color: var(--subtle);
+}
+.detail .taskSide {
+    display: flex;
+    align-items: center;
+    flex-shrink: 0;
+    gap: 14px;
+    align-self: center;
+    margin-left: auto;
+}
+.detail .taskCheck {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--muted);
+    font-size: 12.5px;
+    line-height: 1.4;
+    white-space: nowrap;
+    cursor: pointer;
+}
+.detail .taskCheck input {
+    margin: 0;
+}
+.detail .taskCheck:has(input:disabled) {
+    cursor: not-allowed;
+}
 .taskRow .taskResourceButton {
     flex-shrink: 0;
     padding: 5px 11px;
@@ -256,11 +720,50 @@
     font-weight: 500;
     cursor: pointer;
 }
-.taskRow .taskResourceButton:hover { border-color: var(--accent); background: var(--tint); }
-.progress { display: flex; align-items: center; gap: 8px; min-width: 180px; color: var(--muted); font-size: 11px; }
-.progress progress { width: clamp(60px, 12vw, 180px); height: 9px; accent-color: #735fe2; }
-.progress span { flex: 0 0 auto; min-width: 34px; color: var(--muted); text-align: right; font-variant-numeric: tabular-nums; }
-.homework { border-top: 1px solid var(--line); margin-inline: -14px; padding: 12px 14px 0; }
+.taskRow .taskResourceButton:hover {
+    border-color: var(--accent);
+    background: var(--tint);
+}
+.progress {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 180px;
+    color: var(--muted);
+    font-size: 11px;
+}
+.progress progress {
+    width: clamp(60px, 12vw, 180px);
+    height: 9px;
+    accent-color: #735fe2;
+    cursor: default;
+}
+.progress progress::-webkit-progress-bar {
+    background: var(--divider);
+    border-radius: 999px;
+}
+.progress progress::-webkit-progress-value {
+    background: #735fe2;
+    border-radius: 999px;
+}
+.progress progress::-moz-progress-bar {
+    background: #735fe2;
+    border-radius: 999px;
+}
+.progress span {
+    flex: 0 0 auto;
+    min-width: 34px;
+    color: var(--muted);
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+}
+
+/* 课程下方的大作业摘要和操作区。 */
+.homework {
+    border-top: 1px solid var(--line);
+    margin-inline: -14px;
+    padding: 12px 14px 0;
+}
 .historyButton {
     border: 1px solid var(--flow-line);
     border-radius: 7px;
@@ -272,26 +775,221 @@
     font-size: 12px;
     white-space: nowrap;
 }
-.historyButton:hover { border-color: var(--flow-primary); background: var(--flow-tint); }
-.historyRow, .historyPages { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 9px 0; border-bottom: 1px solid var(--divider); }
-.historyRow span { min-width: 0; overflow-wrap: anywhere; }
+.historyButton:hover {
+    border-color: var(--flow-primary);
+    background: var(--flow-tint);
+}
+.historyRow,
+.historyPages {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 9px 0;
+    border-bottom: 1px solid var(--divider);
+}
+.historyRow span {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
 .historyMaterials {
     margin: 10px 0;
-    padding: 2px 12px;
+    padding: 12px;
     border: 1px solid var(--flow-line);
     border-radius: 10px;
     background: var(--flow-tint);
+    display: grid;
+    gap: 10px;
 }
-.historyMaterials .historyRow { border-bottom-color: var(--flow-line); }
-.historyMaterials .historyRow:last-child { border-bottom: 0; }
-.historyRow button, .historyPages button, .draftBody > button { flex-shrink: 0; border: 1px solid var(--outline); border-radius: 7px; padding: 7px 10px; color: var(--accent); background: var(--surface); cursor: pointer; }
-.historyPages { justify-content: center; flex-wrap: wrap; border: 0; }
-.historyPages button[aria-current='true'] { background: #5142a3; color: white; border-color: #5142a3; }
-.historyPages button:disabled { cursor: default; }
-.draftBody :is(h3, p) { overflow-wrap: anywhere; }
-.feedback { margin: 8px 0 0; white-space: pre-wrap; overflow-wrap: anywhere; color: var(--accent); font-size: 13px; }
-.reportTitle { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; min-width: 0; }
-.reportTitle strong { min-width: 0; font-size: 12.5px; font-weight: 700; overflow-wrap: anywhere; }
+.homeworkHistoryDialog {
+    width: min(720px, calc(100% - 32px));
+    max-height: min(84vh, 760px);
+}
+.homeworkHistoryTitle {
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 4px 16px;
+    min-width: 0;
+}
+.homeworkTitleCourse {
+    color: var(--muted);
+    font-size: 12px;
+    font-weight: 600;
+}
+.homeworkTitleAssignment {
+    color: var(--text);
+    font-size: 15px;
+    font-weight: 700;
+}
+.historyGroupTitle {
+    margin: 0 0 2px;
+    color: var(--flow-text);
+    font-size: 12px;
+    font-weight: 700;
+}
+.historyMaterialValue {
+    display: grid;
+    gap: 4px;
+    min-width: 0;
+}
+.historyFieldLabel {
+    color: var(--muted);
+    font-size: 11px;
+    font-weight: 500;
+    line-height: 1.45;
+}
+.historyFieldValue {
+    min-width: 0;
+    color: var(--flow-text);
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1.55;
+    overflow-wrap: anywhere;
+}
+.historyRepository {
+    color: var(--accent);
+}
+.historyRecordMeta {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px 16px;
+    margin-bottom: 12px;
+}
+.historyRecordType {
+    display: inline-flex;
+    align-items: center;
+    min-height: 24px;
+    padding: 3px 9px;
+    border-radius: 6px;
+    color: var(--flow-primary);
+    background: var(--flow-tint);
+    font-size: 11px;
+    font-weight: 700;
+}
+.historyInfoGroup {
+    display: grid;
+    gap: 8px;
+    margin-top: 12px;
+    padding: 12px 14px;
+    border: 1px solid var(--line);
+    border-radius: 9px;
+    background: var(--surface);
+}
+.historyFacts {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 170px), 1fr));
+    gap: 10px 18px;
+    margin: 0;
+}
+.historyFact {
+    display: grid;
+    align-content: start;
+    gap: 4px;
+    min-width: 0;
+}
+.historyFact dt,
+.historyFact dd {
+    margin: 0;
+}
+.historyComment,
+.historyScore {
+    margin: 0;
+    color: var(--flow-text);
+    font-size: 13px;
+    line-height: 1.65;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+.historyResult {
+    width: fit-content;
+    padding: 3px 9px;
+    border-radius: 6px;
+    color: var(--subtle);
+    background: var(--bg);
+    font-size: 12px;
+    font-weight: 700;
+}
+.historyResult[data-result='pass'] {
+    color: #217649;
+    background: #e9f5ed;
+}
+.historyInfoGroup ul {
+    display: grid;
+    gap: 5px;
+    margin: 0;
+    padding-left: 18px;
+    color: var(--flow-text);
+    font-size: 12px;
+}
+.historyMaterials .historyRow {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 10px;
+    min-height: 54px;
+    padding: 10px 12px;
+    border: 1px solid var(--flow-line);
+    border-radius: 9px;
+    background: var(--flow-surface);
+    color: var(--flow-text);
+}
+.historyMaterials .historyRow:last-child {
+    border-bottom: 1px solid var(--flow-line);
+}
+.historyMaterials .historyRow span {
+    color: var(--flow-text);
+    font-weight: 600;
+    line-height: 1.55;
+}
+.historyRow button,
+.historyPages button,
+.draftBody > button {
+    flex-shrink: 0;
+    border: 1px solid var(--outline);
+    border-radius: 7px;
+    padding: 7px 10px;
+    color: var(--accent);
+    background: var(--surface);
+    cursor: pointer;
+}
+.historyPages {
+    justify-content: center;
+    flex-wrap: wrap;
+    border: 0;
+}
+.historyPages button[aria-current='true'] {
+    background: #5142a3;
+    color: white;
+    border-color: #5142a3;
+}
+.historyPages button:disabled {
+    cursor: default;
+}
+.draftBody :is(h3, p) {
+    overflow-wrap: anywhere;
+}
+.feedback {
+    margin: 8px 0 0;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    color: var(--accent);
+    font-size: 13px;
+}
+.reportTitle {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+}
+.reportTitle strong {
+    min-width: 0;
+    font-size: 12.5px;
+    font-weight: 700;
+    overflow-wrap: anywhere;
+}
 .status {
     display: inline-block;
     margin-left: 2px;
@@ -303,11 +1001,31 @@
     font-weight: 700;
     white-space: nowrap;
 }
-.status[data-tone='scheduled'] { background: var(--status-scheduled-bg); color: var(--status-scheduled-text); }
-.status[data-tone='passed'] { background: var(--status-passed-bg); color: var(--status-passed-text); }
-.status[data-tone='rejected'] { background: var(--status-rejected-bg); color: var(--status-rejected-text); }
-.reportActions { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; margin-left: auto; }
-.reportActions small { color: var(--muted); font-size: 11px; }
+.status[data-tone='scheduled'] {
+    background: var(--status-scheduled-bg);
+    color: var(--status-scheduled-text);
+}
+.status[data-tone='passed'] {
+    background: var(--status-passed-bg);
+    color: var(--status-passed-text);
+}
+.status[data-tone='rejected'] {
+    background: var(--status-rejected-bg);
+    color: var(--status-rejected-text);
+}
+.reportActions {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-left: auto;
+}
+.reportActions small {
+    color: var(--muted);
+    font-size: 11px;
+}
+
+/* 大作业材料草稿。 */
 .draft {
     width: min(620px, calc(100% - 32px));
     max-height: 84vh;
@@ -319,12 +1037,36 @@
     color: var(--text);
     box-shadow: 0 26px 72px #120e2c4d;
 }
-.draft::backdrop { background: #100e1e75; backdrop-filter: blur(7px); }
-.draftTitle, .draft footer { display: flex; align-items: center; gap: 10px; padding: 14px 20px; }
-.draftTitle { border-bottom: 1px solid var(--divider); overflow-wrap: anywhere; }
-.draftTitle button { margin-left: auto; background: transparent; border: 0; font-size: 22px; cursor: pointer; }
-.draftBody { padding: 18px 20px; font-size: 13px; line-height: 1.7; }
-.draftBody label { font-weight: 700; }
+.draft::backdrop {
+    background: #100e1e75;
+    backdrop-filter: blur(7px);
+}
+.draftTitle,
+.draft footer {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 14px 20px;
+}
+.draftTitle {
+    border-bottom: 1px solid var(--divider);
+    overflow-wrap: anywhere;
+}
+.draftTitle button {
+    margin-left: auto;
+    background: transparent;
+    border: 0;
+    font-size: 22px;
+    cursor: pointer;
+}
+.draftBody {
+    padding: 18px 20px;
+    font-size: 13px;
+    line-height: 1.7;
+}
+.draftBody label {
+    font-weight: 700;
+}
 .draftBody input:not([hidden]) {
     display: block;
     width: 100%;
@@ -335,8 +1077,15 @@
     border: 1px solid var(--outline);
     border-radius: 8px;
 }
-.draftBody input:focus-visible { outline: 2px solid #735fe2; }
-.material { margin-top: 11px; padding: 13px 15px; border: 1px solid var(--line); border-radius: 10px; }
+.draftBody input:focus-visible {
+    outline: 2px solid #735fe2;
+}
+.material {
+    margin-top: 11px;
+    padding: 13px 15px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+}
 .material button {
     flex-shrink: 0;
     padding: 6px 10px;
@@ -347,15 +1096,46 @@
     font-size: 12px;
     cursor: pointer;
 }
-.material > button { margin-top: 8px; }
-.fileRow { display: flex; align-items: center; gap: 9px; margin-top: 7px; color: var(--muted); font-size: 12px; }
-.fileRow span { flex: 1; overflow-wrap: anywhere; }
-.fileRow button:first-of-type { background: #6249ca; color: white; border-color: #6249ca; }
-.draft .fileRow button:disabled { cursor: not-allowed; }
-.draftWarning { padding: 10px 12px; background: var(--warning); color: var(--warning-text); border-radius: 8px; }
-.draftBody p[role='alert'] { color: var(--error); }
-.draft footer { border-top: 1px solid var(--divider); background: var(--bg); justify-content: flex-end; flex-wrap: wrap; }
-.draft footer button, .reportButton {
+.material > button {
+    margin-top: 8px;
+}
+.fileRow {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    margin-top: 7px;
+    color: var(--muted);
+    font-size: 12px;
+}
+.fileRow span {
+    flex: 1;
+    overflow-wrap: anywhere;
+}
+.fileRow button:first-of-type {
+    background: #6249ca;
+    color: white;
+    border-color: #6249ca;
+}
+.draft .fileRow button:disabled {
+    cursor: not-allowed;
+}
+.draftWarning {
+    padding: 10px 12px;
+    background: var(--warning);
+    color: var(--warning-text);
+    border-radius: 8px;
+}
+.draftBody p[role='alert'] {
+    color: var(--error);
+}
+.draft footer {
+    border-top: 1px solid var(--divider);
+    background: var(--bg);
+    justify-content: flex-end;
+    flex-wrap: wrap;
+}
+.draft footer button,
+.reportButton {
     padding: 8px 14px;
     border: 1px solid var(--line);
     border-radius: 8px;
@@ -374,8 +1154,15 @@
     font-weight: 600;
     white-space: nowrap;
 }
-.reportTitle .reportButton:hover { filter: brightness(.95); }
-.draft button:disabled { opacity: .55; cursor: not-allowed; }
+.reportTitle .reportButton:hover {
+    filter: brightness(0.95);
+}
+.draft button:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+}
+
+/* 学员和助教共用的汇报步骤条。 */
 .flow {
     display: flex;
     align-items: flex-start;
@@ -411,56 +1198,242 @@
     font-size: 11.5px;
     font-weight: 700;
 }
-.flowLabel { color: var(--flow-muted); }
-.flowStep[data-state='done'] .flowDot { color: var(--flow-on-primary); background: var(--flow-primary); border-color: var(--flow-primary); }
+.flowLabel {
+    color: var(--flow-muted);
+}
+.flowStep[data-state='done'] .flowDot {
+    color: var(--flow-on-primary);
+    background: var(--flow-primary);
+    border-color: var(--flow-primary);
+}
 .flowStep[data-state='done'] .flowLabel,
-.flowStep[data-state='active'] .flowLabel { color: var(--flow-text); font-weight: 600; }
+.flowStep[data-state='active'] .flowLabel {
+    color: var(--flow-text);
+    font-weight: 600;
+}
 .flowStep[data-state='active'] .flowDot {
     color: var(--flow-active-text);
     background: var(--flow-tint);
     border-color: var(--flow-primary);
 }
-.flowStep[data-state='error'] .flowDot { color: #fff; background: var(--danger); border-color: var(--danger); }
-.flowStep[data-state='error'] .flowLabel { color: var(--status-rejected-text); font-weight: 600; }
-.flowLine { flex: 1; min-width: 14px; height: 1.5px; margin-top: 11px; background: var(--flow-line); }
-.flowLine[data-done='true'] { background: var(--flow-primary); }
-.srOnly { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.flowStep[data-state='error'] .flowDot {
+    color: #fff;
+    background: var(--danger);
+    border-color: var(--danger);
+}
+.flowStep[data-state='error'] .flowLabel {
+    color: var(--status-rejected-text);
+    font-weight: 600;
+}
+.flowLine {
+    flex: 1;
+    min-width: 14px;
+    height: 1.5px;
+    margin-top: 11px;
+    background: var(--flow-line);
+}
+.flowLine[data-done='true'] {
+    background: var(--flow-primary);
+}
+.srOnly {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+}
+
+/* 章节详情沿用总览的列宽，左侧说明和资料占前两列；高度随内容自然收口，不随视口拉长。 */
 .detail {
     display: grid;
     grid-template-columns: 146px 186px minmax(0, 1fr);
+    grid-template-rows: auto;
+    min-height: 0;
     padding: 0;
     overflow: hidden;
     border: 1px solid var(--line);
     border-radius: 12px;
     background: var(--surface);
 }
-.detail .chapterAside { grid-column: 1 / 3; min-width: 0; padding: 18px 16px 20px; border-right: 1px solid var(--line); background: var(--bg); }
-.detail .asideSection + .asideSection { margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--divider); }
-.detail .asideTitle { margin: 0 0 8px; padding: 0; color: var(--text); font-size: 15px; font-weight: 600; line-height: 1.4; letter-spacing: 0; }
-.detail .asideTitle small { margin-left: 4px; color: var(--muted); font-size: 12px; font-weight: 400; }
-.detail .asideText { margin: 0; color: var(--muted); font-size: 13px; line-height: 1.75; overflow-wrap: anywhere; }
-.detail .asideResourceList { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
-.detail .asideResourceItem { display: flex; flex-direction: column; gap: 2px; padding: 9px 11px; border: 1px solid var(--line); border-radius: 9px; background: var(--surface); }
-.detail .asideResourceLink { display: inline-flex; align-items: center; align-self: flex-start; gap: 3px; color: var(--accent); font-size: 13px; font-weight: 600; line-height: 1.5; text-decoration: none; overflow-wrap: anywhere; }
-.detail .asideResourceCode { color: var(--muted); font-size: 12px; line-height: 1.5; }
-.detail .asideFootnote { margin: 8px 0 0; color: var(--subtle); font-size: 11.5px; line-height: 1.6; }
-.detail .asideEmpty { margin: 0; color: var(--muted); font-size: 13px; line-height: 1.6; }
-.detail .detailMain { grid-column: 3; min-width: 0; padding: 0 18px 22px; }
-.detail .detailProgress { gap: 18px; min-height: 0; padding: 16px 0 4px; border-top: 0; font-size: 14px; }
-.detail .detailProgress > .progress { flex: 1; min-width: 0; }
-.detail .detailProgress > .progress progress { flex: 1 1 auto; width: auto; }
-.detail .taskHeading { display: flex; align-items: baseline; gap: 6px; margin: 0; padding: 16px 0 10px; color: var(--text); font-size: 17px; font-weight: 600; line-height: 1.4; letter-spacing: 0; }
-.detail .taskHeading small { color: var(--muted); font-size: 12.5px; font-weight: 400; }
-.detail .taskSection { overflow: hidden; border: 1px solid var(--line); border-radius: 11px; background: var(--surface); }
-.detail .taskSection + .taskSection { margin-top: 12px; }
-.detail .sectionTopic { margin: 0; padding: 12px 16px 0; color: var(--muted); font-size: 13px; line-height: 1.65; }
-.detail .progress { font-size: 13px; }
-.detail .progress span { min-width: 38px; font-weight: 600; }
-.detail em { padding: 2px 8px; color: var(--accent); background: var(--tint); border-radius: 6px; font-size: 12px; font-style: normal; font-weight: 500; }
-.detail em[data-kind='optional'] { color: var(--optional); background: var(--optional-bg); }
-.detail em[data-kind=''] { color: var(--subtle); background: var(--untyped); }
-.columns a:hover, .detail a:hover { color: var(--accent); text-decoration: underline; }
-.chapterNav { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 12px; margin-top: 18px; }
+.detail .chapterAside {
+    grid-column: 1 / 3;
+    min-width: 0;
+    padding: 18px 16px 20px;
+    border-right: 1px solid var(--line);
+    background: var(--bg);
+}
+.detail .asideSection + .asideSection {
+    margin-top: 18px;
+    padding-top: 16px;
+    border-top: 1px solid var(--divider);
+}
+.detail .asideTitle {
+    margin: 0 0 8px;
+    padding: 0;
+    color: var(--text);
+    font-size: var(--type-section-title);
+    font-weight: 600;
+    line-height: 1.4;
+    letter-spacing: 0;
+}
+.detail .asideTitle small {
+    margin-left: 4px;
+    color: var(--muted);
+    font-size: 12px;
+    font-weight: 400;
+}
+.detail .asideText {
+    margin: 0;
+    color: var(--muted);
+    font-size: 13px;
+    line-height: 1.75;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+.detail .asideMeta {
+    margin: 0 0 5px;
+    color: var(--control);
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1.6;
+}
+.detail .asideNote {
+    margin: 0 0 8px;
+    padding: 8px 10px;
+    border: 1px solid var(--divider);
+    border-radius: 8px;
+    color: var(--muted);
+    background: var(--surface);
+    font-size: 12px;
+    line-height: 1.65;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+.detail .asideEmpty {
+    margin: 0;
+    color: var(--muted);
+    font-size: 13px;
+    line-height: 1.6;
+}
+.detail .chapterAside .resourceListCompact {
+    gap: 8px;
+    margin: 0;
+}
+.detail .chapterAside .resourceListCompact .resourceRow {
+    flex-direction: column;
+    flex-wrap: nowrap;
+    align-items: stretch;
+    gap: 8px;
+    padding: 10px 11px;
+    border-color: var(--line);
+    border-radius: 9px;
+    background: var(--surface);
+}
+.detail .chapterAside .resourceListCompact .resourceInfo {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+    width: 100%;
+}
+.detail .chapterAside .resourceListCompact .resourceName {
+    white-space: normal;
+    overflow-wrap: anywhere;
+    line-height: 1.55;
+}
+.detail .chapterAside .resourceListCompact .resourceUrl {
+    font-size: 12px;
+    line-height: 1.55;
+}
+.detail .chapterAside .resourceListCompact .resourceActions {
+    align-self: flex-end;
+    justify-content: flex-end;
+    gap: 6px;
+    margin-left: 0;
+}
+.detail .detailMain {
+    grid-column: 3;
+    min-width: 0;
+    padding: 0 18px;
+    display: flex;
+    flex-direction: column;
+}
+.detail .taskHeading {
+    display: flex;
+    align-items: baseline;
+    justify-content: flex-start;
+    gap: 6px;
+    margin: 0;
+    padding: 18px 0 12px;
+    color: var(--text);
+    font-size: var(--type-section-title);
+    font-weight: 600;
+    line-height: 1.4;
+    letter-spacing: 0;
+}
+.detail .taskHeading small {
+    color: var(--muted);
+    font-size: 12px;
+    font-weight: 400;
+}
+.detail .taskSection {
+    overflow: hidden;
+    border: 1px solid var(--line);
+    border-radius: 11px;
+    background: var(--surface);
+}
+.detail .taskSection + .taskSection {
+    margin-top: 12px;
+}
+.detail .sectionTopic {
+    margin: 0;
+    padding: 12px 16px 0;
+    color: var(--muted);
+    font-size: 13px;
+    line-height: 1.65;
+}
+.detail em {
+    padding: 2px 8px;
+    color: var(--accent);
+    background: var(--tint);
+    border-radius: 6px;
+    font-size: 12px;
+    font-style: normal;
+    font-weight: 500;
+}
+.detail em[data-kind='optional'] {
+    color: var(--optional);
+    background: var(--optional-bg);
+}
+.detail em[data-kind=''] {
+    color: var(--subtle);
+    background: var(--untyped);
+}
+/* 章节切换与页码。 */
+.chapterNav {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    gap: 12px;
+    margin-top: 18px;
+    padding: 12px 0;
+    background: var(--surface);
+    border-top: 1px solid var(--line);
+}
+.detail .chapterNav {
+    margin: auto -18px 0;
+    padding: 12px 18px;
+}
+.chapterNavSide {
+    display: flex;
+    align-items: center;
+}
+.chapterNavSide:first-child {
+    justify-content: flex-start;
+}
+.chapterNavSide:last-child {
+    justify-content: flex-end;
+}
 .detail .chapterNav .navButton {
     display: inline-flex;
     align-items: center;
@@ -479,12 +1452,56 @@
     cursor: pointer;
     white-space: nowrap;
 }
-.detail .chapterNav > .navButton:first-child { justify-self: start; }
-.detail .chapterNav > .navButton:last-child { justify-self: end; }
-.detail .chapterNav .navButton:hover:not(:disabled) { border-color: var(--accent); background: var(--tint); color: var(--accent); text-decoration: none; }
-.detail .chapterNav button.navButton:disabled { color: var(--disabled); cursor: not-allowed; opacity: .6; }
-.chapterNumbers { display: flex; align-items: center; justify-content: center; gap: 12px; margin: 0; padding: 0; list-style: none; }
-.chapterNumbers li { display: flex; }
+.detail .chapterNav > .navButton:first-child {
+    justify-self: start;
+}
+.detail .chapterNav > .navButton:last-child {
+    justify-self: end;
+}
+.detail .chapterNav .navButton:hover:not(:disabled) {
+    border-color: var(--accent);
+    background: var(--tint);
+    color: var(--accent);
+    text-decoration: none;
+}
+.detail .chapterNav button.navButton:disabled {
+    color: var(--disabled);
+    cursor: not-allowed;
+    opacity: 0.6;
+}
+.chapterNavSide {
+    display: flex;
+    align-items: center;
+}
+.chapterNavSide:first-child {
+    justify-content: flex-start;
+}
+.chapterNavSide:last-child {
+    justify-content: flex-end;
+}
+.detail .backButton,
+.detail .chapterNumbers a,
+.detail .chapterNav a,
+.detail .chapterNav button:not(:disabled),
+.detail .chapterAside a,
+.detail .chapterAside button:not(:disabled) {
+    cursor: pointer;
+}
+.detail .chapterAside :is(h2, p, strong, span:not(.resourceActions span)) {
+    cursor: default;
+}
+.chapterNumbers {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+.chapterNumbers li {
+    display: flex;
+}
 .detail .chapterNumbers a {
     display: inline-flex;
     align-items: center;
@@ -498,48 +1515,181 @@
     line-height: 1;
     text-decoration: none;
 }
-.detail .chapterNumbers a:hover { color: var(--accent); background: var(--tint); text-decoration: none; }
-.detail .chapterNumbers a[aria-current='page'] { color: var(--accent); font-size: 13px; font-weight: 800; }
-.row > a, .row span, .columns > section, .heading h1 { overflow-wrap: anywhere; }
-.row input, .row em { flex-shrink: 0; }
-.progress small, .progress span { white-space: nowrap; }
+.detail .chapterNumbers a:hover {
+    background: var(--tint);
+    text-decoration: none;
+}
+.detail .chapterNumbers a[aria-current='page'] {
+    color: var(--accent);
+    font-size: 13px;
+    font-weight: 800;
+}
+.row > a,
+.row span,
+.columns > section,
+.heading h1 {
+    overflow-wrap: anywhere;
+}
+.row input,
+.row em {
+    flex-shrink: 0;
+}
+.progress small,
+.progress span {
+    white-space: nowrap;
+}
+
+/* 先收窄前两列，再在小屏将说明和任务上下排列。 */
 @media (max-width: 1200px) {
-    .columns { grid-template-columns: 96px 136px minmax(0, 1fr); }
-    .detail { grid-template-columns: 96px 136px minmax(0, 1fr); }
-    .progress { min-width: 140px; }
+    .columns {
+        grid-template-columns: 96px 136px minmax(0, 1fr);
+    }
+    .detail {
+        grid-template-columns: 96px 136px minmax(0, 1fr);
+    }
+    .progress {
+        min-width: 140px;
+    }
 }
 @media (max-width: 900px) {
-    .columns { grid-template-columns: 1fr; }
-    .detail { grid-template-columns: minmax(0, 1fr); }
-    .detail .chapterAside { grid-column: 1; border-right: 0; border-bottom: 1px solid var(--line); }
-    .detail .detailMain { grid-column: 1; }
-    .columns > section { border-left: 0; border-top: 1px solid var(--divider); }
-    .columns > section:first-child { border-top: 0; }
-    .progress { min-width: 120px; }
-    .heading, .row { flex-wrap: wrap; }
-    .row .progress { flex: 1 0 100%; }
-    .progress progress { flex: 1; }
-    .progress span { flex: 0 0 42px; }
+    .columns {
+        grid-template-columns: 1fr;
+    }
+    .detail {
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-rows: auto auto;
+    }
+    .detail .chapterAside {
+        grid-column: 1;
+        border-right: 0;
+        border-bottom: 1px solid var(--line);
+    }
+    .detail .detailMain {
+        grid-column: 1;
+    }
+    .columns > section {
+        border-left: 0;
+        border-top: 1px solid var(--divider);
+    }
+    .columns > section:first-child {
+        border-top: 0;
+    }
+    .progress {
+        min-width: 120px;
+    }
+    .heading,
+    .row {
+        flex-wrap: wrap;
+    }
+    .row .progress {
+        flex: 1 0 100%;
+    }
+    .progress progress {
+        flex: 1;
+    }
+    .progress span {
+        flex: 0 0 42px;
+    }
 }
 @media (max-width: 620px) {
-    .resourceRow { align-items: flex-start; flex-wrap: wrap; gap: 8px 12px; padding: 10px 11px; }
-    .resourceInfo { flex-basis: 100%; }
-    .resourceName, .resourceCode { white-space: normal; }
-    .resourceActions { margin-left: auto; }
-    .detail .chapterAside { padding: 16px; }
-    .detail .detailMain { padding: 0 14px 20px; }
-    .detail .taskRow { gap: 12px; padding: 14px; }
-    .detail .taskSide { flex-basis: 100%; justify-content: flex-end; gap: 10px; }
+    .resourceRow {
+        align-items: flex-start;
+        flex-wrap: wrap;
+        gap: 8px 12px;
+        padding: 10px 11px;
+    }
+    .resourceInfo {
+        flex-basis: 100%;
+    }
+    .resourceName,
+    .resourceCode {
+        white-space: normal;
+    }
+    .resourceActions {
+        margin-left: auto;
+    }
+    .detail .chapterAside {
+        padding: 16px;
+    }
+    .detail .detailMain {
+        padding: 0 14px;
+    }
+    .detail .taskRow {
+        gap: 12px;
+        padding: 14px;
+    }
+    .detail .taskSide {
+        flex-basis: 100%;
+        justify-content: flex-end;
+        gap: 10px;
+    }
+    .chapterProgressLink {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 6px 8px;
+        padding: 7px 6px 7px 9px;
+    }
+    .chapterProgressName {
+        grid-column: 1;
+        grid-row: 1;
+    }
+    .chapterProgressLink > .progress {
+        grid-column: 1;
+        grid-row: 2;
+    }
+    .chapterNav {
+        grid-template-columns: 1fr 1fr;
+        grid-template-areas: 'numbers numbers' 'previous next';
+        row-gap: 8px;
+        margin-top: 12px;
+    }
+    .detail .chapterNav {
+        margin-inline: -14px;
+        padding-inline: 14px;
+    }
+    .chapterNumbers {
+        grid-area: numbers;
+    }
+    .chapterNavSide:first-child {
+        grid-area: previous;
+    }
+    .chapterNavSide:last-child {
+        grid-area: next;
+    }
 }
 @media (max-width: 420px) {
-    .flow { padding-inline: 4px; }
-    .flowStep { width: 60px; }
-    .flowLabel { text-wrap: balance; }
-    .reportActions { margin-left: 0; flex-basis: 100%; justify-content: flex-end; }
-    .notice { padding: 14px 12px; gap: 10px; }
-    .chapterNav { gap: 5px; }
-    .detail .chapterNav .navButton { padding: 7px 10px; font-size: 13px; }
-    .chapterNumbers { gap: 4px; }
-    .detail .chapterNumbers a { min-width: 28px; font-size: 13px; }
-    .detail .chapterNumbers a[aria-current='page'] { font-size: 13px; }
+    .flow {
+        padding-inline: 4px;
+    }
+    .flowStep {
+        width: 60px;
+    }
+    .flowLabel {
+        text-wrap: balance;
+    }
+    .reportActions {
+        margin-left: 0;
+        flex-basis: 100%;
+        justify-content: flex-end;
+    }
+    .notice {
+        padding: 14px 12px;
+        gap: 10px;
+    }
+    .chapterNav {
+        gap: 5px;
+    }
+    .detail .chapterNav .navButton {
+        padding: 7px 10px;
+        font-size: 13px;
+    }
+    .chapterNumbers {
+        gap: 4px;
+    }
+    .detail .chapterNumbers a {
+        min-width: 28px;
+        font-size: 13px;
+    }
+    .detail .chapterNumbers a[aria-current='page'] {
+        font-size: 13px;
+    }
 }

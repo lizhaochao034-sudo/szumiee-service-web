@@ -1,35 +1,311 @@
-/* 四层规划复用首页主题，输入行按可用宽度换行。 */
-.card {
+/* 规划页：统一顶部新增、五档范围筛选与精简目标列表，复用平台主题和控件层级。 */
+.panel {
+    --plan-danger: #a43832;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+    color: var(--text);
+    font-size: 13px;
+}
+:global(.palette[data-dark='true']) .panel {
+    --plan-danger: #ffa9af;
+}
+.header {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+.header h1 {
+    font-size: var(--type-page-title);
+}
+.header span {
+    color: var(--muted);
+    font-size: 12px;
+}
+.panel button,
+.panel input {
+    font: inherit;
+    color: inherit;
+}
+.composer,
+.list {
     background: var(--surface);
     border: 1px solid var(--line);
     border-radius: 12px;
-    font-size: 13px;
-    line-height: 1.65;
 }
-.card h2, .row, .card form { display: flex; gap: 10px; align-items: center; padding: 10px 18px 12px; }
-.card h2 { font-size: 13px; padding-top: 14px; }
-.card h2 span, .card small { color: var(--subtle); font-size: inherit; font-weight: 400; }
-.card small { display: block; }
-.row { border-top: 1px solid var(--line); }
-.row > div { flex: 1; min-width: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
-.card form { flex-wrap: wrap; gap: 8px; }
-.card input {
+.composer {
+    display: grid;
+    gap: 12px;
+    padding: 16px 18px;
+}
+.list .composer {
+    margin: 12px;
+    padding: 12px 14px;
+    border: 1px solid var(--line);
+    border-radius: 9px;
+    background: var(--bg);
+}
+.composer[hidden] {
+    display: none;
+}
+.composer h2 {
+    margin: 0;
+    color: var(--control);
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1.4;
+}
+.fields {
+    display: flex;
+    align-items: flex-end;
+    flex-wrap: wrap;
+    gap: 10px 12px;
+}
+.field {
+    display: grid;
+    gap: 5px;
     min-width: 0;
-    max-width: 100%;
-    background: var(--surface);
-    color: var(--text);
+}
+.contentField {
+    flex: 1 1 300px;
+}
+.scopeField {
+    flex: 0 1 142px;
+}
+.dateField {
+    flex: 0 1 166px;
+}
+.fieldLabel {
+    color: var(--muted);
+    font-size: 12px;
+    font-weight: 500;
+    line-height: 1.45;
+}
+.field input {
+    width: 100%;
+    min-width: 0;
+    min-height: 36px;
+    padding: 7px 10px;
     border: 1px solid var(--line);
     border-radius: 8px;
-    padding: 8px 10px;
-    font: inherit;
+    background: var(--surface);
+    color: var(--text);
+    font-size: 13px;
+    line-height: 1.5;
 }
-.card input:first-child { flex: 1 1 180px; }
-.card input:focus-visible { outline: 2px solid var(--accent); }
-.card form p { flex-basis: 100%; color: var(--accent); }
-.card button { flex-shrink: 0; padding: 7px 12px; }
-@media (max-width: 500px) {
-    .card h2, .row, .card form { padding-inline: 12px; }
-    .card input:first-child { flex-basis: 100%; }
-    .row { flex-wrap: wrap; }
-    .row > div { flex-basis: 100%; }
+.field input::placeholder {
+    color: var(--subtle);
+}
+.field input:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 1px;
+}
+.actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+.actions button {
+    min-height: 36px;
+    padding: 7px 14px;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: var(--surface);
+    color: var(--control);
+    font-size: 13px;
+    font-weight: 500;
+    line-height: 1.4;
+    cursor: pointer;
+    white-space: nowrap;
+}
+.actions button:hover:not(:disabled) {
+    border-color: var(--accent);
+    background: var(--tint);
+    color: var(--accent);
+}
+.actions .primary {
+    border-color: var(--accent);
+    background: var(--accent);
+    color: var(--surface);
+    font-weight: 600;
+}
+.actions .primary:hover:not(:disabled) {
+    border-color: var(--accent);
+    background: var(--accent);
+    color: var(--surface);
+    opacity: 0.92;
+}
+.panel button:disabled {
+    cursor: not-allowed;
+    opacity: 0.55;
+}
+.formNotice {
+    margin: 0;
+    color: var(--accent);
+    font-size: 12px;
+}
+.list {
+    overflow: hidden;
+}
+.list h2 {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 0;
+    padding: 13px 18px;
+    border-bottom: 1px solid var(--line);
+    color: var(--text);
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1.5;
+}
+.list h2 .addButton {
+    margin-left: auto;
+    min-height: 32px;
+    padding: 6px 14px;
+    border: 1px solid var(--accent);
+    border-radius: 8px;
+    background: var(--accent);
+    color: var(--surface);
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1.4;
+    cursor: pointer;
+    white-space: nowrap;
+}
+.list h2 .addButton:hover:not(:disabled) {
+    border-color: var(--accent);
+    background: var(--accent);
+    color: var(--surface);
+    opacity: 0.92;
+}
+.item {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    padding: 14px 18px;
+    border-bottom: 1px solid var(--line);
+}
+.item:last-child {
+    border-bottom: 0;
+}
+.scopeBadge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 auto;
+    min-width: 46px;
+    min-height: 24px;
+    padding: 2px 9px;
+    border-radius: 6px;
+    background: var(--tint);
+    color: var(--accent);
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1.4;
+}
+.itemBody {
+    display: grid;
+    flex: 1 1 280px;
+    gap: 4px;
+    min-width: 0;
+}
+.itemContent {
+    color: var(--control);
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1.55;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+.itemDate {
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 5px;
+    color: var(--muted);
+    font-size: 12px;
+    font-weight: 400;
+    line-height: 1.5;
+}
+.itemDate time {
+    color: var(--control);
+    font-variant-numeric: tabular-nums;
+}
+.itemActions {
+    display: flex;
+    gap: 8px;
+    margin-left: auto;
+}
+.itemActions button {
+    min-height: 30px;
+    padding: 5px 12px;
+    border: 1px solid var(--line);
+    border-radius: 7px;
+    background: var(--surface);
+    color: var(--control);
+    font-size: 12px;
+    font-weight: 500;
+    line-height: 1.4;
+    cursor: pointer;
+}
+.itemActions button:hover:not(:disabled) {
+    border-color: var(--accent);
+    background: var(--tint);
+    color: var(--accent);
+}
+.itemActions .deleteButton:not(:disabled) {
+    border-color: color-mix(in srgb, var(--plan-danger) 28%, var(--line));
+    color: var(--plan-danger);
+}
+.itemActions .deleteButton:hover:not(:disabled) {
+    border-color: var(--plan-danger);
+    background: color-mix(in srgb, var(--plan-danger) 8%, var(--surface));
+    color: var(--plan-danger);
+}
+.empty {
+    margin: 0;
+    padding: 22px 18px;
+    color: var(--muted);
+}
+@media (max-width: 620px) {
+    .composer {
+        padding: 14px 12px;
+    }
+    .list .composer {
+        margin: 10px;
+        padding: 12px;
+    }
+    .contentField {
+        flex-basis: 100%;
+    }
+    .scopeField,
+    .dateField {
+        flex: 1 1 140px;
+    }
+    .actions {
+        width: 100%;
+    }
+    .actions button {
+        flex: 1 1 0;
+    }
+    .item {
+        align-items: flex-start;
+        gap: 9px;
+        padding: 13px 12px;
+    }
+    .list h2 {
+        padding-inline: 12px;
+    }
+    .itemBody {
+        flex: 1 1 calc(100% - 62px);
+    }
+    .itemActions {
+        margin-left: auto;
+    }
+    .empty {
+        padding: 18px 14px;
+    }
 }

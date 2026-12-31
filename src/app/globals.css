@@ -1,33 +1,43 @@
 * {
-  box-sizing: border-box;
+    box-sizing: border-box;
 }
 
 :root {
-  --app-bg: #f7f8fa;
-  --app-surface: #fff;
-  --app-line: #e6e6ee;
-  --app-text: #1c1b24;
-  --app-muted: #5c5a6b;
+    --type-page-title: 24px;
+    --type-section-title: 15px;
+    --type-subsection-title: 14px;
+    --type-body: 13px;
+    --type-meta: 12px;
+    --app-bg: #f7f8fa;
+    --app-surface: #fff;
+    --app-line: #e6e6ee;
+    --app-text: #1c1b24;
+    --app-muted: #5c5a6b;
 }
 
 html[data-theme='dark'] {
-  color-scheme: dark;
-  --app-bg: #14141b;
-  --app-surface: #202028;
-  --app-line: #393943;
-  --app-text: #f0eff9;
-  --app-muted: #c2c0d2;
+    color-scheme: dark;
+    --app-bg: #14141b;
+    --app-surface: #202028;
+    --app-line: #393943;
+    --app-text: #f0eff9;
+    --app-muted: #c2c0d2;
+}
+
+a[href],
+button:not(:disabled) {
+    cursor: pointer;
 }
 
 body {
-  margin: 0;
-  color: var(--app-text);
-  background: var(--app-bg);
-  font-family: system-ui, 'Microsoft YaHei', sans-serif;
+    margin: 0;
+    color: var(--app-text);
+    background: var(--app-bg);
+    font-family: system-ui, 'Microsoft YaHei', sans-serif;
 }
 
 main {
-  width: min(100%, 48rem);
-  margin-inline: auto;
-  padding: clamp(2rem, 8vw, 5rem) 1.5rem;
+    width: min(100%, 48rem);
+    margin-inline: auto;
+    padding: clamp(2rem, 8vw, 5rem) 1.5rem;
 }

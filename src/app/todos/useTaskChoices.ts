@@ -16,17 +16,39 @@ export function useTaskChoices(accountId: string | undefined) {
     useEffect(() => {
         if (!accountId) return;
         const controller = new AbortController();
-        void readProgress({ baseUrl: process.env.NEXT_PUBLIC_BASE_PATH ?? '', cache: 'no-store',
-            signal: controller.signal }).then(({ data }) => {
-            if (controller.signal.aborted) return;
-            if (!data || data.draftScope !== accountId) throw new Error();
-            setChoices(data.levels.flatMap(level => level.courses.flatMap(course =>
-                course.chapters.flatMap(chapter => chapter.sections.flatMap(section => section.tasks.map(task => ({
-                    label: [course.name, chapter.name, section.name !== chapter.name && section.name, task.name]
-                        .filter(Boolean).join(' · '),
-                    task: { courseId: course.id, chapterId: chapter.id, taskId: task.id },
-                })))))));
-        }).catch(() => { if (!controller.signal.aborted) setChoices(null); });
+        void readProgress({
+            baseUrl: process.env.NEXT_PUBLIC_BASE_PATH ?? '',
+            cache: 'no-store',
+            signal: controller.signal,
+        })
+            .then(({ data }) => {
+                if (controller.signal.aborted) return;
+                if (!data || data.draftScope !== accountId) throw new Error();
+                setChoices(
+                    data.levels.flatMap((level) =>
+                        level.courses.flatMap((course) =>
+                            course.chapters.flatMap((chapter) =>
+                                chapter.sections.flatMap((section) =>
+                                    section.tasks.map((task) => ({
+                                        label: [
+                                            course.name,
+                                            chapter.name,
+                                            section.name !== chapter.name && section.name,
+                                            task.name,
+                                        ]
+                                            .filter(Boolean)
+                                            .join('　'),
+                                        task: { courseId: course.id, chapterId: chapter.id, taskId: task.id },
+                                    }))
+                                )
+                            )
+                        )
+                    )
+                );
+            })
+            .catch(() => {
+                if (!controller.signal.aborted) setChoices(null);
+            });
         return () => controller.abort();
     }, [accountId]);
     return choices;

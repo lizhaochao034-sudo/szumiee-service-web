@@ -1,108 +1,173 @@
 'use client';
 
-/** 本人待办的筛选、维护与任务同步。 */
-import Link from 'next/link';
+/** 本人待办的筛选、进度、增删改与任务同步。 */
 import { useState } from 'react';
 import type { TodoItem } from '../../api/generated';
+import TimeScopeFilter from '../TimeScopeFilter';
 import TodoEditor from './TodoEditor';
-import TodoCandidates, { type Draft } from './TodoCandidates';
 import { useTaskChoices } from './useTaskChoices';
 import { useTodos, type Scope } from './useTodos';
 import styles from './todos.module.css';
 
-const filters: [Scope, string][] = [['week', '本周'], ['today', '今天'], ['all', '全部'], ['date', '日期']];
-
 /**
- * 按筛选全集显示进度，并在每次写入后重新核对本人安排和学习状态。
+ * 默认展示全部时段，并在每个时间范围始终用同一条进度展示完成情况。
+ * 添加、编辑、改期、删除直接显式呈现，不再重复学习页面入口或全局助手。
  * @param props 外层登录页已核对的身份，换号后面板会重建。
  */
 export default function TodoPanel({ accountId }: { accountId?: string }) {
-    const [scope, setScope] = useState<Scope>('week');
+    const [scope, setScope] = useState<Scope>('all');
     const [date, setDate] = useState('');
+    const [rangeEnd, setRangeEnd] = useState('');
     const [editing, setEditing] = useState<TodoItem | 'new'>();
-    const [menu, setMenu] = useState('');
-    const [dateError, setDateError] = useState('');
-    const [draft, setDraft] = useState<Draft>({ input: '', items: [] });
     const choices = useTaskChoices(accountId);
-    const { result, busy, notice, failed, reload, save } = useTodos(accountId, scope, date);
-    const disabled = busy || !!editing;
-    const title = scope === 'week' ? '本周要做' : scope === 'today' ? '今天要做'
-        : scope === 'date' ? '指定日期安排' : '全部安排';
-    const loading = !result && !failed && !(scope === 'date' && !date);
+    const { result, busy, notice, failed, unsupported, reload, save } = useTodos(accountId, scope, date, rangeEnd);
+    const isRangeInvalid = scope === 'custom' && !!date && !!rangeEnd && date > rangeEnd;
+    const isDisabled = busy || !!editing || !!unsupported;
+    const isLoading =
+        !result && !failed && !unsupported && !isRangeInvalid && !(scope === 'custom' && (!date || !rangeEnd));
+    const percent = result ? (result.percent ?? 0) : null;
 
-    function reschedule(item: TodoItem, value: string) {
-        if (!value) {
-            setDateError('请选择有效日期。');
-            return;
-        }
-        setDateError('');
-        if (item.date !== value) void save({ action: 'edit', item, date: value });
-    }
-
-    return <section className={styles.panel} aria-label="本人待办" aria-busy={busy || loading}>
-        <div className={styles.filters} role="group" aria-label="待办筛选">
-            {filters.map(([value, label]) => <button key={value} aria-pressed={scope === value} disabled={disabled}
-                className={scope === value ? styles.selected : ''} onClick={() => {
-                    if (value === 'date' && !date && result) setDate(result.today);
-                    setMenu('');
+    return (
+        <section className={styles.panel} aria-label="本人待办" aria-busy={busy || isLoading}>
+            <header>
+                <h1>待办</h1>
+                {result && (
+                    <span>
+                        {result.total - result.completed} 项未完成  共 {result.total} 项
+                    </span>
+                )}
+            </header>
+            <TimeScopeFilter
+                scope={scope === 'date' ? 'custom' : scope}
+                from={date}
+                until={rangeEnd}
+                disabled={isDisabled}
+                onScopeChange={(value) => {
+                    setEditing(undefined);
                     setScope(value);
-                }}>{label}</button>)}
-            {scope === 'date' && <input type="date" aria-label="筛选日期" value={date} disabled={disabled}
-                onChange={event => setDate(event.target.value)} />}
-        </div>
-        {notice && <p role="status" className={styles.notice}>{notice}</p>}
-        {dateError && <p role="alert">{dateError}</p>}
-        {failed ? <p role="alert">暂时无法读取本人待办，请重试。<button onClick={reload}>重新读取</button></p>
-            : scope === 'date' && !date ? <p role="status">请选择筛选日期。</p>
-                : loading && <p role="status">正在读取待办…</p>}
-        <section className={styles.completion} aria-label="计划完成度">
-            <b>计划完成度</b>{!result ? <span>—</span> : result.percent === null
-                ? <span role="status">暂无安排</span> : <strong>{result.percent}%</strong>}
-            {result && result.percent !== null && <>
-                <progress aria-label="计划完成度" max={100} value={result.percent} />
-                <small>{result.completed} / {result.total} 项已完成</small>
-            </>}
+                    if (value === 'custom' && result) {
+                        if (!date) setDate(result.today);
+                        if (!rangeEnd) setRangeEnd(result.today);
+                    }
+                }}
+                onFromChange={(value) => setDate(value)}
+                onUntilChange={(value) => setRangeEnd(value)}
+            />
+            {notice && (
+                <p role="status" className={styles.notice}>
+                    {notice}
+                </p>
+            )}
+            {unsupported ? (
+                <p role="status">当前后端版本暂未提供待办功能。</p>
+            ) : failed ? (
+                <p role="alert">
+                    暂时无法读取本人待办，请重试。<button onClick={reload}>重新读取</button>
+                </p>
+            ) : isRangeInvalid ? (
+                <p role="status">开始日期不能晚于结束日期。</p>
+            ) : scope === 'custom' && (!date || !rangeEnd) ? (
+                <p role="status">请选择完整的开始和结束日期。</p>
+            ) : (
+                isLoading && <p role="status">正在读取待办…</p>
+            )}
+            <section className={styles.completion} aria-label="计划完成度">
+                <b>计划完成度</b>
+                {result ? <strong>{percent}%</strong> : <span>—</span>}
+                {result && (
+                    <>
+                        <progress aria-label="计划完成度" max={100} value={percent ?? 0} />
+                        <small>{result.total ? `${result.completed} / ${result.total} 项已完成` : '所选时间范围暂无安排'}</small>
+                    </>
+                )}
+            </section>
+            <section className={styles.list} aria-label="待办列表">
+                <h2>
+                    <span>共 {result ? result.total : '—'} 项</span>
+                    <button
+                        className={styles.addButton}
+                        disabled={isDisabled || !result}
+                        onClick={() => setEditing('new')}
+                    >
+                        添加待办
+                    </button>
+                </h2>
+                {editing === 'new' && result && (
+                    <TodoEditor
+                        choices={choices}
+                        initialDate={scope === 'custom' ? date : result.today}
+                        busy={busy}
+                        save={save}
+                        cancel={() => setEditing(undefined)}
+                    />
+                )}
+                {result?.items.map((item) => (
+                    <article className={styles.item} key={item.id}>
+                        <input
+                            type="checkbox"
+                            checked={item.done}
+                            aria-label={item.content}
+                            disabled={isDisabled || (!!item.task && item.task.locked !== false)}
+                            onChange={() => void save({ action: 'complete', item })}
+                        />
+                        <div className={styles.itemBody}>
+                            <b className={item.done ? styles.done : undefined}>{item.content}</b>
+                            <div className={styles.itemMeta}>
+                                <span className={styles.todoKind} data-linked={item.task ? 'true' : 'false'}>
+                                    {item.task ? '学习任务待办' : '个人待办'}
+                                </span>
+                                <span className={styles.itemDate}>
+                                    <span>安排日期</span>
+                                    <strong>{item.date}</strong>
+                                </span>
+                            </div>
+                        </div>
+                        <div className={styles.itemActions}>
+                            <button
+                                type="button"
+                                disabled={isDisabled}
+                                onClick={() => setEditing(editing === item ? undefined : item)}
+                            >
+                                {item.task ? '改期' : '编辑'}
+                            </button>
+                            <button
+                                type="button"
+                                className={styles.deleteButton}
+                                disabled={isDisabled}
+                                onClick={() => {
+                                    setEditing(undefined);
+                                    void save({ action: 'delete', item });
+                                }}
+                            >
+                                删除
+                            </button>
+                        </div>
+                        {editing === item && (
+                            <TodoEditor
+                                choices={choices}
+                                edit={item}
+                                initialDate={item.date}
+                                busy={busy}
+                                save={save}
+                                cancel={() => setEditing(undefined)}
+                            />
+                        )}
+                    </article>
+                ))}
+            </section>
+            {result?.lastDeleted && (
+                <div className={styles.notice}>
+                    已删除待办，学习状态未改变{' '}
+                    <button
+                        disabled={isDisabled}
+                        onClick={() => {
+                            if (result.lastDeleted) void save({ action: 'restore', item: result.lastDeleted });
+                        }}
+                    >
+                        撤销最近删除
+                    </button>
+                </div>
+            )}
         </section>
-        <section className={styles.list} aria-label="待办列表">
-            <h2>{title}<span>{result ? `${result.total} 项` : '—'}</span>
-                <button disabled={disabled || !result} onClick={() => {
-                    setMenu(''); setEditing('new');
-                }}>添加待办</button>
-            </h2>
-            {!editing && <TodoCandidates draft={draft} update={setDraft} choices={choices}
-                today={result?.today ?? ''} busy={busy || !result} save={save} />}
-            {editing && result && <TodoEditor choices={choices} edit={editing === 'new' ? undefined : editing}
-                initialDate={scope === 'date' ? date : result.today} busy={busy} save={save}
-                cancel={() => setEditing(undefined)} />}
-            {result?.items.map(item => <article className={styles.item} key={item.id}>
-                <input type="checkbox" checked={item.done} aria-label={item.content}
-                    disabled={disabled || (!!item.task && item.task.locked !== false)}
-                    onChange={() => void save({ action: 'complete', item })} />
-                <div><b className={item.done ? styles.done : undefined}>{item.content}</b>
-                    <small>{item.task ? '关联学习任务' : '个人待办'} · {item.done ? '已完成' : '未完成'}
-                        {item.task?.locked && ' · 必做已锁定'}
-                        {item.task?.locked === null && ' · 锁定状态待核'}</small></div>
-                <label>安排日期 <input type="date" value={item.date} disabled={disabled}
-                    onChange={event => reschedule(item, event.target.value)} /></label>
-                {item.task && <Link href={{ pathname: '/learning', query: {
-                    courseId: item.task.courseId, chapter: item.task.chapterId,
-                } }}>前往学习</Link>}
-                <button aria-label="待办菜单" aria-expanded={menu === item.id} disabled={disabled}
-                    onClick={() => setMenu(menu === item.id ? '' : item.id)}>⋯</button>
-                {menu === item.id && <>
-                    {!item.task && <button disabled={disabled} onClick={() => {
-                        setMenu(''); setEditing(item);
-                    }}>编辑待办</button>}
-                    <button disabled={disabled} onClick={() => {
-                        setMenu(''); void save({ action: 'delete', item });
-                    }}>删除待办</button>
-                </>}
-            </article>)}
-        </section>
-        {result?.lastDeleted && <div className={styles.notice}>已删除待办，学习状态未改变 ·{' '}
-            <button disabled={disabled} onClick={() => {
-                if (result.lastDeleted) void save({ action: 'restore', item: result.lastDeleted });
-            }}>撤销最近删除</button>
-        </div>}
-    </section>;
+    );
 }

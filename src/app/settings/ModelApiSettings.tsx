@@ -29,8 +29,8 @@ const emptyDraft: Draft = { provider: '', model: '', baseUrl: '', apiKey: '', ke
 function draftOf(config: ModelApiConfig): Draft {
     return {
         provider: config.configured && config.provider ? config.provider : '',
-        model: config.configured ? config.model ?? '' : '',
-        baseUrl: config.configured && config.provider === 'openai_compatible' ? config.baseUrl ?? '' : '',
+        model: config.configured ? (config.model ?? '') : '',
+        baseUrl: config.configured && config.provider === 'openai_compatible' ? (config.baseUrl ?? '') : '',
         apiKey: '',
         keyVisible: false,
     };
@@ -38,8 +38,16 @@ function draftOf(config: ModelApiConfig): Draft {
 
 function emptyConfig(accountId: string): ModelApiConfig {
     return {
-        accountId, available: true, configured: false, provider: null, model: null, baseUrl: null,
-        apiKeyConfigured: false, apiKeyMasked: null, status: 'not_configured', updatedAt: null,
+        accountId,
+        available: true,
+        configured: false,
+        provider: null,
+        model: null,
+        baseUrl: null,
+        apiKeyConfigured: false,
+        apiKeyMasked: null,
+        status: 'not_configured',
+        updatedAt: null,
     };
 }
 
@@ -51,16 +59,26 @@ export default function ModelApiSettings({ accountId }: { accountId?: string }) 
     const [busy, setBusy] = useState<Busy>('');
     const [feedback, setFeedback] = useState<Feedback | null>(null);
     const config = data && data.available && data.status !== 'unavailable' ? data : null;
-    const form = config ? draft ?? draftOf(config) : emptyDraft;
+    const form = config ? (draft ?? draftOf(config)) : emptyDraft;
     const editable = Boolean(config) && !busy;
     const provider = form.provider;
-    const sameDestination = Boolean(config && provider === config.provider &&
-        (provider !== 'openai_compatible' || form.baseUrl.trim() === (config.baseUrl ?? '').trim()));
+    const sameDestination = Boolean(
+        config &&
+        provider === config.provider &&
+        (provider !== 'openai_compatible' || form.baseUrl.trim() === (config.baseUrl ?? '').trim())
+    );
     const canReuseKey = Boolean(config?.configured && config.apiKeyConfigured && sameDestination);
-    const ready = Boolean(config && provider && form.model.trim() &&
-        (provider !== 'openai_compatible' || form.baseUrl.trim()) && (form.apiKey.trim() || canReuseKey));
+    const isConfigReady = Boolean(
+        config &&
+        provider &&
+        form.model.trim() &&
+        (provider !== 'openai_compatible' || form.baseUrl.trim()) &&
+        (form.apiKey.trim() || canReuseKey)
+    );
     const keyPlaceholder = canReuseKey
-        ? config?.apiKeyMasked?.trim() ? `已保存 ${config.apiKeyMasked.trim()}` : '已保存，输入新 Key 可替换'
+        ? config?.apiKeyMasked?.trim()
+            ? `已保存 ${config.apiKeyMasked.trim()}`
+            : '已保存，输入新 Key 可替换'
         : '请输入 API Key';
 
     function edit(patch: Partial<Draft>) {
@@ -71,7 +89,14 @@ export default function ModelApiSettings({ accountId }: { accountId?: string }) 
 
     function updateProvider(value: ModelProvider) {
         if (!config || busy) return;
-        setDraft({ ...(draft ?? draftOf(config)), provider: value, model: '', baseUrl: '', apiKey: '', keyVisible: false });
+        setDraft({
+            ...(draft ?? draftOf(config)),
+            provider: value,
+            model: '',
+            baseUrl: '',
+            apiKey: '',
+            keyVisible: false,
+        });
         setFeedback(null);
     }
 
@@ -86,7 +111,7 @@ export default function ModelApiSettings({ accountId }: { accountId?: string }) 
     }
 
     async function testConnection() {
-        if (!config || busy || !form || !form.provider || !ready) return;
+        if (!config || busy || !form || !form.provider || !isConfigReady) return;
         setBusy('test');
         setFeedback(null);
         try {
@@ -110,7 +135,7 @@ export default function ModelApiSettings({ accountId }: { accountId?: string }) 
     }
 
     async function saveConfig() {
-        if (!config || busy || !form || !form.provider || !ready) return;
+        if (!config || busy || !form || !form.provider || !isConfigReady) return;
         setBusy('save');
         setFeedback(null);
         try {
@@ -154,59 +179,114 @@ export default function ModelApiSettings({ accountId }: { accountId?: string }) 
         }
     }
 
-    return <section aria-label="我的大模型 API" aria-busy={data === undefined || Boolean(busy)}>
-        <h2>我的大模型 API</h2>
-        <div className={styles.modelStatus}><strong>{config ? config.configured ? '已配置' : '未配置' : '待连接'}</strong></div>
+    return (
+        <section aria-label="我的大模型 API" aria-busy={data === undefined || Boolean(busy)}>
+            <h2>我的大模型 API</h2>
+            <div className={styles.modelStatus}>
+                <strong>{config ? (config.configured ? '已配置' : '未配置') : '待连接'}</strong>
+            </div>
 
-        <div className={styles.modelField}>
-            <span id="model-provider-label">服务商</span>
-            <ModelProviderPicker value={form.provider} onChange={updateProvider} disabled={!editable} />
-        </div>
+            <div className={styles.modelField}>
+                <span id="model-provider-label">服务商</span>
+                <ModelProviderPicker value={form.provider} onChange={updateProvider} disabled={!editable} />
+            </div>
 
-        <label className={styles.modelField}>
-            <span>模型名称</span>
-            <input value={form.model} disabled={!editable} autoComplete="off"
-                onChange={event => edit({ model: event.target.value })}
-                placeholder={form.provider === 'deepseek' ? '例如 deepseek-chat'
-                    : form.provider === 'openai' ? '例如 gpt-4.1-mini' : '请输入模型名称'} />
-        </label>
+            <label className={styles.modelField}>
+                <span>模型名称</span>
+                <input
+                    value={form.model}
+                    disabled={!editable}
+                    autoComplete="off"
+                    onChange={(event) => edit({ model: event.target.value })}
+                    placeholder={
+                        form.provider === 'deepseek'
+                            ? '例如 deepseek-chat'
+                            : form.provider === 'openai'
+                              ? '例如 gpt-4.1-mini'
+                              : '请输入模型名称'
+                    }
+                />
+            </label>
 
-        {form.provider === 'openai_compatible' && <label className={styles.modelField}>
-            <span>接口地址</span>
-            <input value={form.baseUrl} disabled={!editable} onChange={event => edit({ baseUrl: event.target.value })}
-                type="url" inputMode="url" autoComplete="url" placeholder="https://api.example.com/v1" />
-        </label>}
+            {form.provider === 'openai_compatible' && (
+                <label className={styles.modelField}>
+                    <span>接口地址</span>
+                    <input
+                        value={form.baseUrl}
+                        disabled={!editable}
+                        onChange={(event) => edit({ baseUrl: event.target.value })}
+                        type="url"
+                        inputMode="url"
+                        autoComplete="url"
+                        placeholder="https://api.example.com/v1"
+                    />
+                </label>
+            )}
 
-        <label className={styles.modelField}>
-            <span>API Key</span>
-            <span className={styles.modelSecret}>
-                <input value={form.apiKey} disabled={!editable}
-                    onChange={event => edit({ apiKey: event.target.value })}
-                    type={form.keyVisible ? 'text' : 'password'} aria-label="API Key" autoComplete="new-password"
-                    spellCheck={false} placeholder={keyPlaceholder} />
-                <button type="button" className={styles.modelToggle} disabled={!editable}
-                    aria-label={form.keyVisible ? '隐藏 API Key' : '显示 API Key'}
-                    aria-pressed={form.keyVisible}
-                    onClick={() => { if (editable) setDraft({ ...form, keyVisible: !form.keyVisible }); }}>
-                    {form.keyVisible ? '隐藏' : '显示'}
+            <label className={styles.modelField}>
+                <span>API Key</span>
+                <span className={styles.modelSecret}>
+                    <input
+                        value={form.apiKey}
+                        disabled={!editable}
+                        onChange={(event) => edit({ apiKey: event.target.value })}
+                        type={form.keyVisible ? 'text' : 'password'}
+                        aria-label="API Key"
+                        autoComplete="new-password"
+                        spellCheck={false}
+                        placeholder={keyPlaceholder}
+                    />
+                    <button
+                        type="button"
+                        className={styles.modelToggle}
+                        disabled={!editable}
+                        aria-label={form.keyVisible ? '隐藏 API Key' : '显示 API Key'}
+                        aria-pressed={form.keyVisible}
+                        onClick={() => {
+                            if (editable) setDraft({ ...form, keyVisible: !form.keyVisible });
+                        }}
+                    >
+                        {form.keyVisible ? '隐藏' : '显示'}
+                    </button>
+                </span>
+            </label>
+
+            <div className={styles.modelActions}>
+                <button type="button" disabled={!isConfigReady || Boolean(busy)} onClick={() => void testConnection()}>
+                    {busy === 'test' ? '测试中…' : '测试连接'}
                 </button>
-            </span>
-        </label>
-
-        <div className={styles.modelActions}>
-            <button type="button" disabled={!ready || Boolean(busy)} onClick={() => void testConnection()}>
-                {busy === 'test' ? '测试中…' : '测试连接'}
-            </button>
-            <button type="button" className={styles.modelSave} disabled={!ready || Boolean(busy)}
-                onClick={() => void saveConfig()}>
-                {busy === 'save' ? '保存中…' : '保存配置'}
-            </button>
-            <button type="button" disabled={!config?.configured || Boolean(busy)} onClick={() => void removeConfig()}>
-                {busy === 'delete' ? '删除中…' : '删除配置'}
-            </button>
-        </div>
-        {data === undefined ? <p role="status">正在读取模型 API 配置…</p>
-            : !config ? <p role="alert">模型 API 配置暂不可用。 <button type="button" onClick={retry}>重新读取</button></p>
-            : feedback && <p className={styles.modelFeedback} role={feedback.failed ? 'alert' : 'status'}>{feedback.text}</p>}
-    </section>;
+                <button
+                    type="button"
+                    className={styles.modelSave}
+                    disabled={!isConfigReady || Boolean(busy)}
+                    onClick={() => void saveConfig()}
+                >
+                    {busy === 'save' ? '保存中…' : '保存配置'}
+                </button>
+                <button
+                    type="button"
+                    disabled={!config?.configured || Boolean(busy)}
+                    onClick={() => void removeConfig()}
+                >
+                    {busy === 'delete' ? '删除中…' : '删除配置'}
+                </button>
+            </div>
+            {data === undefined ? (
+                <p role="status">正在读取模型 API 配置…</p>
+            ) : !config ? (
+                <p role="alert">
+                    模型 API 配置暂不可用。{' '}
+                    <button type="button" onClick={retry}>
+                        重新读取
+                    </button>
+                </p>
+            ) : (
+                feedback && (
+                    <p className={styles.modelFeedback} role={feedback.failed ? 'alert' : 'status'}>
+                        {feedback.text}
+                    </p>
+                )
+            )}
+        </section>
+    );
 }
