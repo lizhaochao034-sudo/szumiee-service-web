@@ -11,7 +11,7 @@ type PersonalReader<Result> = (options: { baseUrl: string; cache: 'no-store'; si
  * 仅展示与当前会话相符的响应，过期后回到登录页。
  * @param accountId 外层已核对的本人账号，页面按账号设置组件键。
  * @param read 稳定的只读 SDK 函数，不传入账号作为查询条件。
- * @returns data 为 undefined 时加载中，为 null 时应显示错误和手动重读入口。
+ * @returns data 为 undefined 时保持页面空白，为 null 时表示读取失败；空账号不发起请求。
  */
 export function usePersonalRead<Result extends { accountId: string }>(accountId: string | undefined, read: PersonalReader<Result>) {
     const router = useRouter();
@@ -19,9 +19,7 @@ export function usePersonalRead<Result extends { accountId: string }>(accountId:
     const [revision, setRevision] = useState(0);
 
     useEffect(() => {
-        if (!accountId) {
-            return;
-        }
+        if (!accountId) return;
         const controller = new AbortController();
         const { signal } = controller;
 
@@ -39,5 +37,5 @@ export function usePersonalRead<Result extends { accountId: string }>(accountId:
         setRevision(value => value + 1);
     }
 
-    return { data: accountId && result && result.accountId !== accountId ? null : result, retry };
+    return { data: accountId ? (result && result.accountId !== accountId ? null : result) : undefined, retry };
 }

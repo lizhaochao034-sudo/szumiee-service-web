@@ -1,4 +1,4 @@
-/** 设置页后端接口的类型化适配；后端 OpenAPI 发布前先按协作文档保持请求与响应一致。 */
+/** 设置页同源请求适配，统一处理网络失败和 HTTP 状态。 */
 import type { ModelProvider } from './ModelProviderPicker';
 
 export type SettingsReply<Result> = { data?: Result; response?: Response };
@@ -34,6 +34,19 @@ export type ModelApiTestResult = {
     ok: boolean;
     status?: string;
     message?: string;
+};
+
+export type AppearanceSettings = {
+    accountId: string;
+    theme: 'light' | 'dark';
+    layout: 'standard' | 'wide';
+};
+
+export type SavedAiContext = {
+    accountId: string;
+    conversationId: string | null;
+    messages: { role: 'user' | 'assistant'; content: string }[];
+    updatedAt: string | null;
 };
 
 export type AssociationProfile = {
@@ -111,4 +124,28 @@ export function deleteModelApiConfig() {
 
 export function readAssociationProfile(signal?: AbortSignal) {
     return request<AssociationProfile>('/api/v1/me/association-profile', { signal });
+}
+
+/** 读取当前登录账号保存的主题和内容宽度。 */
+export function readAppearanceSettings(signal?: AbortSignal) {
+    return request<AppearanceSettings>('/api/v1/me/appearance', { signal });
+}
+
+/** 同时保存主题和内容宽度，账号由服务端根据会话确定。 */
+export function saveAppearanceSettings(input: Pick<AppearanceSettings, 'theme' | 'layout'>) {
+    return request<AppearanceSettings>('/api/v1/me/appearance', {
+        method: 'PUT',
+        headers: jsonHeaders,
+        body: JSON.stringify(input),
+    });
+}
+
+/** 获取当前账号最近一次对话的上下文。 */
+export function readAiContext(signal?: AbortSignal) {
+    return request<SavedAiContext>('/api/v1/me/chat/context', { signal });
+}
+
+/** 在用户确认后清空当前账号的所有 AI 会话。 */
+export function deleteAiContext() {
+    return request<{ deleted: boolean }>('/api/v1/me/chat/context', { method: 'DELETE' });
 }

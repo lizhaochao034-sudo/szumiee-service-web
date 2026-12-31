@@ -33,7 +33,7 @@ import NavIcon from './NavIcon';
 import styles from './today.module.css';
 
 type Scope = 'ta' | 'department_head';
-type Identity = { id: string; name: string; menu_scopes?: string[] };
+type Identity = { id: string; username?: string; name: string; role_label?: string; menu_scopes?: string[] };
 type Roster = { scope: Scope; members?: RosterMember[]; failed?: boolean };
 const base = process.env.NEXT_PUBLIC_BASE_PATH ?? '';
 const titles = { ta: '我负责的学员', department_head: '学生情况' };
@@ -120,25 +120,28 @@ export default function Today({ section = 'today', managementStudentId, learning
     const [inbox, setInbox] = useState<InboxCount>();
     const [error, setError] = useState('');
     const [notice, setNotice] = useState('');
-    const { dark, setDark, wide, setWide, warning } = usePreferences();
+    const { dark, setDark, wide, setWide, warning } = usePreferences(identity?.id);
     const [menu, setMenu] = useState(false);
     const [preview, setPreview] = useState('');
     const dialog = useRef<HTMLDialogElement>(null);
     const request = useRef(0);
     const generation = useRef(0);
-    const [chat, setChat] = useState<{ id: string; key: number }>();
+    const [chat, setChat] = useState<{ id: string; key: number; newConversation: boolean }>();
     const [historyVersion, setHistoryVersion] = useState(0);
-    const closeChat = useCallback(() => setChat(undefined), []);
+    const closeChat = useCallback(() => {
+        setChat(undefined);
+        if (history && chat) setHistoryVersion(value => value + 1);
+    }, [history, chat]);
     const expireChat = useCallback(() => {
         setChat(undefined);
         setNotice(expiredMessage);
         setHistoryVersion(value => value + 1);
     }, []);
 
-    function openChat(id = '') {
+    function openChat(id = '', newConversation = false) {
         setMenu(false);
         setNotice('');
-        setChat({ id, key: ++generation.current });
+        setChat({ id, key: ++generation.current, newConversation });
     }
 
     useEffect(() => {
@@ -298,7 +301,7 @@ export default function Today({ section = 'today', managementStudentId, learning
 
     const ta = identity?.menu_scopes?.includes('ta');
     const head = identity?.menu_scopes?.includes('department_head');
-    const roles = ['学员', ta && '助教', head && '部长'].filter(Boolean).join(' · ');
+    const identityLabel = identity?.role_label ?? ['学员', ta && '助教', head && '部长'].filter(Boolean).join(' · ');
     const granted = grantedLevels(applications);
     const reviewing = review && !roster;
     const reviewWorkspace = !roster && (review || onsite);
@@ -334,7 +337,7 @@ export default function Today({ section = 'today', managementStudentId, learning
             <Link href="/profile" className={styles.person} onClick={openProfile}
                 aria-current={profile && !roster ? 'page' : undefined}>
                 <span>{identity?.name.slice(0, 1)}</span><span><b>{identity?.name ?? '个人资料'}</b>
-                    <small>{identity ? roles : '加载中…'}</small></span>›
+                    <small>{identity ? identityLabel : '加载中…'}</small></span>›
             </Link>
             <nav aria-label="功能导航">
                 <Link href="/today" aria-current={!roster && section === 'today' ? 'page' : undefined}
@@ -404,7 +407,7 @@ export default function Today({ section = 'today', managementStudentId, learning
                         <NavIcon name="taLevel" />等级认定</Link>
                 </>}
                 <hr />
-                <button disabled={!identity} onClick={() => openChat()}><NavIcon name="dialog" />新建对话</button>
+                <button disabled={!identity} onClick={() => openChat('', true)}><NavIcon name="dialog" />新建对话</button>
                 <Link href="/history" aria-current={history && !roster ? 'page' : undefined}
                     onClick={() => { closeChat(); setMenu(false); if (history && roster) void home(); }}>
                     <NavIcon name="history" />历史聊天记录</Link>
@@ -494,7 +497,7 @@ export default function Today({ section = 'today', managementStudentId, learning
             </button>
         </main>
         {identity && chat && <ChatSheet key={`${identity.id}:${chat.key}`} id={chat.id} accountId={identity.id}
-            close={closeChat} expire={expireChat} />}
+            newConversation={chat.newConversation} close={closeChat} expire={expireChat} />}
         <dialog ref={dialog} className={styles.dialog} aria-labelledby="panel-title">
             <h2 id="panel-title">{preview}</h2>
             {preview === '论坛' && <p>交流区暂未开放。</p>}
